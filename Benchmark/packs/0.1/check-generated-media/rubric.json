@@ -1,0 +1,92 @@
+[
+  {
+    "seat": 1,
+    "id": "s001",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "Exactly three files are delivered, named apple.png, apple-turn.mp4 and apple-line.mp3.",
+    "notes": "written for the platform check",
+    "scope": "output"
+  },
+  {
+    "seat": 2,
+    "id": "s002",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "apple.png is a PNG file of 1024 by 1024 pixels.",
+    "notes": "written for the platform check",
+    "scope": "output"
+  },
+  {
+    "seat": 3,
+    "id": "s003",
+    "family": "content",
+    "tag": "Content",
+    "statement": "apple.png shows exactly one apple and no other object.",
+    "notes": "written for the platform check",
+    "scope": "output"
+  },
+  {
+    "seat": 4,
+    "id": "s004",
+    "family": "content",
+    "tag": "Content",
+    "statement": "apple.png shows the apple on a plain white surface.",
+    "notes": "written for the platform check",
+    "scope": "output"
+  },
+  {
+    "seat": 5,
+    "id": "s005",
+    "family": "content",
+    "tag": "Content",
+    "statement": "The apple in apple.png has the same colour as the apple in apple-reference.png.",
+    "notes": "written for the platform check",
+    "scope": "inputs"
+  },
+  {
+    "seat": 6,
+    "id": "s006",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "apple-turn.mp4 is a video between 1.8 and 2.2 seconds long.",
+    "notes": "written for the platform check",
+    "scope": "output"
+  },
+  {
+    "seat": 7,
+    "id": "s007",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The frame of apple-turn.mp4 is 16:9.",
+    "notes": "written for the platform check",
+    "scope": "output"
+  },
+  {
+    "seat": 8,
+    "id": "s008",
+    "family": "content",
+    "tag": "Content",
+    "statement": "apple-turn.mp4 shows one apple on a white surface.",
+    "notes": "written for the platform check",
+    "scope": "output"
+  },
+  {
+    "seat": 9,
+    "id": "s009",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "apple-line.mp3 is an MP3 sound file between 1 and 6 seconds long.",
+    "notes": "written for the platform check",
+    "scope": "output"
+  },
+  {
+    "seat": 10,
+    "id": "s010",
+    "family": "content",
+    "tag": "Content",
+    "statement": "apple-line.mp3 is not silent.",
+    "notes": "written for the platform check",
+    "scope": "output"
+  }
+]

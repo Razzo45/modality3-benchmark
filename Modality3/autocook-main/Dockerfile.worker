@@ -1,0 +1,45 @@
+# Railway worker — drains GDP-style job queue; needs ffmpeg + GEMINI_API_KEY.
+FROM node:22-bookworm-slim AS deps
+WORKDIR /app
+COPY package.json package-lock.json* ./
+RUN npm ci
+
+FROM node:22-bookworm-slim AS runner
+# ffmpeg for stitch/audio; chromium for HTML→PDF (LibreOffice is too heavy for this image).
+# Open font families so HTML, PDF and SVG text render in the face the brain names where
+# one exists here. The installed list is read at runtime (fc-list) and told to the brain.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    ffmpeg \
+    chromium \
+    fontconfig \
+    fonts-liberation \
+    fonts-liberation2 \
+    fonts-dejavu-core \
+    fonts-noto-core \
+    fonts-noto-color-emoji \
+    fonts-crosextra-carlito \
+    fonts-crosextra-caladea \
+    fonts-open-sans \
+    fonts-lato \
+    fonts-roboto \
+  && rm -rf /var/lib/apt/lists/ \
+  && ffmpeg -version \
+  && chromium --version
+WORKDIR /app
+ENV NODE_ENV=production
+ENV SERVICE_ROLE=worker
+ENV CHROMIUM_BIN=/usr/bin/chromium
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=1
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json package-lock.json* ./
+COPY src ./src
+COPY config ./config
+COPY sql ./sql
+COPY tsconfig.json ./tsconfig.json
+RUN npm install tsx --omit=dev --no-save \
+  && mkdir -p /app/runs
+
+CMD ["npx", "tsx", "src/worker.ts"]

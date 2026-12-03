@@ -1,0 +1,9 @@
+{
+  "id": 1,
+  "type": "call",
+  "engine": "photocraft",
+  "command": "edit.fill",
+  "params": {
+    "color": "#112233"
+  }
+}

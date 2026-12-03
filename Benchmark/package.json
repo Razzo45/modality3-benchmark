@@ -1,0 +1,48 @@
+{
+  "name": "benchmark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local benchmark: a tested model writes its own checks, produces a task output, inspects and edits it over turns, and a fixed judge scores the result against the task rubric.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p 3000",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p 3000",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "postinstall": "node scripts/postinstall.mjs",
+    "setup": "node scripts/postinstall.mjs",
+    "pilot:mock": "tsx scripts/run-mock.ts",
+    "stub:api": "tsx scripts/stub-api.ts"
+  },
+  "dependencies": {
+    "@ffprobe-installer/ffprobe": "^2.1.2",
+    "@matbee/libreoffice-converter": "^2.7.2",
+    "@napi-rs/canvas": "^1.2.1",
+    "@okathira/ghostpdl-wasm": "^1.1.0",
+    "ffmpeg-static": "^5.3.0",
+    "jszip": "^3.10.2",
+    "next": "^16.4.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "playwright-core": "^1.64.0",
+    "pptxgenjs": "^4.0.1",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "sharp": "^0.35.5",
+    "subset-font": "^2.9.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.20.5",
+    "typescript": "~5.9.3",
+    "vitest": "^5.0.3"
+  }
+}

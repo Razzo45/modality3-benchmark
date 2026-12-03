@@ -1,0 +1,312 @@
+# Verdant Table Catering Co. — Logo Design Production Plan
+
+```json
+{
+  "project": "Verdant Table Catering Co. Logo Suite",
+  "files": [
+    {
+      "filename": "1_Mascot_Icon.png",
+      "purpose": "Standalone mascot character",
+      "dimensions": {
+        "width": 4500,
+        "height": 4500
+      },
+      "pieces": [
+        {
+          "tool": "svg",
+          "description": "Master vector layer for mascot",
+          "x": 225,
+          "y": 225,
+          "width": 4050,
+          "height": 4050,
+          "content": "Original character silhouette forming the letter V. Eyes closed in expression of savoring. Holding a crisp apple. Wearing relaxed brimmed hat. Body positioned to read clearly as V at all sizes. Rendered in flat Marigold (#FF9E0B) with black outline (0.5% of canvas). Black outlines for all character details."
+        },
+        {
+          "tool": "frame",
+          "description": "Quality assurance frame",
+          "annotation": "Test at full size, 300px, and 64px. Verify silhouette reads as V at smallest size."
+        }
+      ]
+    },
+    {
+      "filename": "2_Primary_Logo_Full_Color_Vertical.png",
+      "purpose": "Main vertical lockup with full color",
+      "dimensions": {
+        "width": 4500,
+        "height": 8000
+      },
+      "pieces": [
+        {
+          "tool": "svg",
+          "description": "Background pill shape",
+          "x": 112,
+          "y": 400,
+          "width": 4276,
+          "height": 7200,
+          "content": "Vertical pill (rounded rectangle) in Verdant Green (#00604D). Border radius rounded to full width at top and bottom. Flat color, no gradients or effects."
+        },
+        {
+          "tool": "svg",
+          "description": "Mascot character",
+          "x": 1012,
+          "y": 600,
+          "width": 2476,
+          "height": 2476,
+          "content": "Mascot icon in Marigold (#FF9E0B) with black outline. Positioned in upper portion of pill. Maintains identical geometry to mascot icon file."
+        },
+        {
+          "tool": "svg",
+          "description": "Company name text",
+          "x": 450,
+          "y": 3300,
+          "width": 3600,
+          "height": 600,
+          "content": "VERDANT TABLE in white (#FFFFFF). Sans-serif, all capitals. Licensed commercial font. Black outline 1pt for crisp legibility on green. Centered horizontally."
+        },
+        {
+          "tool": "svg",
+          "description": "Descriptor text",
+          "x": 450,
+          "y": 3950,
+          "width": 3600,
+          "height": 350,
+          "content": "CATERING CO. in white (#FFFFFF). Same sans-serif family at 60% of company name size. Black outline 0.5pt. Period included. Centered horizontally below company name."
+        },
+        {
+          "tool": "svg",
+          "description": "Tagline text",
+          "x": 450,
+          "y": 4600,
+          "width": 3600,
+          "height": 300,
+          "content": "Locally Sourced Organic Feast in white (#FFFFFF). Same sans-serif at 50% of company name size. No closing punctuation. Black outline 0.5pt. Centered horizontally."
+        },
+        {
+          "tool": "frame",
+          "description": "Quality assurance",
+          "annotation": "Verify on green, white, and black backgrounds. Check 300px and 64px sizes. Confirm no halos on transparent edges."
+        }
+      ]
+    },
+    {
+      "filename": "3_Primary_Logo_Green_One_Color_Vertical.png",
+      "purpose": "One-color vertical lockup in Verdant Green",
+      "dimensions": {
+        "width": 4500,
+        "height": 8000
+      },
+      "pieces": [
+        {
+          "tool": "svg",
+          "description": "Background pill shape",
+          "x": 112,
+          "y": 400,
+          "width": 4276,
+          "height": 7200,
+          "content": "Vertical pill in Verdant Green (#00604D). Rounded rectangle fully rounded at top and bottom."
+        },
+        {
+          "tool": "svg",
+          "description": "Mascot character",
+          "x": 1012,
+          "y": 600,
+          "width": 2476,
+          "height": 2476,
+          "content": "Mascot icon in Verdant Green (#00604D). Black outline maintained for definition. Same geometry as color version."
+        },
+        {
+          "tool": "svg",
+          "description": "Company name text",
+          "x": 450,
+          "y": 3300,
+          "width": 3600,
+          "height": 600,
+          "content": "VERDANT TABLE in Verdant Green (#00604D). Black outline 1pt for contrast. Centered."
+        },
+        {
+          "tool": "svg",
+          "description": "Descriptor text",
+          "x": 450,
+          "y": 3950,
+          "width": 3600,
+          "height": 350,
+          "content": "CATERING CO. in Verdant Green (#00604D). Black outline 0.5pt. 60% of company name size."
+        },
+        {
+          "tool": "svg",
+          "description": "Tagline text",
+          "x": 450,
+          "y": 4600,
+          "width": 3600,
+          "height": 300,
+          "content": "Locally Sourced Organic Feast in Verdant Green (#00604D). Black outline 0.5pt. 50% of company name size."
+        },
+        {
+          "tool": "frame",
+          "description": "Quality assurance",
+          "annotation": "Test on white and black backgrounds. Verify no halos. Check 300px and 64px legibility."
+        }
+      ]
+    },
+    {
+      "filename": "4_Primary_Logo_Black_One_Color_Vertical.png",
+      "purpose": "One-color vertical lockup in black",
+      "dimensions": {
+        "width": 4500,
+        "height": 8000
+      },
+      "pieces": [
+        {
+          "tool": "svg",
+          "description": "Background pill shape",
+          "x": 112,
+          "y": 400,
+          "width": 4276,
+          "height": 7200,
+          "content": "Vertical pill in black (#000000). Rounded rectangle shape."
+        },
+        {
+          "tool": "svg",
+          "description": "Mascot character",
+          "x": 1012,
+          "y": 600,
+          "width": 2476,
+          "height": 2476,
+          "content": "Mascot icon in black (#000000). Identical geometry to other versions. Details rendered as negative space and black outlines."
+        },
+        {
+          "tool": "svg",
+          "description": "Company name text",
+          "x": 450,
+          "y": 3300,
+          "width": 3600,
+          "height": 600,
+          "content": "VERDANT TABLE in black (#000000). No outline. Centered."
+        },
+        {
+          "tool": "svg",
+          "description": "Descriptor text",
+          "x": 450,
+          "y": 3950,
+          "width": 3600,
+          "height": 350,
+          "content": "CATERING CO. in black (#000000). 60% of company name size."
+        },
+        {
+          "tool": "svg",
+          "description": "Tagline text",
+          "x": 450,
+          "y": 4600,
+          "width": 3600,
+          "height": 300,
+          "content": "Locally Sourced Organic Feast in black (#000000). 50% of company name size."
+        },
+        {
+          "tool": "frame",
+          "description": "Quality assurance",
+          "annotation": "Test on white background and transparent. Verify legibility at 300px and 64px."
+        }
+      ]
+    },
+    {
+      "filename": "5_Stacked_Logo_Full_Color_Horizontal.png",
+      "purpose": "Horizontal lockup with full color",
+      "dimensions": {
+        "width": 8000,
+        "height": 4500
+      },
+      "pieces": [
+        {
+          "tool": "svg",
+          "description": "Background pill shape",
+          "x": 400,
+          "y": 225,
+          "width": 7200,
+          "height": 4050,
+          "content": "Horizontal pill (rounded rectangle) in Verdant Green (#00604D). Rounded fully at left and right ends."
+        },
+        {
+          "tool": "svg",
+          "description": "Mascot character",
+          "x": 500,
+          "y": 487,
+          "width": 1500,
+          "height": 1500,
+          "content": "Mascot icon in Marigold (#FF9E0B) with black outline. Positioned on left side of pill."
+        },
+        {
+          "tool": "svg",
+          "description": "Company name text",
+          "x": 2200,
+          "y": 600,
+          "width": 5300,
+          "height": 500,
+          "content": "VERDANT TABLE in white (#FFFFFF). Sans-serif, all capitals. Black outline 1pt. Left-aligned."
+        },
+        {
+          "tool": "svg",
+          "description": "Descriptor text",
+          "x": 2200,
+          "y": 1150,
+          "width": 5300,
+          "height": 300,
+          "content": "CATERING CO. in white (#FFFFFF). 60% of company name size. Black outline 0.5pt. Left-aligned below company name."
+        },
+        {
+          "tool": "svg",
+          "description": "Tagline text",
+          "x": 2200,
+          "y": 1550,
+          "width": 5300,
+          "height": 250,
+          "content": "Locally Sourced Organic Feast in white (#FFFFFF). 50% of company name size. Black outline 0.5pt. Left-aligned."
+        },
+        {
+          "tool": "frame",
+          "description": "Quality assurance",
+          "annotation": "Test on green, white, and black backgrounds. Verify no halos. Check legibility at 300px and 64px."
+        }
+      ]
+    }
+  ],
+  "master_vector_file": {
+    "format": "AI or PDF with type converted to outlines",
+    "includes": [
+      "Mascot character as grouped shape with no strokes",
+      "5 complete logo compositions at exact specifications",
+      "All text converted to outlines",
+      "Color palette swatches for Verdant Green, Marigold, White, Black",
+      "Layer organization by file (Mascot, Vertical Full, Vertical Green, Vertical Black, Horizontal Full)"
+    ],
+    "delivery": "On request after PNG approval"
+  },
+  "technical_requirements": {
+    "format": "PNG",
+    "color_mode": "RGB, 8 bits per channel",
+    "flat_color_only": "No gradients, textures, shadows, or 3D effects",
+    "clear_space": "2.5% of canvas width margin on all sides of pill",
+    "colors": {
+      "verdant_green": "#00604D (RGB 0, 96, 77)",
+      "marigold": "#FF9E0B (RGB 255, 158, 11)",
+      "white": "#FFFFFF (RGB 255, 255, 255)",
+      "black": "#000000 (RGB 0, 0, 0)"
+    },
+    "fonts": "Licensed for commercial logo use; no script lettering"
+  },
+  "quality_assurance_checklist": [
+    "All 5 files have identical mascot geometry and styling",
+    "All files use exact hex color values",
+    "Each file tested at full size, 300px, and 64px",
+    "Transparent logos tested on green, white, and black backgrounds with no halos",
+    "Company name: VERDANT TABLE (all capitals)",
+    "Descriptor: CATERING CO. (with period)",
+    "Tagline: Locally Sourced Organic Feast (exact wording, no ampersand, no closing punctuation)",
+    "Mascot is original; not traced, AI-generated, or resembling existing brands",
+    "Mascot silhouette reads as V at small sizes",
+    "Clear space maintained on all sides of pills",
+    "No spelling errors across all files",
+    "Files sent together as a complete set"
+  ],
+  "delivery_format": "5 PNG files at minimum 4,500 px on shorter side; production-ready master vector file (AI, EPS, SVG, or PDF) with type converted to outlines"
+}
+```

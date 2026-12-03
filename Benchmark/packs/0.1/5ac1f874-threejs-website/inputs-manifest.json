@@ -1,0 +1,18 @@
+[
+  {
+    "catalogId": "66250384-5018-4711-93f7-0628dcb4e7e4",
+    "name": "reference-pomegranate-02.png",
+    "mime": "image/png",
+    "role": "Regular input",
+    "bytes": 634355,
+    "filename": "reference-pomegranate-02.png"
+  },
+  {
+    "catalogId": "d7bbb0be-f210-41d0-8bc9-583765b8ed66",
+    "name": "reference-pomegranate-01.png",
+    "mime": "image/png",
+    "role": "Style reference",
+    "bytes": 1670295,
+    "filename": "reference-pomegranate-01.png"
+  }
+]

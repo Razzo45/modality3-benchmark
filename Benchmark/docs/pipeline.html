@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The local benchmark pipeline</title>
+<style>
+  :root {
+    --ink: #1c1b19;
+    --muted: #5e5a54;
+    --line: #d9d3c8;
+    --paper: #f6f4ef;
+    --card: #fffcf7;
+    --accent: #1e4a38;
+    --accent-soft: #e7f0eb;
+    --note: #f4efe4;
+    --warn: #5c3b16;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 17px; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: system-ui, "Segoe UI", sans-serif;
+    line-height: 1.55;
+  }
+  main {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.4rem 4rem;
+  }
+  header.page {
+    margin-bottom: 2rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--line);
+  }
+  h1 {
+    font-size: 1.85rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0 0 0.6rem;
+  }
+  .lede {
+    font-size: 1.12rem;
+    margin: 0;
+  }
+  h2 {
+    font-size: 1.28rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    margin: 2.4rem 0 0.7rem;
+    padding-top: 0.4rem;
+  }
+  h3 {
+    font-size: 1.02rem;
+    font-weight: 650;
+    margin: 0 0 0.25rem;
+  }
+  p { margin: 0.7rem 0; }
+  a { color: var(--accent); }
+  nav.contents {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.8rem 1.1rem 0.9rem;
+    margin: 1.4rem 0 0.4rem;
+  }
+  nav.contents ol { margin: 0.4rem 0 0; padding-left: 1.3rem; }
+  nav.contents li { margin: 0.15rem 0; }
+  .picture {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.2rem 1.15rem 0.4rem;
+    margin: 1rem 0 0.2rem;
+  }
+  ol.flow {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+  }
+  ol.flow li {
+    position: relative;
+    margin: 0;
+    padding: 0 0 1.15rem 3.1rem;
+  }
+  ol.flow li:last-child { padding-bottom: 0; }
+  ol.flow li::before {
+    content: counter(step);
+    counter-increment: step;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 650;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  ol.flow { counter-reset: step; }
+  ol.flow li::after {
+    content: "";
+    position: absolute;
+    left: 0.85rem;
+    top: 1.9rem;
+    bottom: 0;
+    width: 2px;
+    background: var(--line);
+  }
+  ol.flow li:last-child::after { display: none; }
+  .step {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.75rem 0.95rem 0.85rem;
+  }
+  .step p:first-of-type { margin-top: 0.35rem; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.8rem 0 0.4rem;
+    font-size: 0.92rem;
+    background: var(--card);
+  }
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.45rem 0.55rem;
+    border-bottom: 1px solid var(--line);
+  }
+  th {
+    font-weight: 650;
+    background: #efeae1;
+    border-bottom: 1px solid #cfc6b8;
+  }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  code, .path {
+    font-family: "Cascadia Mono", "Segoe UI Mono", ui-monospace, Consolas, monospace;
+    font-size: 0.86em;
+  }
+  .note, .example {
+    border-radius: 8px;
+    padding: 0.15rem 1rem;
+    margin: 0.9rem 0;
+  }
+  .note { background: var(--note); }
+  .example {
+    background: var(--accent-soft);
+    border: 1px solid #c5d9cd;
+  }
+  .warn { color: var(--warn); }
+  ul { margin: 0.4rem 0 0.8rem; padding-left: 1.2rem; }
+  li { margin: 0.28rem 0; }
+  footer {
+    margin-top: 2.4rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  @media print {
+    body { background: #fff; }
+    main { max-width: none; padding: 0; }
+    nav.contents, .picture, .step, table, .note, .example { background: #fff; }
+    a { color: inherit; text-decoration: none; }
+    h2 { break-after: avoid; }
+    .step, tr, .note, .example { break-inside: avoid; }
+    ol.flow li::before {
+      background: #fff;
+      color: #000;
+      border: 1.5px solid #000;
+    }
+  }
+</style>
+</head>
+<body>
+<main>
+<header class="page">
+  <h1>The local benchmark pipeline</h1>
+  <p class="lede">A model makes creative files on this Windows machine. A separate judge scores the finished files. The model does not mark its own work, and nothing in this pipeline is a cloud build.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#what">What this is</a></li>
+    <li><a href="#roles">The two roles</a></li>
+    <li><a href="#where">Where the pieces live</a></li>
+    <li><a href="#flow">How a file gets made</a></li>
+    <li><a href="#tools">How the tools work</a></li>
+    <li><a href="#tokens">Tokens</a></li>
+    <li><a href="#scoring">Judging and scoring</a></li>
+    <li><a href="#fixed">What is fixed</a></li>
+    <li><a href="#example">Worked example</a></li>
+    <li><a href="#owns">Who decides what</a></li>
+  </ol>
+</nav>
+
+<section id="what">
+  <h2>1. What this is</h2>
+  <div class="picture">
+    <p>Think of one desk, not a service in the cloud. The task is already written. The model under test, called the brain in these notes and the tested model in the code, reads that task and the files that came with it, and it produces the deliverables. When those files exist, a different model reads them against a rubric and answers yes or no. The scores are saved on disk, and a leaderboard reads those scores back.</p>
+    <p>The app that keeps the tasks, the judge, and the scores is Benchmark, at <span class="path">C:\Benchmark</span>. It is a local web app. Its own start script binds to <span class="path">127.0.0.1</span> on port 3000. The generator that made the files in the current path is a separate program, Modality 3, at <span class="path">C:\Modality3</span>. This page describes that path.</p>
+  </div>
+  <p>Benchmark is version 0.1. The task pack new runs use is also 0.1, pinned in <span class="path">packs\current.txt</span>. A comment in the code says version 1.0 would be the finished platform. There is no <span class="path">packs\1.0</span> folder. Pack 0.1 is the pack that exists: five creative tasks copied from the GDP case study pack, plus one platform-check task that never counts as a result.</p>
+</section>
+
+<section id="roles">
+  <h2>2. The two roles</h2>
+  <p>The brain only makes the deliverable. It writes its own checks before it builds, it names the files, and it fills in a plan. It never sees the rubric, and it has no say in the score.</p>
+  <p>The judge belongs to the platform. It is locked, which means a run is marked locked only when the judge is exactly the model, the provider, and the reasoning setting named in the code. It reads the finished files and answers the rubric. It does not help the brain, and the brain does not help it. The person who sits a school test does not mark the paper.</p>
+  <p>In the code the judge is <span class="path">qwen/qwen3.8-omni-flash</span>, called through OpenRouter, with the provider pinned to Alibaba and no fallback. It was locked on 26 November 2026 after a comparison against another judge on the same outputs. Temperature is 0.2. Reasoning effort is low. If those are changed, the run says the judge is not locked.</p>
+</section>
+
+<section id="where">
+  <h2>3. Where the pieces live</h2>
+  <p><strong>Benchmark</strong> holds the task pack, the judge, the scores, the leaderboard, and the run records. The pages are Run a model, Runs, Leaderboard, Import, Rate limits, and Setup. Starting a run from the form calls <span class="path">startRun</span> and walks the older composition loop inside the app. That form does not start Modality 3.</p>
+  <p><strong>Modality 3</strong> is the generator this page describes. From that folder, <span class="path">node loop.mjs</span> reads a task folder, calls the model, and writes files. The default task folder in the script is the catering-logo task. The default model id is <span class="path">gemini-4-carbon</span>. Another id can be passed, and if it ends with <span class="path">gemini-4-carbon</span> the call still uses <span class="path">gemini-4-carbon</span>. The call goes to Gemini’s <span class="path">generateContent</span> API at <span class="path">https://generativelanguage.googleapis.com/v1beta</span>. Modality 3 does not change Benchmark. Its own note says so.</p>
+  <p>Two earlier generators are prior experiments, not this path. One is the JSON composition inside Benchmark (<span class="path">src\compose</span>): the model writes a composition, and the platform builds the files. The model never runs code on that path. The other is the code-writing loop in <span class="path">C:\CodegenTest</span>: the model writes a program, the program runs once with no network, and a finish mark counts only after the built files have been shown. Modality 3’s own note describes itself as separate from both.</p>
+  <p>The bridge used for the run in the example is <span class="path">C:\Benchmark\scripts\judge-placed-run.ts</span>. It does not call the brain. It copies PNGs that Modality 3 already wrote, puts small stand-in files on the other tasks, and then runs the judge.</p>
+  <h3>What a generator run leaves on disk</h3>
+  <p>Modality 3 writes an output folder. For the logo task that folder is <span class="path">C:\Modality3\runs\ee4947c6-image</span>.</p>
+  <ul>
+    <li><span class="path">criteria.txt</span> and <span class="path">criteria\</span> — the checks, written before any file is built.</li>
+    <li><span class="path">plan\plan.json</span> — how many deliverables, and their names.</li>
+    <li><span class="path">files\&lt;n&gt;\turn-&lt;turn&gt;\</span> — the plan, the built file, and a gap list for that turn.</li>
+    <li><span class="path">deliverable\</span> — a copy of each file after it is built. Later turns copy over the same names.</li>
+    <li><span class="path">loop.json</span> — the call order, the turn count, and the token totals.</li>
+  </ul>
+  <h3>What a judged run leaves on disk</h3>
+  <p>Benchmark writes <span class="path">C:\Benchmark\runs\&lt;run id&gt;\</span>. The id looks like <span class="path">20261202-171155-jy4z</span>: date, time, and four characters. <span class="path">run.json</span> is the model, the settings, the turns, the pack, and the judge. Each task then has its own folder:</p>
+  <ul>
+    <li><span class="path">state.json</span> — where that task stands.</li>
+    <li><span class="path">final.json</span> — which files are judged, and why the turns ended.</li>
+    <li><span class="path">score.json</span> — the score, the three passes, and token fields for the tested model.</li>
+    <li><span class="path">judge\</span> — what the judge was shown, a defect inventory, <span class="path">pass-1.json</span> through <span class="path">pass-3.json</span>, and <span class="path">judge.json</span>.</li>
+  </ul>
+  <p>A run that goes through the app’s own loop also keeps the model’s checks, one line per model call, and each turn’s request and reply. The placed run in the example did not call the model, so those generation files are not in the Benchmark folder. The generation record stays in the Modality 3 folder.</p>
+</section>
+
+<section id="flow">
+  <h2>4. How a file gets made</h2>
+  <p>Modality 3 does the steps below, in this order, for one task. Each file is planned, built, and fixed before the next file starts. The task body and the input files are attached on every call. Picture inputs are sent as pictures. Word and PDF inputs are sent as their text. A picture larger than 4,500,000 bytes is sent as a JPEG. Other input types are not attached by this generator.</p>
+  <p>A reply that does not come back in the shape that step asked for is not a turn. The loop tries that call once more. Two misses, and that step stops.</p>
+
+  <ol class="flow">
+    <li>
+      <div class="step">
+        <h3>Acceptance criteria, written and locked</h3>
+        <p>Before any building, the model writes the checks it will hold the finished files to. Each check is one concrete thing that can be seen or measured. The reply is JSON, a list of <span class="path">id</span> and <span class="path">check</span>. The words in the prompt say the checks are fixed once they are sent. They are saved as <span class="path">criteria.txt</span>. Later turns are told not to change them. If this step produces no checks, the name list is skipped and nothing is built.</p>
+      </div>
+    </li>
+    <li>
+      <div class="step">
+        <h3>The deliverable list</h3>
+        <p>The next call asks only how many files, and their names. The reply is a list of <span class="path">filename</span> and a short note. The count is whatever the model returns from the task body and the inputs. The platform does not set a count of its own. The list is saved as <span class="path">plan\plan.json</span>.</p>
+      </div>
+    </li>
+    <li>
+      <div class="step">
+        <h3>One plan per deliverable</h3>
+        <p>For each name, one call writes that file only. The model is shown the tool list and the values each tool needs, and it returns build JSON: the file, and the pieces, each piece naming a tool and the values it set. This is the in-depth plan. It is saved as <span class="path">plan.json</span> in that file’s first turn folder.</p>
+      </div>
+    </li>
+    <li>
+      <div class="step">
+        <h3>Build</h3>
+        <p>The plan is executed. Pieces that have every required value are drawn. A value the plan left out is not filled in. The piece is kept beside the file, and the gap is written to <span class="path">gaps.txt</span>. The built file is copied into <span class="path">deliverable\</span>.</p>
+      </div>
+    </li>
+    <li>
+      <div class="step">
+        <h3>Fix turns</h3>
+        <p>After a file exists, the next call shows that file when it is a picture, shows the locked criteria, names anything left out of the last build, and shows the current plan. The reply is only the manipulations, in the same JSON shape, and those are applied. That is a turn. Each file gets up to 3 turns, the first being the build. The cap is <span class="path">maxTurns</span> in <span class="path">loop.mjs</span>. The loop does not stop early because the model says it is finished.</p>
+      </div>
+    </li>
+  </ol>
+
+  <div class="note">
+    <p>This generator does not read a finish mark. A reply with no plan is not a turn, and nothing is built from it. During the logo generation, one build reply for the stacked logo used 32,765 thinking tokens and 3 output tokens, finished <span class="path">MAX_TOKENS</span>, and returned no plan. It was not one of the 15 counted turns. The retry in the same turn folder returned a plan and was counted.</p>
+    <p>A finish mark that counts only after the files exist belongs to the earlier code-writing loop, not to this one. In that loop the word is <span class="path">FINAL</span>, and it counts only after the built files have been shown. The composition loop inside Benchmark also uses <span class="path">FINAL</span>, and it only reads that word on a later turn, after turn 1 has already built files. A <span class="path">FINAL</span> that also sends edits is treated there as a revision.</p>
+  </div>
+</section>
+
+<section id="tools">
+  <h2>5. How the tools work</h2>
+  <p>On the first turn of each file, the brain is shown <span class="path">tools.txt</span>: the tool name, then the values that tool needs. It returns the plan. A missing value is left out of the call that would draw that piece. The piece JSON is kept beside the file, in a <span class="path">.pieces</span> folder, and the next turn is told the gap by name, under “Left out of the last build.” Nothing is invented to fill the hole. There is no menu of layouts, and a plan that includes the keys <span class="path">preset</span>, <span class="path">template</span>, <span class="path">theme</span>, <span class="path">layout</span>, <span class="path">sample</span>, <span class="path">ease</span>, <span class="path">easing</span>, or <span class="path">subject</span> is not used.</p>
+  <p>The tool list says a file with no <span class="path">kind</span> is an image. The kinds it names are <span class="path">vector</span>, <span class="path">video</span>, <span class="path">frames</span>, <span class="path">slides</span>, <span class="path">document</span>, and <span class="path">sheet</span>. If a type piece names a font and leaves out the style, the font lookup treats the style as Regular. It does not substitute a different family. Those are the only stand-ins of that sort in this generator. Resolution, length, counts, and formats come from the task, through the values the model writes. The platform does not set them.</p>
+  <p>If a piece is missing a value, that piece is not drawn, the gap is reported, and an image file can still be written from the pieces that were complete, as long as the file itself has a filename, a width, and a height. If those are missing, the image is not written. For the other kinds, a missing required file value means the file is not written, the pieces are kept beside it, and the gap names what was missing.</p>
+
+  <h3>The Craft engines</h3>
+  <p>Draw, place, type, and export that the folder could not already do are functions in <span class="path">craft.mjs</span>, each calling one program under <span class="path">C:\Modality3\engines</span>. These are the ones the builder actually calls:</p>
+  <table>
+    <thead>
+      <tr><th>Program</th><th>Function</th><th>Used when the plan says</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>PhotoCraft</td><td><span class="path">photoType</span>, <span class="path">photoCurves</span>, <span class="path">photoBlend</span>, <span class="path">photoExport</span></td><td>type, curves, blend, and an export that is not PNG</td></tr>
+      <tr><td>VectorCraft</td><td><span class="path">vectorFile</span></td><td>kind <span class="path">vector</span></td></tr>
+      <tr><td>FilmCraft</td><td><span class="path">filmFile</span></td><td>kind <span class="path">video</span></td></tr>
+      <tr><td>AniCraft</td><td><span class="path">aniFrames</span></td><td>kind <span class="path">frames</span></td></tr>
+      <tr><td>DeckCraft</td><td><span class="path">deckFile</span></td><td>kind <span class="path">slides</span></td></tr>
+      <tr><td>WordCraft</td><td><span class="path">wordFile</span></td><td>kind <span class="path">document</span></td></tr>
+      <tr><td>GridCraft</td><td><span class="path">gridFile</span></td><td>kind <span class="path">sheet</span></td></tr>
+      <tr><td>PDFCraft</td><td><span class="path">pdfPage</span></td><td>a PDF page placed on an image</td></tr>
+    </tbody>
+  </table>
+  <p>A PNG image is written by the image library, not by PhotoCraft. If the plan asks to export PNG, that piece is reported as a gap and the file is still the PNG the builder wrote. Placing a picture, drawing SVG, and taking one video frame are also done outside the Craft programs: the image library for the first two, and ffmpeg for the frame. The <span class="path">generate</span> tool, when a plan uses it, asks OpenRouter for a picture from <span class="path">microsoft/mai-image-2.7</span>. The logo run’s generator cost in <span class="path">loop.json</span> is 0.</p>
+
+  <h3>Fonts</h3>
+  <p>A named font is looked up in this order: a font installed on the machine (the Windows font folders), then a font file in the task inputs, then online. The online lookup reads two public font manifests, checks the published SHA-256 before the file is kept, and if the family is not in those manifests it downloads that family’s Google Fonts package. The file is used only when its own name table says the family the plan asked for. If no file matches, the text is left out and the next turn is told the font was not found.</p>
+</section>
+
+<section id="tokens">
+  <h2>6. Tokens</h2>
+  <p>Reply length is the model’s own maximum. Before the first call, the generator asks Gemini for that model’s record and reads <span class="path">outputTokenLimit</span>. That number is sent as <span class="path">maxOutputTokens</span>. There is no separate thinking setting in the request: no thinking budget, and no thinking level. Thinking tokens and output tokens are both counted. They are stored on each call in <span class="path">loop.json</span>, and summed there as <span class="path">thinkingTokens</span> and <span class="path">outputTokens</span>.</p>
+  <p>An earlier copy of this generator sent a thinking budget and told the model that budget was the most the reply could use. That is gone. The current loop does not send a thinking budget, and a run does not stop because thinking tokens were used.</p>
+  <p>The reply length is still a ceiling. On this API the ceiling covers the whole reply, thinking included. The stacked-logo call above hit it: 32,765 thinking tokens plus 3 output tokens is 32,768, and the finish reason was <span class="path">MAX_TOKENS</span>. That call was not a turn. The generator does not write the reply-length number into <span class="path">loop.json</span>. The Benchmark run record for the example stores 32,768 and names the source <span class="path">outputTokenLimit</span>. The placement script writes that number directly.</p>
+  <p>Benchmark’s score file has its own fields beside the score: input tokens, output tokens, and reasoning tokens for the tested model. On a run the app itself drives, those are summed from the call log. On the placed run they are all zero, because that script does not call the model and does not copy <span class="path">loop.json</span> into the score.</p>
+</section>
+
+<section id="scoring">
+  <h2>7. Judging and scoring</h2>
+  <p>Judging starts only after the files to be scored are on disk. The judge does not see the brain’s plan. It sees the finished files and, where a rubric line needs them, the task’s input files. Each rubric statement is its own call. There are 3 passes. The pass number is the seed, so the passes are separate readings. Each statement gets one try and then 5 retries. An error that another try cannot fix, such as a missing key, stops the pass. Answers already given are kept.</p>
+  <p>A pass score is the yes answers divided by the answers that were yes or no, times 100. A statement with no answer is left out of that pass. It is not counted as no. If a pass has no answered statements, that pass has no percent. The task score is the median of the pass percents that exist. With three passes, that is the middle one. The spread is the highest pass minus the lowest. If any statement in any pass has no answer, the score is marked provisional, which means it can still move when the missing lines are judged again.</p>
+  <p>The model score on the leaderboard is called the headline. It is the median of that run’s task scores. The mean of those same task scores is stored beside it. The median of an even count is the average of the two middle values. A task with no score is left out of both.</p>
+  <p>The leaderboard is one pack at a time. The pack in use is 0.1. A run is a row when all of these are true: its pack version is that pack, its status is <span class="path">done</span>, it is not marked as a test run, its API is not the mock model, and it includes at least one task that is not a platform check. The check task, <span class="path">check-generated-media</span>, is left out of the row even if it was run. A test run is left out entirely. In the app, ticking the test box sets that flag, and so does including the check task. The placed example set the flag to false.</p>
+</section>
+
+<section id="fixed">
+  <h2>8. What is fixed</h2>
+  <p>These are values the code or the example’s run record actually sets. A blank in the run form, for the older composition loop, means the provider’s own default. This table is the current path and the judge, not every knob in the form.</p>
+  <table>
+    <thead>
+      <tr><th>Name</th><th>What it does</th><th>Current value</th><th>Where it lives</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Judge model</td>
+        <td>The model that answers the rubric</td>
+        <td><span class="path">qwen/qwen3.8-omni-flash</span></td>
+        <td><span class="path">src\config.ts</span>, <span class="path">DEFAULT_JUDGE_MODEL</span></td>
+      </tr>
+      <tr>
+        <td>Judge provider</td>
+        <td>Who serves that model. No fallback</td>
+        <td><span class="path">alibaba</span></td>
+        <td><span class="path">DEFAULT_JUDGE_PROVIDER</span></td>
+      </tr>
+      <tr>
+        <td>Judge locked</td>
+        <td>True only when model, provider, and reasoning match the defaults</td>
+        <td>true on this run</td>
+        <td><span class="path">JUDGE_LOCKED</span> and <span class="path">judgeConfig</span></td>
+      </tr>
+      <tr>
+        <td>Judge temperature</td>
+        <td>Sent on every judge call</td>
+        <td>0.2</td>
+        <td><span class="path">JUDGE_TEMPERATURE</span></td>
+      </tr>
+      <tr>
+        <td>Judge reasoning</td>
+        <td>Reasoning effort sent to OpenRouter</td>
+        <td><span class="path">low</span></td>
+        <td><span class="path">JUDGE_REASONING</span></td>
+      </tr>
+      <tr>
+        <td>Pass count</td>
+        <td>Independent readings of the same files</td>
+        <td>3</td>
+        <td><span class="path">JUDGE_PASSES</span></td>
+      </tr>
+      <tr>
+        <td>Retries</td>
+        <td>Extra tries after the first, per statement</td>
+        <td>5</td>
+        <td><span class="path">JUDGE_RETRIES</span></td>
+      </tr>
+      <tr>
+        <td>Statements per call</td>
+        <td>How the rubric is asked</td>
+        <td>1</td>
+        <td><span class="path">judgeTask</span></td>
+      </tr>
+      <tr>
+        <td>Task score</td>
+        <td>How the three passes become one number</td>
+        <td>median of the pass percents</td>
+        <td><span class="path">src\judge\score.ts</span></td>
+      </tr>
+      <tr>
+        <td>Model score</td>
+        <td>The leaderboard headline</td>
+        <td>median of the task scores</td>
+        <td><span class="path">src\results\leaderboard.ts</span></td>
+      </tr>
+      <tr>
+        <td>Mean</td>
+        <td>Stored beside the headline</td>
+        <td>arithmetic mean of the task scores</td>
+        <td>same file, field <span class="path">mean</span></td>
+      </tr>
+      <tr>
+        <td>Unanswered item</td>
+        <td>A rubric line with no yes or no</td>
+        <td>left out of that pass, not counted as no</td>
+        <td><span class="path">scoreBreakdown</span></td>
+      </tr>
+      <tr>
+        <td>Turn cap</td>
+        <td>How many turns one file gets in this generator</td>
+        <td>3, fixed</td>
+        <td><span class="path">loop.mjs</span>, <span class="path">maxTurns</span></td>
+      </tr>
+      <tr>
+        <td>Reply length</td>
+        <td>The most one Gemini reply may be</td>
+        <td>the model’s <span class="path">outputTokenLimit</span>. This run’s record stores 32,768, source <span class="path">outputTokenLimit</span></td>
+        <td><span class="path">loop.mjs</span> <span class="path">loadReplyLimit</span>; <span class="path">run.json</span></td>
+      </tr>
+      <tr>
+        <td>Thinking</td>
+        <td>A cap on thinking, separate from the reply</td>
+        <td>none. <span class="path">thinkingBudget</span> is null on the run, and the generator does not send one</td>
+        <td><span class="path">loop.mjs</span> <span class="path">generationConfig</span>; <span class="path">run.json</span></td>
+      </tr>
+      <tr>
+        <td>Test-run flag</td>
+        <td>Keeps a run off the leaderboard</td>
+        <td>false on this run</td>
+        <td><span class="path">run.json</span> field <span class="path">test</span></td>
+      </tr>
+      <tr>
+        <td>Brain API</td>
+        <td>How Carbon is called on this path</td>
+        <td>Gemini direct, <span class="path">generateContent</span></td>
+        <td><span class="path">loop.mjs</span></td>
+      </tr>
+      <tr>
+        <td>Brain model id</td>
+        <td>The id on the wire, and the id on the run record</td>
+        <td><span class="path">gemini-4-carbon</span> in the generator. The run record says <span class="path">google/gemini-4-carbon</span></td>
+        <td><span class="path">loop.mjs</span>; <span class="path">run.json</span></td>
+      </tr>
+      <tr>
+        <td>Judge API</td>
+        <td>How the judge is called</td>
+        <td>OpenRouter, <span class="path">https://openrouter.ai/api/v1</span></td>
+        <td><span class="path">src\judge\client.ts</span></td>
+      </tr>
+      <tr>
+        <td>Pack</td>
+        <td>Which tasks and rubrics a new run uses</td>
+        <td>0.1</td>
+        <td><span class="path">PACK_VERSION</span> and <span class="path">packs\current.txt</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p>The composition loop inside the app has a different turn control: the form defaults to 3 and allows 1 to 10 (<span class="path">DEFAULT_TURNS</span>, <span class="path">MAX_TURNS</span>). That cap is not the one Modality 3 uses. The app’s form also requires a reply maximum to be entered for a real model. Modality 3 does not use that form. It reads the maximum from Gemini.</p>
+</section>
+
+<section id="example">
+  <h2>9. Worked example</h2>
+  <div class="example">
+    <p><strong>This is one finished run, not a measure of the model.</strong> Run <span class="path">20261202-171155-jy4z</span>, model <span class="path">google/gemini-4-carbon</span>, pack 0.1, status done, test flag false. The record was written at 17:11 London time on 2 December 2026 and last updated at 17:28 the same day. The judge on the score file is <span class="path">qwen/qwen3.8-omni-flash</span>, locked, three passes, provider Alibaba.</p>
+  </div>
+  <p>The placement script copied the five PNGs from <span class="path">C:\Modality3\runs\ee4947c6-image\deliverable</span> into the logo task. Those files are the brain’s work from the current generator: five deliverables, three counted turns each, 15 turns in <span class="path">loop.json</span>. Their names are <span class="path">Verdant_Table_Mascot_Icon.png</span>, <span class="path">Verdant_Table_Primary_Logo_Full_Color.png</span>, <span class="path">Verdant_Table_Primary_Logo_Green_One_Color.png</span>, <span class="path">Verdant_Table_Primary_Logo_Black_One_Color.png</span>, and <span class="path">Verdant_Table_Stacked_Logo_Full_Color.png</span>.</p>
+  <p>The other four tasks were not that work. The same script wrote stand-in files so the judge, the three passes, the median, the run record, and the leaderboard would still run: a one-line HTML page, a one-slide deck, four one-page PDFs, three one-second grey videos, and two small grey PNGs. Their scores are scores of those stand-ins.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Task</th>
+        <th>What was judged</th>
+        <th class="num">Passes</th>
+        <th class="num">Task score</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Catering logo PNG set<br><span class="path">ee4947c6-image</span></td>
+        <td>The five real PNGs. 50 rubric lines, none unanswered.</td>
+        <td class="num">48, 48, 50</td>
+        <td class="num">48</td>
+      </tr>
+      <tr>
+        <td>three.js website<br><span class="path">5ac1f874-threejs-website</span></td>
+        <td>Stand-in HTML</td>
+        <td class="num">2, 2, 4</td>
+        <td class="num">2</td>
+      </tr>
+      <tr>
+        <td>Career ladder slide deck<br><span class="path">4a2443c0-slides</span></td>
+        <td>Stand-in deck</td>
+        <td class="num">6, 6, 6</td>
+        <td class="num">6</td>
+      </tr>
+      <tr>
+        <td>Trade show booth print PDFs<br><span class="path">a47b3dc6-vector</span></td>
+        <td>Stand-in PDFs</td>
+        <td class="num">12, 12, 10</td>
+        <td class="num">12</td>
+      </tr>
+      <tr>
+        <td>Lamp launch social promo<br><span class="path">19a973f9-video-combined</span></td>
+        <td>Stand-in videos and covers</td>
+        <td class="num">12, 14, 10</td>
+        <td class="num">12</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Each task score is the middle of its three passes. None of the five is provisional. The logo spread is 2. The logo task’s yes counts were 24, 24, and 25 out of 50.</p>
+  <p>The headline is the median of 2, 6, 12, 12, and 48, which is 12. The mean stored beside it is (48 + 2 + 6 + 12 + 12) / 5, which is 16. The 12 is the stand-in scores pulling the middle down. It is not Carbon’s quality on the pack. The number that is Carbon’s creative work in this run is the logo score, 48.</p>
+  <p>The run record also lists three media-generator model ids, because the placement script stores the app’s generator settings: <span class="path">microsoft/mai-image-2.7</span>, <span class="path">alibaba/wan-3.0</span>, and <span class="path">elevenlabs/eleven-v4</span>. Those settings did not build the five logos. The logos were built by Modality 3, and <span class="path">loop.json</span> records a generator cost of 0.</p>
+  <p>Two records on this run are easy to misread. <span class="path">final.json</span> says one turn was used, of three allowed, ended by the turn cap. The placement script wrote that. The generator’s own record says 15 counted turns. The score file’s tested-model token fields are 0. The generator’s totals for the logo calls are 493,126 prompt tokens, 35,545 output tokens, and 161,147 thinking tokens, in <span class="path">loop.json</span>. The judge’s own usage is a different number, stored on the score as the judge’s cost and tokens, not as the brain’s.</p>
+</section>
+
+<section id="owns">
+  <h2>10. Who decides what</h2>
+  <p>The brain decides the checks, how many files there are and what they are called, which tools to use, and every value in the plan. It also decides the manipulations on later turns. Its thinking is not given a separate budget.</p>
+  <p>The platform still owns the judge, the rubric, the turn structure, and the tool list. It owns the rule that a missing value is left out and named, the engines that execute a complete piece, the three passes, the median, and which runs appear on the leaderboard. The brain does not choose any of those.</p>
+  <h3>What is true now</h3>
+  <ul>
+    <li>The pipeline runs on this machine. The judge is locked, and pack 0.1 is the pack in use.</li>
+    <li>Modality 3 can generate one task by calling Gemini directly, with criteria locked first, then names, then a plan, a build, and fix turns, three per file.</li>
+    <li>One creative result has been judged on that path: the five catering logos, task score 48, in run <span class="path">20261202-171155-jy4z</span>.</li>
+    <li>The leaderboard rule is in the code, and this run is eligible for it because it is done and not a test run. Its headline mixes the logo score with four stand-in scores.</li>
+  </ul>
+  <h3>What is not built yet</h3>
+  <ul>
+    <li>The app does not start Modality 3. The Run page still starts the composition loop. The only bridge in the repo is the placement script, and that script is written for this one case: the logo PNGs, plus stand-in files for the other four tasks.</li>
+    <li>The current generator has not produced all five tasks. The saved logo run matches the current loop. The saved website, slides, and video runs still record a thinking budget of 8,000, which the current loop does not send. There is no Modality 3 <span class="path">loop.json</span> for the vector task.</li>
+    <li>Other brains are not called by this generator. The Benchmark app can call Anthropic, OpenAI, and an OpenAI-compatible endpoint, and doing that starts the composition loop, not Modality 3.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Written from the Benchmark and Modality 3 source, and from run <span class="path">20261202-171155-jy4z</span>, as they stood on 2 December 2026. No API keys are included. Times are London (UTC+0).</p>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+Write one Node program for this deliverable. The program is CommonJS. It runs on this machine. The program chooses the calls.
+
+html(plan)
+Writes a website with Autocook's builder from main. plan.entry is the page. plan.files is [{ path, content }, ...]. One written file stays that page. More than one written file comes back as a zip of those files. plan.assets may include svg, png, mp4, and wav.
+
+pptx(plan)
+Writes a PowerPoint with Autocook's builder from main. plan.slides is the slide list. An image_slot may set image_file to a file that already exists, or leave it for image generation. If width_in or height_in is omitted, that size stays unset and is named for the next turn. On the last turn, an omitted size uses Autocook's size.
+
+media(name, args)
+Runs an Autocook media tool: generate_image, generate_video, fit_image, cut_video, cut_audio, fit_video, join_videos, write_svg, write_html. The result includes absPath when the tool wrote a file.
+
+deliver(file)
+Copies a file from this turn onto this deliverable.
+
+writeFile(text)
+Writes this deliverable as text.
+
+out()
+The path of this deliverable.
+
+input(name)
+The path of one task file.
+
+font({ family, style, google })
+A font from the task files, or from fonts already installed. google: true may download one free Google Font.
+
+current()
+This deliverable from the previous turn, or an empty string on the first turn.
+
+call(engine, command, params)
+Runs one Craft command. Engines: photocraft, vectorcraft, filmcraft, anicraft, deckcraft, wordcraft, gridcraft, pdfcraft. params are the values in the program.
+
+commands(engine)
+The commands for that engine.
+
+No package installs.
+Reply with one javascript fence. That fence is this deliverable only.
+
+Craft commands. A line is engine, command, then the parameter text.

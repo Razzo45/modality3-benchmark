@@ -1,0 +1,2 @@
+FilmCraft portable: preferences, presets, logs and crash recovery are kept in the data folder
+next to filmcraft.exe. Delete this file to use %APPDATA%\FilmCraft instead.

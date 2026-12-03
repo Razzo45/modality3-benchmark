@@ -1,0 +1,154 @@
+[
+  {
+    "catalogId": "17f3f4c2-a877-41eb-a79b-851864199358",
+    "name": "Brief_Kropka_final.pdf",
+    "mime": "application/pdf",
+    "role": "Regular input",
+    "bytes": 128939,
+    "filename": "Brief_Kropka_final.pdf"
+  },
+  {
+    "catalogId": "24e83a77-2f36-4ed5-a643-af64eba2064c",
+    "name": "Kropka_Deliverables_Matrix.xlsx",
+    "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "role": "Regular input",
+    "bytes": 7119,
+    "filename": "Kropka_Deliverables_Matrix.xlsx"
+  },
+  {
+    "catalogId": "b7ca4a69-10db-49b3-8911-60dd158f6efe",
+    "name": "Music.wav",
+    "mime": "audio/wav",
+    "role": "Regular input",
+    "bytes": 60073880,
+    "filename": "Music.wav"
+  },
+  {
+    "catalogId": "bc5acc74-4cbe-4877-bceb-d9ab1291fe9e",
+    "name": "Kropka logo_A.png",
+    "mime": "image/png",
+    "role": "Style reference",
+    "bytes": 56034,
+    "filename": "Kropka logo_A.png"
+  },
+  {
+    "catalogId": "98d9b563-3514-4204-9736-445b1e1b2c32",
+    "name": "01.mp4",
+    "mime": "video/mp4",
+    "role": "Regular input",
+    "bytes": 24106621,
+    "filename": "01.mp4"
+  },
+  {
+    "catalogId": "0ddcb23d-8d38-4e77-bdee-a41c54326b30",
+    "name": "IMG_5744.mov",
+    "mime": "video/quicktime",
+    "role": "Regular input",
+    "bytes": 5890927,
+    "filename": "IMG_5744.mov"
+  },
+  {
+    "catalogId": "5190b024-40d7-4703-b8ec-ac24c6528f82",
+    "name": "IMG_5823.mov",
+    "mime": "video/quicktime",
+    "role": "Regular input",
+    "bytes": 10497400,
+    "filename": "IMG_5823.mov"
+  },
+  {
+    "catalogId": "99aa774f-4248-41ed-9de1-4d6566faf3c6",
+    "name": "IMG_5950.mov",
+    "mime": "video/quicktime",
+    "role": "Regular input",
+    "bytes": 6019037,
+    "filename": "IMG_5950.mov"
+  },
+  {
+    "catalogId": "43f14cc4-6c27-46f5-b040-6a4e747d2b3f",
+    "name": "MVI_8896.mov",
+    "mime": "video/quicktime",
+    "role": "Regular input",
+    "bytes": 151691399,
+    "filename": "MVI_8896.mov"
+  },
+  {
+    "catalogId": "dcca910f-c27c-4ddd-b17b-440b67c6ea6e",
+    "name": "MVI_8905.mov",
+    "mime": "video/quicktime",
+    "role": "Regular input",
+    "bytes": 516396415,
+    "filename": "MVI_8905.mov"
+  },
+  {
+    "catalogId": "25b1c5b5-0892-464c-b390-5395df969a9a",
+    "name": "MVI_8906.mov",
+    "mime": "video/quicktime",
+    "role": "Regular input",
+    "bytes": 377239263,
+    "filename": "MVI_8906.mov"
+  },
+  {
+    "catalogId": "bceec8c3-b579-4765-84b8-71df8e3d7a73",
+    "name": "MVI_8907.mov",
+    "mime": "video/quicktime",
+    "role": "Regular input",
+    "bytes": 509078615,
+    "filename": "MVI_8907.mov"
+  },
+  {
+    "catalogId": "0d368da0-ff03-4ad0-abd2-5434d4d48e68",
+    "name": "Real 2_1.mp4",
+    "mime": "video/mp4",
+    "role": "Regular input",
+    "bytes": 11603822,
+    "filename": "Real 2_1.mp4"
+  },
+  {
+    "catalogId": "1d21342c-3569-45d1-8391-a336477c5aa7",
+    "name": "Kropka logo_B.png",
+    "mime": "image/png",
+    "role": "Distractor",
+    "bytes": 92650,
+    "filename": "Kropka logo_B.png"
+  },
+  {
+    "catalogId": "7c55f451-4e11-4a7e-9c70-5ab5e8894e0a",
+    "name": "MVI_8898.mov",
+    "mime": "video/quicktime",
+    "role": "Regular input",
+    "bytes": 147557243,
+    "filename": "MVI_8898.mov"
+  },
+  {
+    "catalogId": "66c0b552-b9d0-4c5c-af73-677314191b18",
+    "name": "MVI_8900.mov",
+    "mime": "video/quicktime",
+    "role": "Regular input",
+    "bytes": 233000939,
+    "filename": "MVI_8900.mov"
+  },
+  {
+    "catalogId": "7f0c0eff-727c-4277-a5fa-60c0c8d869a0",
+    "name": "MVI_8901.mov",
+    "mime": "video/quicktime",
+    "role": "Regular input",
+    "bytes": 113799355,
+    "filename": "MVI_8901.mov"
+  },
+  {
+    "catalogId": "25ef59e6-0a8b-43f4-ae2b-62c1bf73b11d",
+    "name": "MVI_8902.mov",
+    "mime": "video/quicktime",
+    "role": "Regular input",
+    "bytes": 107813371,
+    "filename": "MVI_8902.mov"
+  },
+  {
+    "catalogId": "eab05074-f45f-41d6-8274-d5fe4adbf634",
+    "name": "MVI_8903.mov",
+    "mime": "video/quicktime",
+    "role": "Regular input",
+    "bytes": 336754643,
+    "filename": "MVI_8903.mov"
+  }
+]

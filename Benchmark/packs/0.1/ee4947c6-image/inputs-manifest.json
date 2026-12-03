@@ -1,0 +1,58 @@
+[
+  {
+    "catalogId": "4c253cf6-5d9e-4239-8619-12f1a4f763c2",
+    "name": "Verdant current logo.png",
+    "mime": "image/png",
+    "role": "Regular input",
+    "bytes": 842812,
+    "filename": "Verdant current logo.png"
+  },
+  {
+    "catalogId": "35cd2dcb-e640-4976-ac63-1bcf14202912",
+    "name": "Bobbin_and_Burr_Embroidery_Artwork_Requirements.pdf",
+    "mime": "application/pdf",
+    "role": "Distractor",
+    "bytes": 94568,
+    "filename": "Bobbin_and_Burr_Embroidery_Artwork_Requirements.pdf"
+  },
+  {
+    "catalogId": "03644990-390c-42c1-ad7d-2a7674045a49",
+    "name": "Loaf & Ladle.png",
+    "mime": "image/png",
+    "role": "Style reference",
+    "bytes": 8657761,
+    "filename": "Loaf & Ladle.png"
+  },
+  {
+    "catalogId": "5904244b-d19a-4394-87ad-793496a8dbd1",
+    "name": "Greenvale Canning Co.png",
+    "mime": "image/png",
+    "role": "Style reference",
+    "bytes": 8482839,
+    "filename": "Greenvale Canning Co.png"
+  },
+  {
+    "catalogId": "55f3481f-1ec5-4104-a169-7838029e91b6",
+    "name": "Sunny Side Bakery-2.png",
+    "mime": "image/png",
+    "role": "Style reference",
+    "bytes": 481635,
+    "filename": "Sunny Side Bakery-2.png"
+  },
+  {
+    "catalogId": "b218ee17-70f4-48d6-a39b-31ab966bc860",
+    "name": "Verdant Table Spec Sheet.docx",
+    "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "role": "Regular input",
+    "bytes": 11577,
+    "filename": "Verdant Table Spec Sheet.docx"
+  },
+  {
+    "catalogId": "f27dce55-967f-47ec-8fdb-b9c63d4bb79a",
+    "name": "Verdant Table Brand Notes.docx",
+    "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "role": "Regular input",
+    "bytes": 11160,
+    "filename": "Verdant Table Brand Notes.docx"
+  }
+]

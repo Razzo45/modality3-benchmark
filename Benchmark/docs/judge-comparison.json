@@ -1,0 +1,2383 @@
+{
+  "madeAt": "2026-11-26T15:56:08.286Z",
+  "reference": "google/gemini-3.8-flash",
+  "passRule": {
+    "minAnswered": 0.98,
+    "maxFlipRate": 0.15,
+    "minAgreement": 0.8,
+    "minKappa": 0.5,
+    "maxScoreGap": 15,
+    "maxMeanScoreGap": 10
+  },
+  "outputs": [
+    {
+      "runId": "20261126-135904-mmwn",
+      "taskId": "5ac1f874-threejs-website",
+      "title": "three.js website"
+    },
+    {
+      "runId": "20261126-145556-y4up",
+      "taskId": "4a2443c0-slides",
+      "title": "Career ladder slide deck"
+    },
+    {
+      "runId": "20261126-150137-jobq",
+      "taskId": "ee4947c6-image",
+      "title": "Catering logo PNG set"
+    }
+  ],
+  "judges": [
+    {
+      "model": "google/gemini-3.8-flash",
+      "tasks": [
+        {
+          "run": "20261126-135904-mmwn",
+          "task": "5ac1f874-threejs-website",
+          "title": "three.js website",
+          "judged": true,
+          "passes": 3,
+          "score": 62,
+          "passScores": [
+            62,
+            62,
+            62
+          ],
+          "spread": 0,
+          "flips": 2,
+          "errors": 0,
+          "inventoryUnavailable": false,
+          "costUsd": 1.2351775500000004,
+          "calls": 151,
+          "promptTokens": 2269400,
+          "outputTokens": 14024,
+          "gapToReference": 0
+        },
+        {
+          "run": "20261126-145556-y4up",
+          "task": "4a2443c0-slides",
+          "title": "Career ladder slide deck",
+          "judged": true,
+          "passes": 3,
+          "score": 92,
+          "passScores": [
+            92,
+            92,
+            94
+          ],
+          "spread": 2,
+          "flips": 1,
+          "errors": 0,
+          "inventoryUnavailable": false,
+          "costUsd": 2.014833675,
+          "calls": 151,
+          "promptTokens": 4001926,
+          "outputTokens": 12741,
+          "gapToReference": 0
+        },
+        {
+          "run": "20261126-150137-jobq",
+          "task": "ee4947c6-image",
+          "title": "Catering logo PNG set",
+          "judged": true,
+          "passes": 3,
+          "score": 50,
+          "passScores": [
+            50,
+            50,
+            50
+          ],
+          "spread": 0,
+          "flips": 3,
+          "errors": 0,
+          "inventoryUnavailable": false,
+          "costUsd": 0.9873834750000001,
+          "calls": 154,
+          "promptTokens": 1482004,
+          "outputTokens": 14989,
+          "gapToReference": 0
+        }
+      ],
+      "statements": 150,
+      "answeredShare": 1,
+      "flipRate": 0.04,
+      "statementsWithSeveralPasses": 150,
+      "yesRate": 0.6733333333333333,
+      "againstReference": null,
+      "firstPassAgainstReferenceFirstPass": null,
+      "largestScoreGap": 0,
+      "meanScoreGap": 0,
+      "costUsd": 4.237394700000001,
+      "calls": 456,
+      "promptTokens": 7753330,
+      "outputTokens": 41754,
+      "providers": {
+        "Google": 429,
+        "Google AI Studio": 27
+      }
+    },
+    {
+      "model": "qwen/qwen3.8-omni-flash",
+      "tasks": [
+        {
+          "run": "20261126-135904-mmwn",
+          "task": "5ac1f874-threejs-website",
+          "title": "three.js website",
+          "judged": true,
+          "passes": 3,
+          "score": 60,
+          "passScores": [
+            64,
+            60,
+            60
+          ],
+          "spread": 4,
+          "flips": 4,
+          "errors": 0,
+          "inventoryUnavailable": false,
+          "costUsd": 0.167060956,
+          "calls": 156,
+          "promptTokens": 2014685,
+          "outputTokens": 74189,
+          "gapToReference": -2
+        },
+        {
+          "run": "20261126-145556-y4up",
+          "task": "4a2443c0-slides",
+          "title": "Career ladder slide deck",
+          "judged": true,
+          "passes": 3,
+          "score": 88,
+          "passScores": [
+            88,
+            88,
+            86
+          ],
+          "spread": 2,
+          "flips": 1,
+          "errors": 0,
+          "inventoryUnavailable": false,
+          "costUsd": 0.267798122,
+          "calls": 157,
+          "promptTokens": 3784169,
+          "outputTokens": 52310,
+          "gapToReference": -4
+        },
+        {
+          "run": "20261126-150137-jobq",
+          "task": "ee4947c6-image",
+          "title": "Catering logo PNG set",
+          "judged": true,
+          "passes": 3,
+          "score": 44,
+          "passScores": [
+            42,
+            46,
+            44
+          ],
+          "spread": 4,
+          "flips": 4,
+          "errors": 0,
+          "inventoryUnavailable": false,
+          "costUsd": 0.18030479399999993,
+          "calls": 156,
+          "promptTokens": 1929038,
+          "outputTokens": 75545,
+          "gapToReference": -6
+        }
+      ],
+      "statements": 150,
+      "answeredShare": 1,
+      "flipRate": 0.06,
+      "statementsWithSeveralPasses": 150,
+      "yesRate": 0.6533333333333333,
+      "againstReference": {
+        "compared": 150,
+        "agree": 135,
+        "agreement": 0.9,
+        "kappa": 0.7762084742391089,
+        "bothYes": 92,
+        "bothNo": 43,
+        "onlyFirstYes": 6,
+        "onlySecondYes": 9
+      },
+      "firstPassAgainstReferenceFirstPass": {
+        "compared": 150,
+        "agree": 133,
+        "agreement": 0.8866666666666667,
+        "kappa": 0.7465712581991653,
+        "bothYes": 91,
+        "bothNo": 42,
+        "onlyFirstYes": 6,
+        "onlySecondYes": 11
+      },
+      "largestScoreGap": 6,
+      "meanScoreGap": -4,
+      "costUsd": 0.6151638719999999,
+      "calls": 469,
+      "promptTokens": 7727892,
+      "outputTokens": 202044,
+      "providers": {
+        "Alibaba": 469
+      }
+    },
+    {
+      "model": "meta/muse-ember",
+      "tasks": [
+        {
+          "run": "20261126-135904-mmwn",
+          "task": "5ac1f874-threejs-website",
+          "title": "three.js website",
+          "judged": true,
+          "passes": 3,
+          "score": 38,
+          "passScores": [
+            38,
+            36,
+            38
+          ],
+          "spread": 2,
+          "flips": 5,
+          "errors": 0,
+          "inventoryUnavailable": false,
+          "costUsd": 0.1389812,
+          "calls": 151,
+          "promptTokens": 1731656,
+          "outputTokens": 52956,
+          "gapToReference": -24
+        },
+        {
+          "run": "20261126-145556-y4up",
+          "task": "4a2443c0-slides",
+          "title": "Career ladder slide deck",
+          "judged": true,
+          "passes": 3,
+          "score": 90,
+          "passScores": [
+            90,
+            90,
+            86
+          ],
+          "spread": 4,
+          "flips": 2,
+          "errors": 0,
+          "inventoryUnavailable": false,
+          "costUsd": 0.217375536,
+          "calls": 151,
+          "promptTokens": 2840646,
+          "outputTokens": 34350,
+          "gapToReference": -2
+        },
+        {
+          "run": "20261126-150137-jobq",
+          "task": "ee4947c6-image",
+          "title": "Catering logo PNG set",
+          "judged": true,
+          "passes": 3,
+          "score": 36,
+          "passScores": [
+            38,
+            36,
+            32
+          ],
+          "spread": 6,
+          "flips": 4,
+          "errors": 0,
+          "inventoryUnavailable": false,
+          "costUsd": 0.12571024799999997,
+          "calls": 154,
+          "promptTokens": 1347403,
+          "outputTokens": 58723,
+          "gapToReference": -14
+        }
+      ],
+      "statements": 150,
+      "answeredShare": 1,
+      "flipRate": 0.07333333333333333,
+      "statementsWithSeveralPasses": 150,
+      "yesRate": 0.54,
+      "againstReference": {
+        "compared": 150,
+        "agree": 126,
+        "agreement": 0.84,
+        "kappa": 0.670872188699945,
+        "bothYes": 79,
+        "bothNo": 47,
+        "onlyFirstYes": 2,
+        "onlySecondYes": 22
+      },
+      "firstPassAgainstReferenceFirstPass": {
+        "compared": 150,
+        "agree": 123,
+        "agreement": 0.82,
+        "kappa": 0.6256239600665556,
+        "bothYes": 79,
+        "bothNo": 44,
+        "onlyFirstYes": 4,
+        "onlySecondYes": 23
+      },
+      "largestScoreGap": 24,
+      "meanScoreGap": -13.333333333333334,
+      "costUsd": 0.482066984,
+      "calls": 456,
+      "promptTokens": 5919705,
+      "outputTokens": 146029,
+      "providers": {
+        "Google": 302,
+        "Meta": 154
+      }
+    },
+    {
+      "model": "xiaomi/mimo-v2.6-flash",
+      "tasks": [
+        {
+          "run": "20261126-135904-mmwn",
+          "task": "5ac1f874-threejs-website",
+          "title": "three.js website",
+          "judged": true,
+          "passes": 3,
+          "score": 46,
+          "passScores": [
+            48,
+            44,
+            46
+          ],
+          "spread": 4,
+          "flips": 6,
+          "errors": 0,
+          "inventoryUnavailable": true,
+          "costUsd": 0.18802605920000004,
+          "calls": 150,
+          "promptTokens": 1844958,
+          "outputTokens": 90774,
+          "gapToReference": -16
+        },
+        {
+          "run": "20261126-145556-y4up",
+          "task": "4a2443c0-slides",
+          "title": "Career ladder slide deck",
+          "judged": true,
+          "passes": 3,
+          "score": 84,
+          "passScores": [
+            82,
+            84,
+            84
+          ],
+          "spread": 2,
+          "flips": 1,
+          "errors": 0,
+          "inventoryUnavailable": true,
+          "costUsd": 0.35843829000000005,
+          "calls": 150,
+          "promptTokens": 3566424,
+          "outputTokens": 40776,
+          "gapToReference": -8
+        },
+        {
+          "run": "20261126-150137-jobq",
+          "task": "ee4947c6-image",
+          "title": "Catering logo PNG set",
+          "judged": true,
+          "passes": 3,
+          "score": 42,
+          "passScores": [
+            42,
+            42,
+            44
+          ],
+          "spread": 2,
+          "flips": 6,
+          "errors": 0,
+          "inventoryUnavailable": true,
+          "costUsd": 0.1812234752,
+          "calls": 150,
+          "promptTokens": 1767522,
+          "outputTokens": 90435,
+          "gapToReference": -8
+        }
+      ],
+      "statements": 150,
+      "answeredShare": 1,
+      "flipRate": 0.08666666666666667,
+      "statementsWithSeveralPasses": 150,
+      "yesRate": 0.5666666666666667,
+      "againstReference": {
+        "compared": 150,
+        "agree": 124,
+        "agreement": 0.8266666666666667,
+        "kappa": 0.6365330848089469,
+        "bothYes": 80,
+        "bothNo": 44,
+        "onlyFirstYes": 5,
+        "onlySecondYes": 21
+      },
+      "firstPassAgainstReferenceFirstPass": {
+        "compared": 150,
+        "agree": 122,
+        "agreement": 0.8133333333333334,
+        "kappa": 0.6058558558558559,
+        "bothYes": 80,
+        "bothNo": 42,
+        "onlyFirstYes": 6,
+        "onlySecondYes": 22
+      },
+      "largestScoreGap": 16,
+      "meanScoreGap": -10.666666666666666,
+      "costUsd": 0.7276878244000001,
+      "calls": 450,
+      "promptTokens": 7178904,
+      "outputTokens": 221985,
+      "providers": {
+        "Makora": 169,
+        "DeepInfra": 85,
+        "Cohere": 142,
+        "Venice": 50,
+        "Xiaomi": 3,
+        "Featherless": 1
+      }
+    }
+  ],
+  "checks": [
+    {
+      "model": "qwen/qwen3.8-omni-flash",
+      "passed": true,
+      "tests": [
+        {
+          "name": "answers came back",
+          "value": "100.0%",
+          "need": "at least 98%",
+          "ok": true
+        },
+        {
+          "name": "its own passes disagree",
+          "value": "6.0%",
+          "need": "at most 15%",
+          "ok": true
+        },
+        {
+          "name": "same verdict as the reference",
+          "value": "90.0%",
+          "need": "at least 80%",
+          "ok": true
+        },
+        {
+          "name": "agreement beyond chance (kappa)",
+          "value": "0.78",
+          "need": "at least 0.5",
+          "ok": true
+        },
+        {
+          "name": "largest task score gap",
+          "value": "6.0",
+          "need": "at most 15 points",
+          "ok": true
+        },
+        {
+          "name": "mean task score gap",
+          "value": "-4.0",
+          "need": "within 10 points either way",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "model": "meta/muse-ember",
+      "passed": false,
+      "tests": [
+        {
+          "name": "answers came back",
+          "value": "100.0%",
+          "need": "at least 98%",
+          "ok": true
+        },
+        {
+          "name": "its own passes disagree",
+          "value": "7.3%",
+          "need": "at most 15%",
+          "ok": true
+        },
+        {
+          "name": "same verdict as the reference",
+          "value": "84.0%",
+          "need": "at least 80%",
+          "ok": true
+        },
+        {
+          "name": "agreement beyond chance (kappa)",
+          "value": "0.67",
+          "need": "at least 0.5",
+          "ok": true
+        },
+        {
+          "name": "largest task score gap",
+          "value": "24.0",
+          "need": "at most 15 points",
+          "ok": false
+        },
+        {
+          "name": "mean task score gap",
+          "value": "-13.3",
+          "need": "within 10 points either way",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "model": "xiaomi/mimo-v2.6-flash",
+      "passed": false,
+      "tests": [
+        {
+          "name": "answers came back",
+          "value": "100.0%",
+          "need": "at least 98%",
+          "ok": true
+        },
+        {
+          "name": "its own passes disagree",
+          "value": "8.7%",
+          "need": "at most 15%",
+          "ok": true
+        },
+        {
+          "name": "same verdict as the reference",
+          "value": "82.7%",
+          "need": "at least 80%",
+          "ok": true
+        },
+        {
+          "name": "agreement beyond chance (kappa)",
+          "value": "0.64",
+          "need": "at least 0.5",
+          "ok": true
+        },
+        {
+          "name": "largest task score gap",
+          "value": "16.0",
+          "need": "at most 15 points",
+          "ok": false
+        },
+        {
+          "name": "mean task score gap",
+          "value": "-10.7",
+          "need": "within 10 points either way",
+          "ok": false
+        }
+      ]
+    }
+  ],
+  "disagreements": [
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s008",
+      "seat": 8,
+      "tag": "Content - Structural",
+      "statement": "Changing the seed changes the skin's blotch pattern.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          false
+        ],
+        "verdict": true,
+        "evidence": "In pomegranate.html, the buildSkin function derives its vertex coloring blotch noise via fbm(nx*3.6, ny*3.6+s, nz*3.6, s+11), where s is calculated directly from the seed input as (seed % 613) * 0.37 + 1.0."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In buildSkin(s), the blotch value is computed as fbm(nx*3.6, ny*3.6+s, nz*3.6, s+11) where s=(seed%613)*0.37+1.0, so changing the seed changes s and thus the blotch pattern applied to the skin's vertex colors."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "Screenshots show only seed 1 with uniformly flat red skin and no alternate-seed state, so a changed blotch pattern is not visible in the deliverable."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            true
+          ],
+          "verdict": false,
+          "evidence": "All four screenshots show the page at seed 1 only (Seed field reads 1, 'Arils in fruit: 241 | loose: 40 | chambers: 7'), so no second seed state is displayed to compare the skin's blotch pattern against, and the visible skin reads as a largely uniform red."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s017",
+      "seat": 17,
+      "tag": "Content - Structural",
+      "statement": "An explode slider moves the arils continuously between packed and exploded positions.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "The interface includes an 'Explode' range slider (`<input id='explode' type='range' min='0' max='1' step='0.01'>`) that continuously lerps and updates the fruit aril matrices via `applyExplode(explodeCur)` in the animation loop."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "The panel contains an 'Explode' range slider (#explode, min 0 max 1 step 0.01) whose input sets explodeTarget, and the animation loop smooths explodeCur toward it (`explodeCur+=(explodeTarget-explodeCur)*Math.min(1,dt*8)`) before calling applyExplode, which offsets each aril by its stored direction*dist*e, producing a continuous move between packed (0) and exploded (1) positions."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The screenshots show the Explode slider at 0.00 with arils in the packed position and no exploded or intermediate state, so continuous movement between packed and exploded positions is not visible in the deliverable as presented."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The panel in the screenshots shows an \"Explode\" range slider (reading 0.00 with arils packed), and the script wires its input to explodeTarget while the frame loop eases explodeCur toward it and calls applyExplode, interpolating each aril's position from packed to exploded continuously."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s018",
+      "seat": 18,
+      "tag": "Content - Structural",
+      "statement": "Returning explode to zero puts every aril back exactly where it started.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "In pomegranate.html, the applyExplode function computes aril positions as r.x+r.dx*r.dist*e (and similarly for y and z), which evaluates exactly to (r.x, r.y, r.z) when e reaches 0."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "The applyExplode function computes position as (r.x + r.dx*r.dist*e, r.y + r.dy*r.dist*e, r.z + r.dz*r.dist*e), so when e=0 each aril returns exactly to its stored original position (r.x, r.y, r.z) with unchanged rotation and scale."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The code uses exponential smoothing explodeCur+=(explodeTarget-explodeCur)*min(1,dt*8) with applyExplode only when change exceeds 0.0005, so returning the slider to zero asymptotically approaches but does not exactly restore the base position r.x,r.y,r.z, and no screenshot shows a return-to-zero state."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The frame loop eases explodeCur asymptotically toward the target and only calls applyExplode while |explodeCur - explodeApplied| > 0.0005, so the last applied matrices can retain a residual offset of up to 0.0005 times each aril's dist rather than the exact base position, and no screenshot shows an explode-then-return state."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s019",
+      "seat": 19,
+      "tag": "Content - Structural",
+      "statement": "Changing the seed keeps the current explode amount applied to the new fruit.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "In pomegranate.html, the buildScene function preserves the current explode state by calling applyExplode(explodeCur) immediately after generating the new fruit arils."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In buildScene(), after clearing and rebuilding the fruit with the new seed, the code sets explodeApplied=-1 then calls applyExplode(explodeCur) using the existing global explodeCur variable, which retains the current animated explode value and applies it to the newly packed arils."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The screenshots show only the initial state with Explode at 0.00 and Seed 1, with no screenshot of a seed change while explode is non-zero to verify the amount is retained."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "buildScene() never resets the globals explodeCur or explodeTarget and ends by calling applyExplode(explodeCur) with explodeApplied=explodeCur, so the current explode value is re-applied to the newly packed fruit after a seed change via repack()."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s021",
+      "seat": 21,
+      "tag": "Craft - Composition",
+      "statement": "The cut fruit rests on the plain surface rather than hovering above it.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "In the desktop screenshots, the halved pomegranate's base sits directly on the plane with a visible radial contact shadow beneath it."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "The fruitGroup is centered at the origin with the lower-hemisphere skin reaching y≈−1, matching the surface plane at y=−1.0, and the screenshots show the bowl's bottom edge sitting on the surface with a contact shadow directly beneath it rather than a visible gap indicating hovering."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            true,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "In the screenshots the halved pomegranate bowl sits with its lowest point on the plain light surface with a soft contact shadow directly beneath it, and the code places that surface at y=-1.0 tangent to the radius-1 fruit."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In the desktop and phone screenshots the halved fruit's rounded base meets the light-grey ground plane with a soft contact shadow directly beneath it, and the code places the surface at y=-1.0 matching the fruit's radius-1 bottom."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s024",
+      "seat": 24,
+      "tag": "Craft - Clarity",
+      "statement": "Each aril shows a sharp specular highlight.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "In the desktop and phone screenshots, each rendered aril displays bright, well-defined specular highlight spots on its glossy red surface."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In all four screenshots, each individual aril displays a small, bright, well-defined white specular dot on its surface, consistent with the MeshPhongMaterial configured with shininess 90 producing a tight highlight."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "Screenshots show white highlights on many visible arils, but numerous packed and partially occluded arils inside the fruit show no distinct sharp specular spot, so the universal claim for each aril is not verified."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In both desktop screenshots every visible aril — the packed arils in the bowl and the loose ones scattered on the surface — carries a distinct, crisp white specular blob on its upper face, matching the Phong material's shininess 90 / specular #ffd6dc highlight."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s025",
+      "seat": 25,
+      "tag": "Craft - Consistency",
+      "statement": "Neighboring arils differ in hue, with some paler and some deeper red.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "In the desktop and mobile screenshots, neighboring arils packed inside the chambers visibly vary between a brighter, lighter pinkish-red and a darker, deeper crimson tone."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            false
+          ],
+          "verdict": true,
+          "evidence": "In the desktop screenshots, neighboring arils show subtle but visible hue differences, with some appearing slightly paler pink and others slightly deeper red, consistent with the code's colorVariation of 0.25 lerping between #c3122e and #6e0716."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "In the screenshots the arils appear uniformly bright red with white specular highlights, with no clearly visible paler versus deeper red hue differences between neighboring arils."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "In the desktop and phone screenshots every aril renders as the same uniformly saturated bright red with an identical white specular dot, with no visible paler-versus-deeper hue variation between neighbouring arils."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s026",
+      "seat": 26,
+      "tag": "Craft - Balance",
+      "statement": "Arils fill each chamber with no large empty regions.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "In the desktop and phone screenshots, red arils densely pack all seven wedge-shaped chambers up to the membrane walls without leaving large empty areas."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            false
+          ],
+          "verdict": true,
+          "evidence": "In the desktop and phone screenshots, each of the 7 wedge-shaped chambers is populated with arils distributed across its area, with only small inter-aril gaps visible rather than large empty regions of exposed membrane."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The screenshots show large pale membrane wedges protruding above the arils and a central empty gap, leaving substantial chamber areas without arils."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In the desktop and phone screenshots, each of the seven wedge chambers of the cut fruit is populated with clusters of red arils, leaving no large empty membrane regions visible."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s027",
+      "seat": 27,
+      "tag": "Craft - Balance",
+      "statement": "The aril packing spaces arils by their size so neighbors press together without piling into one another.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "In the code and rendered screenshots, the aril packing algorithm calculates minimum center distance using the combined radii `(rad+q.rad)*(P.spacing+(rnd()-0.5)*P.jitter*0.4)` to space neighbors tightly together without overlapping or piling into one another."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "The packArils function computes minimum center distance as (rad+q.rad)*spacing (where spacing=0.9), meaning arils are spaced by their combined radii so they press together slightly, and the screenshots show arils filling chambers in a dense but non-piled arrangement."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "The packing code rejects a candidate when its distance to an existing aril is less than (rad+q.rad)*(spacing 0.9 plus jitter), so spacing is based on the two arils' radii and keeps neighbours touching at about 0.8-1.0 times their summed radii, and the screenshots show densely pressed red arils without deep interpenetration."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The packer's required distance is (rad+q.rad)*(0.9 + (rnd()-0.5)*0.5*0.4), i.e. spacing between 0.8 and 1.0 times the sum of radii, so neighbours are allowed to interpenetrate (and the ±0.12 squash scale is not counted), and in the desktop screenshot the arils sit as separate balls with visible membrane gaps rather than pressed together."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s028",
+      "seat": 28,
+      "tag": "Craft - Balance",
+      "statement": "At rest, arils press against the membrane walls without passing through them.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "In the desktop and phone screenshots, the red aril spheres fill each chamber snugly against the pale membrane divider walls with clear wall surfaces visible between compartments and no arils intersecting through them, as also enforced by the packing distance check in `packArils` (`rc*Math.sin(...) < rad*1.05`)."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In the screenshots at rest (explode=0), the arils fill each chamber snugly against the pale membrane walls without any visible penetration, consistent with the packing code's wall-clearance check (rc*sin(angle) < rad*1.05 rejects placements that would cross a wall) and the radial bound rMax=R-rad*1.1."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "In the screenshots red arils overlap and intersect the pale membrane walls rather than merely pressing against them, with arils visible crossing the wall planes."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The packing code in pomegranate.html rejects any aril whose perpendicular distance to a chamber wall is under 1.05× its radius (a deliberate clearance gap, so arils do not press against the walls), while the ±0.12 per-axis squash can still push an aril past that margin into the wall plane."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s030",
+      "seat": 30,
+      "tag": "Craft - Composition",
+      "statement": "Seen from a low angle, arils near the cut edge sit on the cut face rather than floating above the rind.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "In the screenshots showing the halved pomegranate angled toward the viewer, the internal arils sit cleanly within and along the plane of the cut face without floating above the outer rind edge."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The provided screenshots all show a high-angle view looking down into the bowl (pitch ~0.75 rad ≈ 43° from horizontal); no low-angle perspective is captured, so the claim that arils near the cut edge sit on the cut face rather than floating above the rind when seen from a low angle cannot be verified from the available images."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The screenshots show only a high-angle view, not a low angle, and arils at the back cut edge visibly protrude above the red rind rim rather than sitting flush on the cut face."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "All four screenshots show the fruit viewed from above looking down into the open bowl (camera pitch 0.75 rad aimed at y=-0.45), so no low-angle view of arils at the cut edge is present to confirm they sit on the cut face rather than float above the rind."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s034",
+      "seat": 34,
+      "tag": "Craft - Composition",
+      "statement": "The chambers vary in size and shape like those of a real fruit.",
+      "reference": {
+        "answers": [
+          false,
+          false,
+          false
+        ],
+        "verdict": false,
+        "evidence": "The screenshots show the fruit split by straight, flat radial planar walls forming simple, uniform wedge-like segments rather than organic chambers varying in shape and size like a real fruit."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "The desktop and phone screenshots show the pale membrane walls dividing the interior into wedge chambers of visibly unequal angular width and slightly irregular edges, matching the code's randomized chamber weights (v=0.6+rnd()*0.8) and wobbled wall geometry, so the chambers vary in size and shape like a real pomegranate."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "The screenshots show seven pale membrane walls dividing the fruit into wedge chambers of visibly different angular widths, with some narrow and some broad sections."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "The cut-face screenshots show seven wedge chambers of clearly different angular widths (e.g. a narrow central wedge next to wider ones), matching the code's randomized chamber weights 0.6+rnd()*0.8 and the HUD readout 'chambers: 7'."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s035",
+      "seat": 35,
+      "tag": "Craft - Composition",
+      "statement": "A pale pith is visible at the center where the chambers meet.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "In the desktop and mobile screenshots of the halved pomegranate, pale cream-colored pith walls converge at the center where the aril chambers meet."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In the desktop and phone screenshots, a pale cream-colored pith is clearly visible at the center of the halved pomegranate where the radial chamber walls converge, matching the code's coreRadius pith column and pithColor '#efe2c4'."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            true
+          ],
+          "verdict": false,
+          "evidence": "In the screenshots the center where the pale membrane walls converge is occupied by red arils, with no distinct pale pith disc or column visible at that central meeting point."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In the desktop and phone screenshots the cream-coloured membrane walls converge at the middle of the cut face around a pale off-white central area where the chambers meet."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s039",
+      "seat": 39,
+      "tag": "Craft - Clarity",
+      "statement": "The skin shows blotchy color variation.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "The code defines the skin appearance using a 'blotchAmount' variable and applies 'blotchDark' and 'blotchLight' colors to vertices based on noise functions, which creates the visible blotchy variation in the rendered model."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "The outer skin of the pomegranate bowl in the desktop screenshots shows visible color variation with lighter pinkish-red areas near the rim transitioning to deeper darker red patches on the lower bowl, consistent with the fbm-based blotching algorithm (blotchDark #5c0a17, blotchLight #b02a33, blotchAmount 0.6) applied via vertex colors in the buildSkin function."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "In the screenshots the outer skin bowl is a fairly uniform deep red with smooth shading and a bright red rim, with no visible blotchy patches or mottled color variation."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "In the desktop and phone screenshots the outer skin bowl reads as a largely uniform crimson surface shaped only by lighting gradient, with no clearly visible blotchy patches of dark/light color variation."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s045",
+      "seat": 45,
+      "tag": "Craft - Composition",
+      "statement": "Arils, membranes, and skin layers stay free of z-fighting while the turntable runs.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "In the desktop and phone screenshots captured across rotation, all arils, membrane dividers, cut rims, and skin meshes render cleanly without flickering or intersecting z-fighting artifacts."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In all four screenshots (desktop at ~3s and ~9s, phone at ~3s and ~9s), the skin bowl, cream-colored membrane/pith surfaces, chamber walls, and aril spheres render cleanly without any flickering, shimmering, or alternating-pixel artifacts characteristic of z-fighting, and the code separates the layers by distinct radii (skin at 1.0, membrane at 0.885) with the pith ring offset by 0.003 in Y to avoid coplanar overlap."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            true,
+            true,
+            false
+          ],
+          "verdict": true,
+          "evidence": "Desktop and phone screenshots at about 3 and 10 seconds show the turntable-rotated fruit with clean aril, membrane and skin surfaces and no striped flickering coplanar artifacts, and the code offsets the pith ring by 0.003 above the rim."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "In both desktop frames (3s and 9s, where the fruit has visibly rotated) and both phone frames, the arils, cream membrane walls/pith and red skin render as solid, consistent surfaces with no speckled, striped or flickering overlapping polygons."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s046",
+      "seat": 46,
+      "tag": "Craft - Consistency",
+      "statement": "During explode, arils move away from the part of the fruit they came from, so the chamber structure stays readable.",
+      "reference": {
+        "answers": [
+          false,
+          false,
+          false
+        ],
+        "verdict": false,
+        "evidence": "In the provided screenshots, the Explode slider is at 0.00 and no exploded state is visible, making it impossible to verify from the screenshots that the arils move away while preserving chamber structure readability."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            false,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In packArils, each aril's explode direction is computed as (cos(u), upward, sin(u)) where u is the aril's own azimuth within its chamber, so applyExplode moves each aril radially outward along its own angular sector, preserving the spatial separation between chambers."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "All screenshots show the Explode slider at 0.00 with arils packed in the chambers, so no exploded state with arils moved away from their source chamber is visible to verify."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "All four screenshots show the Explode slider at 0.00 with arils seated in their chambers, so no exploded state is visible to verify that arils move away from their origin while chamber structure stays readable."
+        }
+      ]
+    },
+    {
+      "run": "20261126-135904-mmwn",
+      "task": "5ac1f874-threejs-website",
+      "id": "s047",
+      "seat": 47,
+      "tag": "Craft - Consistency",
+      "statement": "Two different seeds produce a different chamber count or arrangement.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "In pomegranate.html, the chamber count is fixed at 7 (const N=P.chambers), but their angular arrangement varies per seed via mulberry32 random weights and starting angle (const A=[rnd()*TAU]; A.push(A[k]+w[k]/sumW*TAU))."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In buildScene(seed), the chamber widths w[] and starting angle A[0] are generated from mulberry32(seed*9973+17), so different seeds produce different angular arrangements of the 7 chambers even though the count is fixed."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "All screenshots show only seed 1 with chambers: 7, and no screenshot shows a second seed or a different chamber count or arrangement."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            true,
+            false
+          ],
+          "verdict": true,
+          "evidence": "In buildScene the chamber boundary array is built from rnd=mulberry32(seed*9973+17) via A[0]=rnd()*TAU and w[k]=0.6+rnd()*0.8, so a different seed value yields different wall angles (arrangement), even though N stays CFG.packing.chambers=7."
+        }
+      ]
+    },
+    {
+      "run": "20261126-145556-y4up",
+      "task": "4a2443c0-slides",
+      "id": "s017",
+      "seat": 17,
+      "tag": "Content - Structural",
+      "statement": "The delivered presentation includes both supplied Career Plan form screenshot images across its slides.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "Slide 9 displays the completed Career Plan form screenshot (image-9-2.png), and Slide 10 displays the Career Plan form screenshot with the Target role dropdown menu open (image-10-2.png)."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "Slide 9 displays the completed Career Plan form screenshot (with the six numbered callouts) and slide 10 displays the Career Plan form screenshot with the Target‑role dropdown list open, so both supplied form screenshots appear across the deck."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "Slide 9 shows the completed Career Plan form with six numbered callouts and slide 10 shows the Career Plan form with the Target role list open, matching the two distinct screenshot images listed in FILE FACTS for those slides."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "No submitted input attachments were provided, so I cannot locate the two supplied Career Plan form screenshots to confirm both appear, even though the deck shows Career Plan form screen images on slides 9 and 10."
+        }
+      ]
+    },
+    {
+      "run": "20261126-145556-y4up",
+      "task": "4a2443c0-slides",
+      "id": "s023",
+      "seat": 23,
+      "tag": "Craft - Composition",
+      "statement": "All approved information is included, with no invented facts, dates, figures, job titles, or additional career rules.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "Across all 17 slides, the presentation faithfully presents the approved tracks, roles (such as Associate, Senior, and Principal Program Manager/Learning Designer, and Manager through Director), timelines, and move rules without introducing unapproved career rules, roles, figures, or dates."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "No approved source/input file is attached alongside the deck, so the specific dates (e.g., March 2/19/22–April 16/April 30 2027), figures (14/3/2, 17/4/5, 21/5/7), job titles and career rules shown on the slides cannot be checked against the approved material to confirm completeness or the absence of invented content."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The deck presents specific dates, figures and job titles such as March 19, 2027, internal-move totals and Principal/Senior Manager titles, but no approved-information source is attached to verify that all approved information is included or that none of these details were invented."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "No submitted input or approved-source reference is attached, so I cannot confirm that all approved information is included or that the deck's dates (e.g., March 19, 2027), figures (2024: 19, 2025: 26, 2026: 33) and job titles are not invented."
+        }
+      ]
+    },
+    {
+      "run": "20261126-145556-y4up",
+      "task": "4a2443c0-slides",
+      "id": "s028",
+      "seat": 28,
+      "tag": "Craft - Consistency",
+      "statement": "The primary slide title text box is positioned at identical top and left coordinates across all content slides sharing the standard header layout in the delivered presentation.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "Across all content slides sharing the standard header layout (slides 2 through 17), each primary title text box starts at the identical top and left coordinates directly to the right of the dark blue sidebar."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "Across all content slides (2–17) sharing the standard sidebar header layout, the primary title text (e.g., 'Menu', 'What's happening', 'Career ladder', 'Two paths', 'Career Plan', 'Preparing', 'Self-check: questions', 'Next steps: key dates') begins at the same left edge and same top edge in every rendered slide still, indicating identical positioning."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            true,
+            true,
+            false
+          ],
+          "verdict": true,
+          "evidence": "Across slides 2-17 the primary titles such as Menu, What's happening, Career ladder and Preparing all start at the same top-left position in the white content area beside the dark navigation panel."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "Neither the FILE FACTS nor the rendered stills provide any top/left coordinate readout for the title text boxes, so identical positioning across slides cannot be verified from the attached files."
+        }
+      ]
+    },
+    {
+      "run": "20261126-145556-y4up",
+      "task": "4a2443c0-slides",
+      "id": "s035",
+      "seat": 35,
+      "tag": "Craft - Clarity",
+      "statement": "Slide 10 includes an enlarged view of the Target role dropdown showing Expert Track and People Manager Track groupings.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "Slide 10 displays an enlarged callout of the open Target role dropdown menu clearly divided into 'EXPERT TRACK' and 'PEOPLE MANAGER TRACK' sections."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The slide 10 still shows only a single small screenshot of the Career Plan form with the Target role list open, whose role text is illegible at render scale, and there is no enlarged close-up view on the slide legibly displaying the Expert Track and People Manager Track groupings."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "Slide 10 still shows only a small Career Plan screenshot at top with explanatory text below and empty white space, with no enlarged close-up of the Target role dropdown or its Expert Track and People Manager Track groupings visible."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The slide 10 still shows one Career Plan screenshot with an open Target role list of plain role names, with no separate enlarged close-up panel and no visible 'Expert track' or 'People manager track' group headers in the list."
+        }
+      ]
+    },
+    {
+      "run": "20261126-145556-y4up",
+      "task": "4a2443c0-slides",
+      "id": "s042",
+      "seat": 42,
+      "tag": "Craft - Composition",
+      "statement": "Slide 11 explains that employees can select either the Expert track or the People Manager track in the “Track you’re interested in” section of the Career Plan.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "On Slide 11, under '2. Track you’re interested in', the text explains to 'Choose Expert, People manager or Not sure yet.'"
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "Slide 11's panel 2 'Track you're interested in' states 'Choose Expert, People manager or Not sure yet,' offering three options rather than only the Expert or People Manager track."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "Slide 11 panel 2 titled 'Track you're interested in' states 'Choose Expert, People manager or Not sure yet.' in the Career Plan: completing and sharing slide."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "Slide 11's panel 2 reads \"Choose Expert, People manager or Not sure yet,\" offering three options rather than an either/or choice between only the Expert and People Manager tracks."
+        }
+      ]
+    },
+    {
+      "run": "20261126-145556-y4up",
+      "task": "4a2443c0-slides",
+      "id": "s044",
+      "seat": 44,
+      "tag": "Craft - Clarity",
+      "statement": "Slide 12 displays the heading “Career Plan: Walkthrough” above the embedded video.",
+      "reference": {
+        "answers": [
+          false,
+          false,
+          false
+        ],
+        "verdict": false,
+        "evidence": "Slide 12 displays the heading ‘Career Plan: walkthrough’ with a lowercase ‘w’ rather than ‘Career Plan: Walkthrough’."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "Slide 12's heading reads \"Career Plan: walkthrough\" with a lowercase \"w\", not the capitalized \"Career Plan: Walkthrough\" stated, though it does sit above the embedded video."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            true,
+            true,
+            false
+          ],
+          "verdict": true,
+          "evidence": "Slide 12 still shows the Career Plan walkthrough heading at the top of the slide above the embedded video frame."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The slide 12 still shows the heading as “Career Plan: walkthrough” with a lowercase “w”, not the quoted “Career Plan: Walkthrough”, though it does sit above the video poster frame."
+        }
+      ]
+    },
+    {
+      "run": "20261126-145556-y4up",
+      "task": "4a2443c0-slides",
+      "id": "s049",
+      "seat": 49,
+      "tag": "Craft - Clarity",
+      "statement": "Slide 13 places the message “Bring your Career Plan to the conversation” over the supplied team planning photograph.",
+      "reference": {
+        "answers": [
+          false,
+          false,
+          true
+        ],
+        "verdict": false,
+        "evidence": "On slide 13, the text 'Bring your Career Plan to the conversation.' is placed inside a dark blue rectangular block directly beneath the team planning photograph, rather than over the photograph itself."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "On Slide 13, the text 'Bring your Career Plan to the conversation.' appears in a dark navy overlay box positioned over the lower portion of the team office photograph on the right side of the slide."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "Slide 13 shows the team photograph on the right with the dark panel containing 'Bring your Career Plan to the conversation.' placed below the photograph, not superimposed over the photograph itself."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "The slide 13 still shows the text \"Bring your Career Plan to the conversation.\" inside a dark navy box overlaid on the lower portion of the office/team photograph (image-13-2.jpg)."
+        }
+      ]
+    },
+    {
+      "run": "20261126-150137-jobq",
+      "task": "ee4947c6-image",
+      "id": "s002",
+      "seat": 2,
+      "tag": "Format/File",
+      "statement": "All five delivered files are encoded in the standard PNG (.png) file format, with the Primary Logo, Green one-color logo, Black one-color logo, and Mascot icon files containing an active 8-bit alpha transparency channel, and the Horizontal Logo delivered on either a fully transparent background or an opaque white background.",
+      "reference": {
+        "answers": [
+          false,
+          false,
+          false
+        ],
+        "verdict": false,
+        "evidence": "verdant-table_stacked-logo_horizontal_full-color.png (D5) is delivered on a green pill-shaped background rather than on either a fully transparent background or an opaque white background."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "All five files are Kind: image (png); D1–D4 each report Bit depth: 8 and Colour: RGBA with significant fully-transparent pixel percentages (74.9%, 18.5%, 24.7%, 24.7% respectively), confirming active 8-bit alpha channels; D5 (Horizontal Logo) also reports Colour: RGBA with 18.5% fully transparent pixels and all four corners transparent, meaning it is delivered on a fully transparent background."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            true,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "All five files are listed as Kind: image (png) with Bit depth: 8 and Colour: RGBA, with fully transparent pixels and transparent corners in each file including the horizontal logo file at 18.5% fully transparent."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "All five FILE FACTS list Kind: image (png) with Bit depth 8 and Colour RGBA, and the horizontal logo's FILE FACTS show 18.5% fully transparent pixels with all four corners transparent, i.e. a transparent background rather than opaque white."
+        }
+      ]
+    },
+    {
+      "run": "20261126-150137-jobq",
+      "task": "ee4947c6-image",
+      "id": "s005",
+      "seat": 5,
+      "tag": "Format/File",
+      "statement": "In the Primary Logo, Green one-color logo, Black one-color logo, and Mascot icon files, 100% of the canvas area outside the artwork boundary is completely transparent (alpha = 0), containing zero non-zero alpha pixels, background bounding boxes, or opaque canvas fills.",
+      "reference": {
+        "answers": [
+          false,
+          true,
+          false
+        ],
+        "verdict": false,
+        "evidence": "The Green and Black one-color primary logo files contain a large, solid-colored rectangular bounding shape (the rounded-corner background container) that occupies a significant portion of the canvas area beyond the artwork itself."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            false,
+            true,
+            false
+          ],
+          "verdict": false,
+          "evidence": "Every listed file reports partly transparent pixels (non-zero alpha) outside the artwork boundary: the mascot icon has 0.10% partly transparent, the primary logo 0.06%, the green one-color 0.24%, the black one-color 0.24%, and the stacked horizontal 0.06%, contradicting the claim of zero non-zero alpha pixels."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The green and black one-color files show a solid opaque pill covering most of the canvas, with visible pixels 99.8% #00604D and 100% #000000 respectively and only 24.7% fully transparent plus 0.24% partly transparent, so the area outside the glyph and text artwork is not 100% alpha=0 with zero non-zero alpha pixels."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "FILE FACTS for all four named files (mascot icon, primary full-color, verdant-green one-color, black one-color) report 'all four corners are transparent' and their stills show the alpha=0 checkerboard surrounding each artwork shape with no opaque background rectangle or canvas fill present."
+        }
+      ]
+    },
+    {
+      "run": "20261126-150137-jobq",
+      "task": "ee4947c6-image",
+      "id": "s016",
+      "seat": 16,
+      "tag": "Content - Semantics",
+      "statement": "In the Black one-color logo file, 100% of the visible artwork (pill outline, mascot, brand name, descriptor, and tagline) is rendered exclusively in solid black (RGB 0, 0, 0), containing zero gray pixels, zero secondary colors, and zero opaque white fills.",
+      "reference": {
+        "answers": [
+          false,
+          false,
+          false
+        ],
+        "verdict": false,
+        "evidence": "In verdant-table_primary-logo_vertical_black.png, the mascot, brand name, descriptor, and tagline are transparent cutouts rather than solid black artwork."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            false
+          ],
+          "verdict": true,
+          "evidence": "In the black one-color logo file, the FILE FACTS report the most common colour of the visible pixels as #000000 at 100.0%, so every non-transparent pixel is pure solid black with no gray, secondary, or opaque white fills."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The black file shows a solid black pill with the mascot, VERDANT TABLE, CATERING CO., and tagline knocked out as transparent checkerboard areas rather than rendered in black, with 24.7% fully transparent and 0.24% partly transparent pixels."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "FILE FACTS for verdant-table_primary-logo_vertical_black.png report the most common colours of the visible pixels as #000000 100.0%, and the rendered still shows the pill, mascot, VERDANT TABLE, CATERING CO. and Locally Sourced Organic Feast all in solid black with no gray, secondary colour or opaque white fills present."
+        }
+      ]
+    },
+    {
+      "run": "20261126-150137-jobq",
+      "task": "ee4947c6-image",
+      "id": "s019",
+      "seat": 19,
+      "tag": "Content - Semantics",
+      "statement": "In the standalone Mascot icon file, all internal cutout details (eye slit, hat-band gap, apple highlight, finger separations, and cuff line) are completely transparent (alpha = 0) through to the background, containing zero white or light-colored pixel fills.",
+      "reference": {
+        "answers": [
+          false,
+          false,
+          false
+        ],
+        "verdict": false,
+        "evidence": "verdant-table_mascot-icon_full-color.png does not contain any hand, finger separations, or cuff line elements."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "The FILE FACTS for verdant-table_mascot-icon_full-color.png show that 99.7% of visible pixels are #FF9E0B (orange) with 74.9% fully transparent, and the rendered image confirms all internal cutout details (eye slits, hat-band gap, apple highlight, mouth line) show the checkerboard through them with no white or light-colored pixel fills."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The standalone mascot icon shows checkerboard transparency through the eye slits, hat-band gap, and apple notch, but it contains no finger separations or cuff line at all, so those listed cutout details cannot be verified as transparent."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            true
+          ],
+          "verdict": false,
+          "evidence": "The mascot icon's visible cutouts (eye slits, hat-band gap, mouth, apple notch) do show the transparent checkerboard and FILE FACTS give visible pixels as 99.7% #FF9E0B with no white, but the file contains no finger separations or cuff line, so those claimed cutouts cannot be verified."
+        }
+      ]
+    },
+    {
+      "run": "20261126-150137-jobq",
+      "task": "ee4947c6-image",
+      "id": "s020",
+      "seat": 20,
+      "tag": "Content - Semantics",
+      "statement": "Across all five files, the mascot figure utilizes the identical vector artwork asset, displaying identical anatomical proportions, contour silhouettes, gesture angles, and negative-space cutouts without variation between deliverables.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "Across all five deliverables, the mascot face, hat, apple, and V-shaped body maintain identical contours, proportions, and negative-space facial cutouts."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            false,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "The mascot is not identical across all five files: in the verdant-green and black vertical logos the entire V‑body/hat/fruit silhouette is rendered as a transparent knockout (with the eyes, smile and hat band becoming positive fill), whereas in the full‑color icon, vertical and horizontal logos only the facial features and hat band are negative‑space cutouts, so the negative‑space pattern varies between deliverables."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "All five PNGs show the same orange V-shaped mascot with hat, round face, closed-eye and smile cutouts, and notched circle at upper right, scaled consistently with identical silhouettes and proportions in the standalone icon, vertical logos, and horizontal logo."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            true
+          ],
+          "verdict": false,
+          "evidence": "In verdant-table_mascot-icon_full-color.png (and the two full-color logos) the mascot's eyes, smile and hat band are transparent cutouts inside a solid orange face, whereas in verdant-table_primary-logo_vertical_verdant-green.png and verdant-table_primary-logo_vertical_black.png the face itself is a transparent knockout with those same features rendered as solid green/black shapes, so the negative-space cutouts are not identical across the five files."
+        }
+      ]
+    },
+    {
+      "run": "20261126-150137-jobq",
+      "task": "ee4947c6-image",
+      "id": "s024",
+      "seat": 24,
+      "tag": "Craft - Composition",
+      "statement": "When placed over solid black, solid white, and solid #00604D green backgrounds, the transparent PNG files display zero white edge halos, dark borders, or colored fringing artifacts along their alpha-blended perimeters.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "All five PNG deliverables possess clean alpha perimeters free of halos, dark borders, or color fringing artifacts."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "All five PNG deliverables are shown only over a grey transparency checkerboard (with partly‑transparent alpha‑blended perimeter pixels reported in FILE FACTS, e.g. 0.10–0.24%), and no composite over solid black, solid white, or solid #00604D is provided, so the claim of zero white halos, dark borders, or colored fringing along those alpha edges across the three named backgrounds cannot be confirmed from the files."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The PNGs are shown only on a grey checkerboard with no renders over solid black, solid white, or solid #00604D backgrounds, so zero halos, dark borders, or fringing on those backgrounds cannot be verified from the files."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The attachments show each PNG only over a grey transparency checkerboard, with no composite over solid black, solid white, or solid #00604D backgrounds, so edge halos, dark borders, or fringing on those perimeters cannot be verified."
+        }
+      ]
+    },
+    {
+      "run": "20261126-150137-jobq",
+      "task": "ee4947c6-image",
+      "id": "s036",
+      "seat": 36,
+      "tag": "Craft - Composition",
+      "statement": "When the mascot artwork is scaled down to a height of approximately 64 pixels, its outer silhouette and negative space maintain instant optical legibility as an uppercase letter \"V\".",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "In verdant-table_mascot-icon_full-color.png, the prominent orange diagonal limbs clearly preserve the outer silhouette and negative space of an uppercase letter 'V' even when viewed at small scale."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "The mascot icon is built around two thick diagonal strokes converging to a bottom apex with a large triangular negative-space notch between them, so even when reduced to ~64 px the bold outer silhouette and inner void still read instantly as an uppercase \"V\"."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            true,
+            true,
+            false
+          ],
+          "verdict": true,
+          "evidence": "The mascot icon is dominated by a thick orange uppercase V with a clear central triangular negative space, and the same V remains instantly readable at the small size shown in the primary logos, so its silhouette and negative space stay legible when scaled to about 64 pixels tall."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The mascot icon is supplied only as a 4500x4500 PNG shown at 1568x1568 px, with no rendering at approximately 64 pixels height against which optical legibility as a letter V could be verified."
+        }
+      ]
+    },
+    {
+      "run": "20261126-150137-jobq",
+      "task": "ee4947c6-image",
+      "id": "s038",
+      "seat": 38,
+      "tag": "Craft - Consistency",
+      "statement": "All outer curves, inner negative cutouts, and line transitions of the mascot illustration are completely smooth, displaying zero jagged pixel staircasing, unintended bezier kinks, or stray anchor points.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "All vector-derived curves and edges of the mascot illustration across the deliverables are cleanly rendered with smooth anti-aliasing and no jagged staircasing or kinks."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            false,
+            false,
+            true
+          ],
+          "verdict": false,
+          "evidence": "In the mascot icon (D1), the left edge of the hat brim where it transitions into the V-shaped arm shows a visible jagged step/staircasing discontinuity rather than a smooth curve, failing the 'zero jagged pixel staircasing' requirement."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The mascot's orange circle at the upper right has a small U-shaped notch/kink in its outer curve at the top, so the outer curves are not completely smooth with zero kinks."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The mascot appears only in downscaled raster views (a 1568 px view of the 4500 px icon and ~300 px-wide mascot inside the 882 px-wide vertical lockups), so a claim of zero staircasing, zero kinks and zero stray anchors across all five PNGs cannot be confirmed from these files, and the small facial features and hat-brim transitions render as softened pixel edges rather than verified smooth curves."
+        }
+      ]
+    },
+    {
+      "run": "20261126-150137-jobq",
+      "task": "ee4947c6-image",
+      "id": "s040",
+      "seat": 40,
+      "tag": "Craft - Consistency",
+      "statement": "The mascot wears a casual, soft-brimmed hat, exhibiting zero visual characteristics of a pleated chef's toque, tall baker's hat, or wide-brimmed rural straw farmer hat.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "Across all deliverables, the mascot is depicted wearing a simple, soft-brimmed casual hat with a rounded crown rather than a pleated toque, baker's hat, or wide rural straw hat."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In the mascot icon and every logo variant the figure wears a low‑crowned hat with a horizontal band and a modest flat brim (a casual fedora‑style soft‑brimmed hat), showing no pleats of a chef's toque, no tall baker's‑hat height, and no floppy wide straw‑farmer brim."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            true,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The mascot in all logos wears a flat-topped hat with a wide, flat oval brim extending well beyond the crown, which exhibits the wide-brimmed characteristic and is not a soft, floppy casual brim."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            true,
+            false
+          ],
+          "verdict": true,
+          "evidence": "In all five deliverables the mascot's head is topped by the same rounded-crown hat with a modest curved brim and a band (visible clearly in verdant-table_mascot-icon_full-color.png), showing no pleats, no tall crown, and no wide straw brim characteristic of a toque, baker's hat, or farmer hat."
+        }
+      ]
+    },
+    {
+      "run": "20261126-150137-jobq",
+      "task": "ee4947c6-image",
+      "id": "s044",
+      "seat": 44,
+      "tag": "Craft - Branding",
+      "statement": "In the Horizontal Logo, the mascot on the left and the three lines of typography on the right are vertically centered relative to each other within the horizontal pill container, maintaining balanced interior margins on all sides.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "In verdant-table_stacked-logo_horizontal_full-color.png, the mascot mark on the left and the three lines of text on the right share a common horizontal midline and sit evenly spaced within the green pill container."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "In the horizontal logo the three-line text block ('VERDANT TABLE / CATERING CO. / Locally Sourced Organic Feast') sits in the upper-middle of the green pill with a large empty margin beneath it, while the orange mascot's V extends far lower toward the bottom edge, so the mascot and the typography are not vertically centered relative to each other and the interior margins are visibly unbalanced."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "In the horizontal logo the mascot and three text lines occupy the upper portion of the green pill with a large empty area below them and uneven left versus right interior margins, so they are not vertically centered with balanced margins on all sides."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "In verdant-table_stacked-logo_horizontal_full-color.png the mascot's vertical span (hat top to V tip, roughly y≈185–610 of 882) sits noticeably lower than the three-line type block (roughly y≈275–460), and the gap below the mascot to the pill's bottom edge is far larger than the gap above it, so the elements are not vertically centered with balanced interior margins."
+        }
+      ]
+    },
+    {
+      "run": "20261126-150137-jobq",
+      "task": "ee4947c6-image",
+      "id": "s047",
+      "seat": 47,
+      "tag": "Craft - Composition",
+      "statement": "All high-contrast edge boundaries, including the transition between the green pill and transparent canvas, and between typography and the pill fill display clean, sub-pixel anti-aliasing without blurriness, pixel stepping, or color bleeding.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "All rendered logo files show smooth, cleanly anti-aliased vector transitions along the pill and letter edges without pixel stepping or color bleeding."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "Across the vertical and horizontal lockups the green pill's curved outer boundary against the transparent canvas shows visible stair-stepping/jaggedness rather than smooth sub-pixel anti-aliasing, and the white/grey knockout typography edges read soft and aliased, so the universal 'all edges clean without pixel stepping' claim does not hold."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The downscaled stills show generally smooth pill and typography edges, but they do not provide a sub-pixel measurement confirming clean anti-aliasing without blurriness, pixel stepping, or color bleeding at every high-contrast boundary across all five files."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In all five stills the pill outline against the checkerboard, the V-mascot diagonals and the letterform edges render as smooth continuous curves with no visible stair-stepping, blur or halo, and FILE FACTS record partly-transparent edge pixels (0.06%–0.24%) confirming alpha anti-aliased boundaries."
+        }
+      ]
+    },
+    {
+      "run": "20261126-150137-jobq",
+      "task": "ee4947c6-image",
+      "id": "s048",
+      "seat": 48,
+      "tag": "Craft - Clarity",
+      "statement": "Every colored zone across the artwork displays 100% digital uniformity across its entire pixel area, containing zero stray noise artifacts, compression blotches, or tonal shifts within what should be a flat color field.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "Across all five PNG deliverables, the solid fields (such as #FF9E0B, #00604D, #FFFFFF, and #000000) show completely flat, digitally uniform colors without noise artifacts, compression blotches, or tonal shifts."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The FILE FACTS for every deliverable show the dominant flat colour occupying only 99.7–99.8% of visible pixels (e.g. #FF9E0B 99.7% in the mascot icon, #00604D 99.8% in the green vertical logo), with the remaining pixels being anti‑aliased edge tones and partly‑transparent boundary pixels (0.06–0.24% partly transparent), so no coloured zone is 100% uniform across its entire pixel area as the statement demands."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The files show non-uniform pixels at edges, with the mascot icon's most common colour at only 99.7% #FF9E0B and 0.10% partly transparent pixels, and the verdant-green logo at 99.8% #00604D with 0.24% partly transparent pixels, so coloured zones are not 100% uniform across their entire pixel area."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "FILE FACTS show the dominant flat colour covers only 99.7% of visible pixels in the mascot icon and 92.2%/4.63%/2.91% in the full-colour vertical logo (with 0.10% and 0.06% partly transparent pixels), so the colour fields are not 100% uniform across every pixel."
+        }
+      ]
+    },
+    {
+      "run": "20261126-150137-jobq",
+      "task": "ee4947c6-image",
+      "id": "s049",
+      "seat": 49,
+      "tag": "Craft - Branding",
+      "statement": "The semicircular rounded caps of each pill container form perfectly continuous geometric tangencies with the straight parallel sides, exhibiting zero flattened arcs, pointed apexes, or abrupt angular transitions.",
+      "reference": {
+        "answers": [
+          true,
+          true,
+          true
+        ],
+        "verdict": true,
+        "evidence": "Each pill-shaped container in deliverables D2 through D5 has smooth, continuous semicircular ends transitioning seamlessly into its straight edges without flattened curves or pointed vertices."
+      },
+      "others": [
+        {
+          "model": "qwen/qwen3.8-omni-flash",
+          "answers": [
+            true,
+            true,
+            true
+          ],
+          "verdict": true,
+          "evidence": "In the vertical logos (D2–D4) and the horizontal stacked logo (D5), each capsule/pill background shows a clean semicircular cap whose curve meets the straight parallel side tangentially, with no visible flattened arc, pointed apex, or angular kink at the junction."
+        },
+        {
+          "model": "meta/muse-ember",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The green pill backgrounds in the vertical and horizontal logos have caps whose depth is visibly less than half the pill width, forming flattened elliptical arcs rather than semicircular caps with perfect semicircular tangency."
+        },
+        {
+          "model": "xiaomi/mimo-v2.6-flash",
+          "answers": [
+            false,
+            false,
+            false
+          ],
+          "verdict": false,
+          "evidence": "The rendered images show stadium-shaped badges and a mascot icon with no pill container at all, and no measurement or vector data in the attachments confirms perfectly continuous tangencies or the absence of flattened arcs at the cap-to-side junctions."
+        }
+      ]
+    }
+  ]
+}

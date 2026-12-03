@@ -1,0 +1,7 @@
+{
+  "id": 1,
+  "type": "call",
+  "engine": "gridcraft",
+  "command": "file.new",
+  "params": {}
+}

@@ -1,0 +1,9 @@
+{
+  "tool": "svg",
+  "description": "Company name text",
+  "x": 2200,
+  "y": 600,
+  "width": 5300,
+  "height": 500,
+  "content": "VERDANT TABLE in white (#FFFFFF). Sans-serif, all capitals. Black outline 1pt. Left-aligned."
+}

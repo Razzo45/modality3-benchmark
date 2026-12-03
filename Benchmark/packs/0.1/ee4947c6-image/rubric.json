@@ -1,0 +1,452 @@
+[
+  {
+    "seat": 1,
+    "id": "s001",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "Exactly five distinct image files are delivered, corresponding specifically\n    to the Primary Logo (full color, vertical), Green one-color logo, Black\n    one-color logo, Horizontal Logo (full color), and Mascot icon, with zero\n    omitted or superfluous files.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 2,
+    "id": "s002",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "All five delivered files are encoded in the standard PNG (.png) file format,\n    with the Primary Logo, Green one-color logo, Black one-color logo, and\n    Mascot icon files containing an active 8-bit alpha transparency channel, and\n    the Horizontal Logo delivered on either a fully transparent background or an\n    opaque white background.",
+    "notes": "expert seed · ai-lint rewrite applied",
+    "scope": "output"
+  },
+  {
+    "seat": 3,
+    "id": "s003",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "Every delivered file measures at least 4,500 pixels along its shorter canvas\n    dimension.",
+    "notes": "Ensures the area outside the pill graphic in the horizontal lockup is either fully transparent or pure solid white, avoiding tinted, textured, or off-white backgrounds.",
+    "scope": "output"
+  },
+  {
+    "seat": 4,
+    "id": "s004",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "Every delivered file is encoded strictly in the RGB color space with\n    an 8-bit per channel depth (24-bit RGB or 32-bit RGBA).",
+    "notes": "Ensures mascot cutouts are true negative space cut through to transparency as required by the technical specs.",
+    "scope": "output"
+  },
+  {
+    "seat": 5,
+    "id": "s005",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "In the Primary Logo, Green one-color logo, Black one-color logo, and Mascot\n    icon files, 100% of the canvas area outside the artwork boundary is\n    completely transparent (alpha = 0), containing zero non-zero alpha pixels,\n    background bounding boxes, or opaque canvas fills.",
+    "notes": "Ensures the transparent areas are completely clear and free of stray non-zero alpha pixels.",
+    "scope": "output"
+  },
+  {
+    "seat": 6,
+    "id": "s006",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Across all four logo files (Primary, Green, Black, and Horizontal), the\n    primary brand name appears spelled exactly as \"VERDANT TABLE\", set strictly\n    in uppercase lettering with zero lowercase characters or spelling\n    deviations.",
+    "notes": "expert seed · ai-lint rewrite applied",
+    "scope": "output"
+  },
+  {
+    "seat": 7,
+    "id": "s007",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Across all four logo files, the business descriptor appears spelled exactly\n    as \"CATERING CO.\", set in uppercase lettering and terminating with a period\n    after \"CO.\", with zero omission of the period or spelling alterations.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 8,
+    "id": "s008",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "In the Primary, Green, Black, and Horizontal logo files, the tagline\n    reproduces the exact wording \"Locally Sourced Organic Feast\" verbatim,\n    containing zero ampersands (\"&\"), zero word substitutions, and zero closing\n    punctuation marks.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 9,
+    "id": "s009",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Across all five delivered files, the only textual elements present are the\n    brand name (\"VERDANT TABLE\"), descriptor (\"CATERING CO.\"), and tagline\n    (\"Locally Sourced Organic Feast\"), with zero mascot names, \"Meet [Name]\"\n    promotional lines, copyright notices, or residual designer notes.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 10,
+    "id": "s010",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "The mascot figure across all five files includes all five mandatory\n    negative-space cutout details: an eye slit, a hat-band separation gap, an\n    apple highlight contour, individual finger separation slits, and a sleeve\n    cuff separation line.",
+    "notes": "expert seed · ai-lint rewrite applied",
+    "scope": "output"
+  },
+  {
+    "seat": 11,
+    "id": "s011",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "The mascot figure is depicted in profile facing sideways with his eye closed\n    in a pleased expression, bringing an apple directly to his mouth with a\n    curled hand.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 12,
+    "id": "s012",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "The Mascot icon file contains exclusively the isolated mascot illustration,\n    containing zero pill container borders, zero brand names, zero descriptors,\n    and zero tagline text elements.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 13,
+    "id": "s013",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Across all five files, the mascot figure contains zero borrowed signature\n    features from reference characters, specifically exhibiting zero pea-pod\n    body forms, zero white cartoon gloves, zero pie-cut eye wedges, zero muffin\n    or cupcake torso shapes, zero thumbs-up gestures, and zero depictions of a\n    chef stirring a pot.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 14,
+    "id": "s014",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Across all five files, the logo artwork is completely devoid of generic\n    catering clip art and decorative badge elements, containing zero\n    fork-and-knife symbols, zero wheat stalks, zero stray leaves, zero starburst\n    accents, and zero ribbon banners.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 15,
+    "id": "s015",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "In the Green one-color logo file, 100% of the visible artwork (pill outline,\n    mascot, brand name, descriptor, and tagline) is rendered exclusively in\n    Verdant Green, containing zero secondary colors, zero tonal tints, and zero\n    opaque white fills.",
+    "notes": "Strict QA check confirming no unauthorized fourth text element or decorative copy exists anywhere in the lockups.",
+    "scope": "output"
+  },
+  {
+    "seat": 16,
+    "id": "s016",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "In the Black one-color logo file, 100% of the visible artwork (pill outline,\n    mascot, brand name, descriptor, and tagline) is rendered exclusively in\n    solid black (RGB 0, 0, 0), containing zero gray pixels, zero secondary\n    colors, and zero opaque white fills.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 17,
+    "id": "s017",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "In both the Primary Logo and Horizontal Logo files, the brand name \"VERDANT\n    TABLE\" and the tagline are colored white, while the descriptor \"CATERING\n    CO.\" is colored Marigold.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 18,
+    "id": "s018",
+    "family": "content",
+    "tag": "Content - Quantitative",
+    "statement": "In every file where he appears, the mascot's body and clothing are rendered\n    in exactly one solid fill color, with all internal anatomical and clothing\n    lines formed strictly by negative-space cutouts rather than drawn outline\n    strokes or secondary color fills.",
+    "notes": "Confirms the mascot deliverable is rendered in the brand's specified Marigold color rather than green, black, or multi-color fills.",
+    "scope": "output"
+  },
+  {
+    "seat": 19,
+    "id": "s019",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "In the standalone Mascot icon file, all internal cutout details (eye slit,\n    hat-band gap, apple highlight, finger separations, and cuff line) are\n    completely transparent (alpha = 0) through to the background, containing\n    zero white or light-colored pixel fills.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 20,
+    "id": "s020",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Across all five files, the mascot figure utilizes the identical vector\n    artwork asset, displaying identical anatomical proportions, contour\n    silhouettes, gesture angles, and negative-space cutouts without variation\n    between deliverables.",
+    "notes": "expert seed · ai-lint rewrite applied",
+    "scope": "output"
+  },
+  {
+    "seat": 21,
+    "id": "s021",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "In the Primary Logo and Horizontal Logo, the solid fill of the green pill\n    container matches the Verdant Green hex value #00604D (RGB: 0, 96, 77)\n    within a strict tolerance of ±2 points per RGB channel.",
+    "notes": "expert seed · ai-lint rewrite applied",
+    "scope": "inputs"
+  },
+  {
+    "seat": 22,
+    "id": "s022",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "In the Primary Logo, Horizontal Logo, and Mascot icon files, every instance\n    of the mascot figure and the \"CATERING CO.\" descriptor matches the Marigold\n    hex value #FF9E0B (RGB: 255, 158, 11) within a strict tolerance of ±2 points\n    per RGB channel.",
+    "notes": "Prevents common production export errors where a faux transparency checkerboard grid is baked into the raster or edges have dirty matte fringe.",
+    "scope": "inputs"
+  },
+  {
+    "seat": 23,
+    "id": "s023",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "Across all five delivered files, 100% of graphic fills and typography are\n    entirely flat and solid, displaying zero linear or radial gradients, zero\n    color tints, zero textured overlays, zero halftone patterns, zero drop\n    shadows, and zero faux-3D bevels.",
+    "notes": "Checks for improper matting / alpha fringe against a dark background in transparent PNGs.",
+    "scope": "output"
+  },
+  {
+    "seat": 24,
+    "id": "s024",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "When placed over solid black, solid white, and solid #00604D green\n    backgrounds, the transparent PNG files display zero white edge halos, dark\n    borders, or colored fringing artifacts along their alpha-blended perimeters.",
+    "notes": "Checks that mascot cutouts and typographic counters are knocked out to transparent alpha rather than filled with solid color.",
+    "scope": "output"
+  },
+  {
+    "seat": 25,
+    "id": "s025",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The outer perimeter of the pill container maintains a minimum clear space\n    buffer of at least 2.5% of the total canvas width on all four sides,\n    measuring at least 110 pixels on 4,500 px wide canvases and at least 200\n    pixels on 8,000 px wide canvases.",
+    "notes": "expert seed · ai-lint rewrite applied",
+    "scope": "output"
+  },
+  {
+    "seat": 26,
+    "id": "s026",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Each pill container across the four logo files consists of a continuous,\n    symmetrical rounded-rectangle geometry with straight parallel sides and\n    semicircular rounded ends, oriented vertically in the Primary, Green, and\n    Black logos, and horizontally in the Horizontal logo.",
+    "notes": "Confirms the two-line stacked hierarchy specified for the core wordmark structure.",
+    "scope": "output"
+  },
+  {
+    "seat": 27,
+    "id": "s027",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "In the Primary Logo, the mascot figure is positioned vertically in the upper\n    half of the filled green pill, stationed directly above the stacked brand\n    typography.",
+    "notes": "expert seed · ai-lint rewrite applied",
+    "scope": "output"
+  },
+  {
+    "seat": 28,
+    "id": "s028",
+    "family": "visual",
+    "tag": "Craft - Consistency",
+    "statement": "In the Primary Logo, the tagline is oriented vertically along the right side\n    of the mascot figure, reading from bottom to top, positioned completely\n    clear of the mascot's raised hand and arm without visual overlap.",
+    "notes": "Ensures that inside the locked-up pill container, the mascot's cutouts act as true negative space instead of painted white shapes.",
+    "scope": "output"
+  },
+  {
+    "seat": 29,
+    "id": "s029",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "In both the Green one-color and Black one-color logo files, the pill\n    container is rendered as a clean, uniform thin outline with a completely\n    transparent interior, precisely repeating the structural layout of the\n    Primary Logo.",
+    "notes": "Ensures strict single-color ink discipline across all graphic elements in the green one-color lockup.",
+    "scope": "output"
+  },
+  {
+    "seat": 30,
+    "id": "s030",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "In the Horizontal Logo, the composition is arranged horizontally with the\n    mascot positioned on the left side, the stacked brand name and descriptor\n    positioned on the right side, and the tagline running horizontally beneath\n    \"CATERING CO.\".",
+    "notes": "Ensures the 2.5% clear space (~110 px on a 4,500 px canvas) buffer is maintained around the vertical pill rather than clipping or touching edges.",
+    "scope": "output"
+  },
+  {
+    "seat": 31,
+    "id": "s031",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "In all four logo files, the brand name \"VERDANT TABLE\" is structured across\n    exactly two stacked lines, with \"VERDANT\" positioned directly and\n    symmetrically above \"TABLE\".",
+    "notes": "Checks adherence to specified brand Verdant Green (#00604D) within the primary lockup pill background.",
+    "scope": "output"
+  },
+  {
+    "seat": 32,
+    "id": "s032",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The brand name \"VERDANT TABLE\" is set in a heavy, condensed geometric\n    sans-serif typeface, displaying zero script, cursive, serif, or decorative\n    novelty letterforms.",
+    "notes": "Verifies the descriptor text uses the secondary brand color Marigold rather than white or another accent color.",
+    "scope": "output"
+  },
+  {
+    "seat": 33,
+    "id": "s033",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "In all four logo files, the descriptor \"CATERING CO.\" is set in the same\n    sans-serif font family as the brand name, scaled visibly smaller in point\n    size, and positioned directly below \"TABLE\".",
+    "notes": "Checks exact Marigold color compliance (#FF9E0B / RGB 255, 158, 11) for the mascot in the primary vertical logo.",
+    "scope": "output"
+  },
+  {
+    "seat": 34,
+    "id": "s034",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "In all four logo files, the tagline is set in a condensed sans-serif\n    typeface that is visibly lighter in stroke weight than the heavy brand name\n    lettering, establishing a distinct typographic hierarchy.",
+    "notes": "Checks hierarchy and composition to prevent inverted stacks (e.g., TABLE on top of VERDANT) across lockups.",
+    "scope": "output"
+  },
+  {
+    "seat": 35,
+    "id": "s035",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Typographic tracking across the brand name, descriptor, and tagline is tight\n    and optically balanced, displaying zero uneven letter gaps, loose tracking,\n    or colliding glyphs.",
+    "notes": "Verifies that the main company name uses sans-serif letterforms rather than serif/slab styles as required by typography specs.",
+    "scope": "output"
+  },
+  {
+    "seat": 36,
+    "id": "s036",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "When the mascot artwork is scaled down to a height of approximately 64\n    pixels, its outer silhouette and negative space maintain instant optical\n    legibility as an uppercase letter \"V\".",
+    "notes": "Prevents typographic inversion where tagline competes with or overwhelms the primary brand name in scale.",
+    "scope": "output"
+  },
+  {
+    "seat": 37,
+    "id": "s037",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "When the mascot artwork is displayed at a height of 300 pixels, the\n    illustration is unmistakably identifiable as a vintage-style man wearing a\n    brimmed hat and eating an apple.",
+    "notes": "Checks spatial arrangement so the descriptor is directly beneath the primary brand name block.",
+    "scope": "output"
+  },
+  {
+    "seat": 38,
+    "id": "s038",
+    "family": "visual",
+    "tag": "Craft - Consistency",
+    "statement": "All outer curves, inner negative cutouts, and line transitions of the mascot\n    illustration are completely smooth, displaying zero jagged pixel\n    staircasing, unintended bezier kinks, or stray anchor points.",
+    "notes": "Verifies that the typographic treatment and tracking consistency is preserved between the vertical and horizontal layout variants.",
+    "scope": "output"
+  },
+  {
+    "seat": 39,
+    "id": "s039",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The mascot is rendered in an authentic vintage mid-century cartoon\n    aesthetic, featuring exaggerated anatomical proportions including a\n    prominent rounded nose, circular ear, and a contented closed-eye smile,\n    avoiding both infant/babyish styling and sterile geometric pictograms.",
+    "notes": "Confirms the mascot's profile silhouette composition required for the eating gesture and V-monogram shape.",
+    "scope": "output"
+  },
+  {
+    "seat": 40,
+    "id": "s040",
+    "family": "visual",
+    "tag": "Craft - Consistency",
+    "statement": "The mascot wears a casual, soft-brimmed hat, exhibiting zero visual\n    characteristics of a pleated chef's toque, tall baker's hat, or wide-brimmed\n    rural straw farmer hat.",
+    "notes": "Checks that the interior negative-space cutout markings remain invariant across all lockups.",
+    "scope": "output"
+  },
+  {
+    "seat": 41,
+    "id": "s041",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "The five internal cutout details (eye slit, hat-band gap, apple highlight,\n    finger separations, and cuff line) maintain sufficient negative-space stroke\n    width to remain crisp and fully discernible without closing up or bleeding\n    into adjacent solid fills.",
+    "notes": "Checks whether the critical structural opening of the monogram survives downscaling to favicon/small UI sizes without filling in.",
+    "scope": "output"
+  },
+  {
+    "seat": 42,
+    "id": "s042",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "In the Green and Black one-color logos, the outline stroke of the pill\n    container maintains a perfectly uniform weight around its entire perimeter,\n    with zero tapering, bulging, or broken stroke joints.",
+    "notes": "Verifies that the character's organic curved outline is smoothly drawn without accidental bezier kink artifacts or accidental point spikes.",
+    "scope": "output"
+  },
+  {
+    "seat": 43,
+    "id": "s043",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "In the Primary Logo, the visual mass of the mascot, the vertically oriented\n    tagline, and the stacked typography are optically centered within the pill\n    container, establishing symmetrical visual balance with even interior\n    margins.",
+    "notes": "Ensures the character is crafted as an illustrated vintage cartoon rather than a sterile modern pictogram.",
+    "scope": "output"
+  },
+  {
+    "seat": 44,
+    "id": "s044",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "In the Horizontal Logo, the mascot on the left and the three lines of\n    typography on the right are vertically centered relative to each other\n    within the horizontal pill container, maintaining balanced interior margins\n    on all sides.",
+    "notes": "Tests exact brand color specification for the pill container fill in the primary full-color deliverable.",
+    "scope": "output"
+  },
+  {
+    "seat": 45,
+    "id": "s045",
+    "family": "visual",
+    "tag": "Craft - Consistency",
+    "statement": "In the Horizontal Logo, the horizontal tagline aligns flush with the left\n    and right margins of the brand name and descriptor block, forming an\n    orderly, unified rectangular typographic unit.",
+    "notes": "Ensures both monochrome variants maintain identical vertical pill container geometry to the primary lockup.",
+    "scope": "output"
+  },
+  {
+    "seat": 46,
+    "id": "s046",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The relative size ratio between the mascot figure and the brand name\n    lettering remains constant and proportional across both the vertical\n    (Primary) and horizontal layouts, preserving brand recognition across\n    orientations.",
+    "notes": "Verifies that the vertical tagline text direction runs upward (bottom to top) rather than downward or stacked horizontally.",
+    "scope": "output"
+  },
+  {
+    "seat": 47,
+    "id": "s047",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "All high-contrast edge boundaries, including the transition between the green\n    pill and transparent canvas, and between typography and the pill\n    fill display clean, sub-pixel anti-aliasing without blurriness, pixel\n    stepping, or color bleeding.",
+    "notes": "Checks that the tagline sits horizontally underneath the descriptor rather than stacked vertically or wrapped elsewhere.",
+    "scope": "output"
+  },
+  {
+    "seat": 48,
+    "id": "s048",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "Every colored zone across the artwork displays 100% digital uniformity\n    across its entire pixel area, containing zero stray noise artifacts,\n    compression blotches, or tonal shifts within what should be a flat color\n    field.",
+    "notes": "Checks for fringe defects when placed on the primary brand green background.",
+    "scope": "output"
+  },
+  {
+    "seat": 49,
+    "id": "s049",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The semicircular rounded caps of each pill container form perfectly\n    continuous geometric tangencies with the straight parallel sides, exhibiting\n    zero flattened arcs, pointed apexes, or abrupt angular transitions.",
+    "notes": "expert seed · ai-lint rewrite applied",
+    "scope": "output"
+  },
+  {
+    "seat": 50,
+    "id": "s050",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Across all five delivered logo files, the visual identity consistently features the vintage mascot, heavy condensed typography, pill container, and solid flat fills without stylistic variation.",
+    "notes": "expert seed",
+    "scope": "output"
+  }
+]

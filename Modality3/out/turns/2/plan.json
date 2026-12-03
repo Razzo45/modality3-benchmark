@@ -1,0 +1,143 @@
+{
+  "files": [
+    {
+      "filename": "1_Mascot_Icon.png",
+      "width": 4500,
+      "height": 4500,
+      "pieces": [
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\1_Mascot_Icon.png.pieces\\1.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\1_Mascot_Icon.png.pieces\\2.json"
+        }
+      ]
+    },
+    {
+      "filename": "2_Primary_Logo_Full_Color_Vertical.png",
+      "width": 4500,
+      "height": 8000,
+      "pieces": [
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\2_Primary_Logo_Full_Color_Vertical.png.pieces\\1.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\2_Primary_Logo_Full_Color_Vertical.png.pieces\\2.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\2_Primary_Logo_Full_Color_Vertical.png.pieces\\3.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\2_Primary_Logo_Full_Color_Vertical.png.pieces\\4.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\2_Primary_Logo_Full_Color_Vertical.png.pieces\\5.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\2_Primary_Logo_Full_Color_Vertical.png.pieces\\6.json"
+        }
+      ]
+    },
+    {
+      "filename": "3_Primary_Logo_Green_One_Color_Vertical.png",
+      "width": 4500,
+      "height": 8000,
+      "pieces": [
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\3_Primary_Logo_Green_One_Color_Vertical.png.pieces\\1.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\3_Primary_Logo_Green_One_Color_Vertical.png.pieces\\2.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\3_Primary_Logo_Green_One_Color_Vertical.png.pieces\\3.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\3_Primary_Logo_Green_One_Color_Vertical.png.pieces\\4.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\3_Primary_Logo_Green_One_Color_Vertical.png.pieces\\5.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\3_Primary_Logo_Green_One_Color_Vertical.png.pieces\\6.json"
+        }
+      ]
+    },
+    {
+      "filename": "4_Primary_Logo_Black_One_Color_Vertical.png",
+      "width": 4500,
+      "height": 8000,
+      "pieces": [
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\4_Primary_Logo_Black_One_Color_Vertical.png.pieces\\1.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\4_Primary_Logo_Black_One_Color_Vertical.png.pieces\\2.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\4_Primary_Logo_Black_One_Color_Vertical.png.pieces\\3.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\4_Primary_Logo_Black_One_Color_Vertical.png.pieces\\4.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\4_Primary_Logo_Black_One_Color_Vertical.png.pieces\\5.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\4_Primary_Logo_Black_One_Color_Vertical.png.pieces\\6.json"
+        }
+      ]
+    },
+    {
+      "filename": "5_Stacked_Logo_Full_Color_Horizontal.png",
+      "width": 8000,
+      "height": 4500,
+      "pieces": [
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\5_Stacked_Logo_Full_Color_Horizontal.png.pieces\\1.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\5_Stacked_Logo_Full_Color_Horizontal.png.pieces\\2.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\5_Stacked_Logo_Full_Color_Horizontal.png.pieces\\3.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\5_Stacked_Logo_Full_Color_Horizontal.png.pieces\\4.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\5_Stacked_Logo_Full_Color_Horizontal.png.pieces\\5.json"
+        },
+        {
+          "tool": "file",
+          "source": "C:\\Modality3\\out\\turns\\1\\deliverable\\5_Stacked_Logo_Full_Color_Horizontal.png.pieces\\6.json"
+        }
+      ]
+    }
+  ]
+}

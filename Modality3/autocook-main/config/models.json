@@ -1,0 +1,18 @@
+{
+  "script": "gemini-4-argon",
+  "keyframe": "omni:text_to_video",
+  "video": "google/gemini-omni-1.1-flash",
+  "edit": "google/gemini-omni-1.1-flash",
+  "reviewer": null,
+  "variantCount": 1,
+  "defaultDurationSec": 30,
+  "defaultAspect": "16:9",
+  "maxParallelRuns": 2,
+  "videoByAspect": {
+    "16:9": "google/gemini-omni-1.1-flash",
+    "9:16": "google/gemini-omni-1.1-flash",
+    "1:1": "google/gemini-omni-1.1-flash",
+    "2.35:1": "google/gemini-omni-1.1-flash"
+  },
+  "comment": "One deliverable task runs at a time, ordered by the plan weight. A second slot can read the next task (text plan) while that generation runs."
+}

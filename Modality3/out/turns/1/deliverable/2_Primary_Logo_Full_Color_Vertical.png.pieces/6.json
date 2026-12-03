@@ -1,0 +1,5 @@
+{
+  "tool": "frame",
+  "description": "Quality assurance",
+  "annotation": "Verify on green, white, and black backgrounds. Check 300px and 64px sizes. Confirm no halos on transparent edges."
+}

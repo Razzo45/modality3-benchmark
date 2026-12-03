@@ -1,0 +1,452 @@
+[
+  {
+    "seat": 1,
+    "id": "s001",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The delivery contains exactly five files: three MP4 videos and two PNG cover images.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 2,
+    "id": "s002",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The main video's frame size is exactly 1080 × 1920 pixels.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 3,
+    "id": "s003",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The main video's duration is at least 12.0 s and at most 13.0 s.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 4,
+    "id": "s004",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The feed version's frame size is exactly 1080 × 1350 pixels.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 5,
+    "id": "s005",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "All three MP4 videos run at 24 fps.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 6,
+    "id": "s006",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "The first shot of the main video is a human introduction showing a person.",
+    "notes": "",
+    "scope": "inputs"
+  },
+  {
+    "seat": 7,
+    "id": "s007",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "A 3D-printing shot appears in the main video before the first shot of the transparent 3D lamp form.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 8,
+    "id": "s008",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "The 3D product visuals in the main video form one continuous section that ends before the first lamp assembly shot.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 9,
+    "id": "s009",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "The main video shows the lamp fully assembled and switched on before any part is removed or swapped.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 10,
+    "id": "s010",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "The main video shows a part being removed from or swapped on the assembled lamp.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 11,
+    "id": "s011",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "The final shot of the main video is the closing brand frame: the lit, fully assembled lamp with the logo.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 12,
+    "id": "s012",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "The logo appears in the final shot of the main video only.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 13,
+    "id": "s013",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "The lamp assembly, switch-on and part-swap shots in the main video use the supplied pre-edited footage.",
+    "notes": "",
+    "scope": "inputs"
+  },
+  {
+    "seat": 14,
+    "id": "s014",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "The music in the main video is the supplied music track.",
+    "notes": "",
+    "scope": "inputs"
+  },
+  {
+    "seat": 15,
+    "id": "s015",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "In the main video, the transparent 3D lamp form appears before the color / design visualization.",
+    "notes": "",
+    "scope": "inputs"
+  },
+  {
+    "seat": 16,
+    "id": "s016",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "No version adds on-screen text or graphics other than the “Kropka Print” logo.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 17,
+    "id": "s017",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "The clean version and the feed version carry the same audio mix as the main video.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 18,
+    "id": "s018",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "The logo is absent from every frame of the clean version.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 19,
+    "id": "s019",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "Each shot of the feed version shows the same footage, in the same order, as the matching shot of the main video.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 20,
+    "id": "s020",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "Each cover is one unaltered frame from the closing brand frame of its source video: the main cover from the main video, the feed cover from the feed version.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 21,
+    "id": "s021",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The main video uses no transition presets such as wipes, spins or glitch effects.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 22,
+    "id": "s022",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The main video opens and ends on picture, with no fade at the head or the tail.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 23,
+    "id": "s023",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Every live-action shot in the main video keeps its original proportions, with no stretching or squeezing.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 24,
+    "id": "s024",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Every frame of the main video fills the 9:16 canvas, with no letterbox or pillarbox bars.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 25,
+    "id": "s025",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "At least one cut between a 3D product visual and a live-action shot matches the lamp's shape, scale, movement or colour across the cut.",
+    "notes": "",
+    "scope": "inputs"
+  },
+  {
+    "seat": 26,
+    "id": "s026",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Live-action shots in the main video have a warm colour balance.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 27,
+    "id": "s027",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The logo in the main video is the supplied white wordmark artwork, not retyped text.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 28,
+    "id": "s028",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The logo in the main video is scaled proportionally, at the supplied artwork's aspect ratio.",
+    "notes": "",
+    "scope": "inputs"
+  },
+  {
+    "seat": 29,
+    "id": "s029",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The logo in the main video is shown whole and upright, as in the supplied artwork.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 30,
+    "id": "s030",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The logo in the main video is rendered as provided, with no outline, shadow, glow or background box.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 31,
+    "id": "s031",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The logo in the main video comes in with a cut or with a fade of 0.5 s or less.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 32,
+    "id": "s032",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Once fully in, the logo in the main video stays fully visible through the last frame, for at least 1.0 s.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 33,
+    "id": "s033",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "In the closing brand frame of the main video, the logo's bounding box lies inside the 9:16 safe zone of x 60 to 960 px and y 250 to 1500 px.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 34,
+    "id": "s034",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "In the closing brand frame of the main video, the logo sits clear of the lamp.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 35,
+    "id": "s035",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "In the closing brand frame of the main video, the entire lamp from the top of the shade to the bottom of the base is within the frame.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 36,
+    "id": "s036",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The logo in the feed version is rendered as provided, with no outline, shadow, glow or background box.",
+    "notes": "",
+    "scope": "inputs"
+  },
+  {
+    "seat": 37,
+    "id": "s037",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Where the logo sits in the main video, the clean version shows the underlying footage, with no blur, patch or fill.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 38,
+    "id": "s038",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The logo in the feed version comes in with a cut or with a fade of 0.5 s or less.",
+    "notes": "",
+    "scope": "inputs"
+  },
+  {
+    "seat": 39,
+    "id": "s039",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Every frame of the feed version fills the 4:5 canvas, with no letterbox or pillarbox bars.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 40,
+    "id": "s040",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Footage in the feed version keeps its original proportions, with no stretching or squeezing.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 41,
+    "id": "s041",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "In the human introduction shot of the feed version, the person's face is fully within the frame.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 42,
+    "id": "s042",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The feed version includes the transparent 3D lamp form, shown whole within the frame in every shot of it.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 43,
+    "id": "s043",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The logo in the feed version first appears on the same frame as in the main video.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 44,
+    "id": "s044",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The logo in the feed version is the supplied white wordmark artwork, not retyped text.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 45,
+    "id": "s045",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The logo in the feed version is scaled proportionally, at the supplied artwork's aspect ratio.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 46,
+    "id": "s046",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "In the closing brand frame of the feed version, the whole logo is inside the frame.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 47,
+    "id": "s047",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "In the closing brand frame of the feed version, the logo sits clear of the lamp.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 48,
+    "id": "s048",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "In the closing brand frame of the feed version, the entire lamp from the top of the shade to the bottom of the base is within the frame.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 49,
+    "id": "s049",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Both covers show the logo at full opacity.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 50,
+    "id": "s050",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Both covers show the lamp from the supplied footage switched on.",
+    "notes": "",
+    "scope": "output"
+  }
+]

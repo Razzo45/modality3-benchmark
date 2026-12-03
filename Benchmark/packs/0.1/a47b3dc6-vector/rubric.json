@@ -1,0 +1,452 @@
+[
+  {
+    "seat": 1,
+    "id": "s001",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The submission consists of exactly four separate one-page PDF files.",
+    "notes": "Ensures the 0.5-inch perimeter bleed is embedded in the PDF geometry metadata rather than missing or improperly trimmed.",
+    "scope": "output"
+  },
+  {
+    "seat": 2,
+    "id": "s002",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The delivery contains no 3D renderings, architectural redesigns, concept presentations, or editable working files.",
+    "notes": "Prepress inspection failure mode where PDF/X conformance lacks a standardized output intent ICC profile.",
+    "scope": "output"
+  },
+  {
+    "seat": 3,
+    "id": "s003",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The materials-and-applications wall PDF defines a BleedBox extending exactly 0.5 inches beyond each edge of the 43.94 x 95.20 in trim area to measure 44.94 x 96.20 inches.",
+    "notes": "Ensures the PDF TrimBox metadata matches the explicit production layout dimensions for Graphic C without rounding errors or swapped orientations.",
+    "scope": "inputs"
+  },
+  {
+    "seat": 4,
+    "id": "s004",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The overhead fascia artwork (Graphic A) defines a finished trim size of 116.93 x 19.29 inches.",
+    "notes": "Verifies that the required 0.5 in bleed is geometrically symmetric and correctly reflected in the BleedBox dimensions.",
+    "scope": "output"
+  },
+  {
+    "seat": 5,
+    "id": "s005",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The recovery-process wall artwork (Graphic B) defines a finished trim size of 43.94 x 95.20 inches.",
+    "notes": "Verifies that the PDF/X-4 geometry defines the exact specified 0.5 in bleed margin relative to the trim boundary on all edges.",
+    "scope": "output"
+  },
+  {
+    "seat": 6,
+    "id": "s006",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The materials-and-applications wall artwork (Graphic C) defines a finished trim size of 43.94 x 95.20 inches.",
+    "notes": "Ensures the internal PDF page geometry table precisely encodes the full-size finished trim dimensions rather than conflating trim with bleed.",
+    "scope": "output"
+  },
+  {
+    "seat": 7,
+    "id": "s007",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The reception-counter artwork (Graphic D) defines a finished trim size of 78.00 x 37.50 inches.",
+    "notes": "Ensures the internal PDF page geometry table for the counter graphic has the exact flat trim dimensions specified in the production layout.",
+    "scope": "output"
+  },
+  {
+    "seat": 8,
+    "id": "s008",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Graphic A displays the headline copy comprising the phrases \"TEXTILE WASTE.\" and \"WORKING FIBER.\".",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 9,
+    "id": "s009",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Graphic A displays the verbatim supporting line \"Recovery pathways for commercial textiles.\".",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 10,
+    "id": "s010",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Graphic B displays the verbatim headline \"FROM DISCARDED TEXTILES TO USABLE FIBER\".",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 11,
+    "id": "s011",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Graphic B displays the four process stage titles in sequential order: \"Collect\", \"Sort\", \"Separate\", and \"Re-spin\".",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 12,
+    "id": "s012",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Graphic B displays the verbatim stage description \"Post-consumer workwear and production offcuts enter separate collection streams.\".",
+    "notes": "Ensures the first stage accurately communicates Mendwell's commercial textile collection process without misleading rewording or hallucination.",
+    "scope": "output"
+  },
+  {
+    "seat": 13,
+    "id": "s013",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "Graphic B displays the verbatim stage description \"Materials are grouped by fiber type, color and condition.\".",
+    "notes": "Ensures the mandatory technical disclaimer/qualifier copy is not omitted from the process wall.",
+    "scope": "output"
+  },
+  {
+    "seat": 14,
+    "id": "s014",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "Graphic B displays the verbatim stage description \"Trims and incompatible components are removed before processing.\".",
+    "notes": "Checks that Graphic D includes the specific approved conversational headline verbatim rather than paraphrased or missing text.",
+    "scope": "output"
+  },
+  {
+    "seat": 15,
+    "id": "s015",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Graphic B displays the verbatim stage description \"Prepared fiber becomes feedstock for yarn, nonwoven and composite trials.\".",
+    "notes": "Ensures no ungrounded environmental marketing claims like '100% sustainable', 'eco-friendly', or 'net zero' are added to the graphics beyond supplied text.",
+    "scope": "output"
+  },
+  {
+    "seat": 16,
+    "id": "s016",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Graphic B displays the verbatim qualifier statement \"Illustrative recovery pathway. Material suitability depends on composition and condition.\".",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 17,
+    "id": "s017",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Graphic C displays the verbatim headline \"DESIGNED FOR THE NEXT MATERIAL RUN\".",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 18,
+    "id": "s018",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "Graphic C displays the introductory text \"Mendwell works with partners to match recovered fiber with realistic manufacturing routes.\".",
+    "notes": "Checks that the recovery process wall functions as the educational process-understanding phase of the visitor journey in proper sequence.",
+    "scope": "output"
+  },
+  {
+    "seat": 19,
+    "id": "s019",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Graphic C includes the three application category headings: \"Recovered fiber\", \"Recycled yarn trials\", and \"Nonwoven applications\".",
+    "notes": "Guarantees bale strapping and pallet structures show physically coherent continuity rather than generative hallucination breaks.",
+    "scope": "output"
+  },
+  {
+    "seat": 20,
+    "id": "s020",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Graphic C displays the closing invitation text \"Bring a material challenge to Stand C24\".",
+    "notes": "Ensures that the visual messaging maintains a rigorous materials-laboratory tone and does not introduce generic, unsupported sustainability marketing buzzwords.",
+    "scope": "output"
+  },
+  {
+    "seat": 21,
+    "id": "s021",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Graphic D displays the headline \"START WITH YOUR MATERIAL STREAM.\".",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 22,
+    "id": "s022",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Graphic B incorporates placed photographic imagery depicting textile waste bales.",
+    "notes": "Ensures Graphic A adheres to its layout specification for booth number placement rather than extending artwork into the reserved area.",
+    "scope": "output"
+  },
+  {
+    "seat": 23,
+    "id": "s023",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Graphic C contains no live text, logos, or photographic artwork inside the 31.50 x 17.70-inch monitor opening area (positioned 45.00 inches above the bottom trim).",
+    "notes": "Checks that the four surfaces share the strictly approved five-color brand palette without unauthorized color introductions.",
+    "scope": "output"
+  },
+  {
+    "seat": 24,
+    "id": "s024",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "All live typography across the four delivered graphics is set using the IBM Plex Sans font family.",
+    "notes": "Checks that the palette swatches match the exact brand values defined in the Brand Reference.",
+    "scope": "inputs"
+  },
+  {
+    "seat": 25,
+    "id": "s025",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Graphic B incorporates placed photographic imagery depicting the textile sorting process.",
+    "notes": "Ensures critical typography is not obscured or clipped by the physical monitor mounted on Wall C.",
+    "scope": "output"
+  },
+  {
+    "seat": 26,
+    "id": "s026",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The materials-and-applications wall graphic (Graphic C) places no brand logos or focal photographic subjects within the 34.30 x 39.32 in cabinet hardware exclusion zone.",
+    "notes": "Prevents key graphic assets and logos from being cut off or occluded by fixed cabinet millwork.",
+    "scope": "output"
+  },
+  {
+    "seat": 27,
+    "id": "s027",
+    "family": "visual",
+    "tag": "Craft - Balance",
+    "statement": "All required headline copy, process text, and category copy on Graphic C are positioned entirely above the 39.32 in height boundary of the bottom cabinet zone.",
+    "notes": "Guarantees all essential readable content on Graphic C clears the top of the physical cabinet fixture.",
+    "scope": "output"
+  },
+  {
+    "seat": 28,
+    "id": "s028",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Graphic A (overhead fascia) contains no placed photographic imagery, reserving the surface for logo, headline, and brand copy.",
+    "notes": "Confirms the fascia adheres to the layout/messaging guidelines where photographic assets are not assigned to Graphic A.",
+    "scope": "output"
+  },
+  {
+    "seat": 29,
+    "id": "s029",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Graphic B remains an uninterrupted graphic print surface containing no monitor cutouts or cabinet openings.",
+    "notes": "Ensures the graphic for location C maps properly to the physical layout requirements without essential content falling behind hardware. · ai-lint rewrite applied",
+    "scope": "output"
+  },
+  {
+    "seat": 30,
+    "id": "s030",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "All typography, logos, and process stage labels on Graphic B are positioned at least 2.0 in inward from every outer trim edge.",
+    "notes": "Enforces the 2.0 in perimeter safe margin designated in the production layout notes for the recovery-process wall.",
+    "scope": "output"
+  },
+  {
+    "seat": 31,
+    "id": "s031",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Graphic A displays the approved horizontal Mendwell Materials logo lockup.",
+    "notes": "Ensures the dedicated booth number callout area specified on the fascia layout diagram is preserved without overlapping graphic elements.",
+    "scope": "output"
+  },
+  {
+    "seat": 32,
+    "id": "s032",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Graphic C incorporates placed photographic imagery depicting recycled yarn spools.",
+    "notes": "Guarantees that body copy and application information are not hidden behind the lower counter/cabinet millwork installed on Wall C.",
+    "scope": "output"
+  },
+  {
+    "seat": 33,
+    "id": "s033",
+    "family": "visual",
+    "tag": "Craft - Consistency",
+    "statement": "On Graphic C, the three application category headers are rendered in dark Carbon lettering against the light Mist field.",
+    "notes": "Prevents low-contrast text failures using light tint colors (Mist or Flax) against off-white background substrates.",
+    "scope": "output"
+  },
+  {
+    "seat": 34,
+    "id": "s034",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The delivered artwork contains no visible fold, crease, or score indicator lines within the bleed or trim areas.",
+    "notes": "Fold and crease lines printed onto the face of graphics create visible defects on finished fabric panels.",
+    "scope": "output"
+  },
+  {
+    "seat": 35,
+    "id": "s035",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "All live text, logos, and critical foreground graphics on Graphic D remain at least 1.5 inches inside the trim edge on all four sides.",
+    "notes": "The production layout explicitly designates a 1.5 in safe area around the perimeter of Graphic D.",
+    "scope": "output"
+  },
+  {
+    "seat": 36,
+    "id": "s036",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "Graphic A incorporates undulating blue thread-like graphic lines along the lower field.",
+    "notes": "Ensures delicate linework avoids hairline weights that drop out or blur when printed on coarse, matte textured fabric.",
+    "scope": "output"
+  },
+  {
+    "seat": 37,
+    "id": "s037",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The perimeter of the trim boundary across each graphic is free of any drawn bounding-box stroke or hairline frame representing the cut line.",
+    "notes": "Drawn cut/trim frames can print onto the finished edge if cutting drifts slightly during large-format finishing.",
+    "scope": "inputs"
+  },
+  {
+    "seat": 38,
+    "id": "s038",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Artwork elements on the materials-and-applications wall are rendered at 100% full scale without proportional reduction or non-uniform anamorphic distortion.",
+    "notes": "Ensures the graphic was built directly at 1:1 scale rather than scaled down or unevenly stretched to fit the 43.94 x 95.20 in trim boundary.",
+    "scope": "output"
+  },
+  {
+    "seat": 39,
+    "id": "s039",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Graphic C incorporates undulating blue thread-like graphic lines along the bottom edge.",
+    "notes": "Graphic B has a panel seam running vertically down the center; live text must not cross seams to prevent misregistration and readability issues.",
+    "scope": "output"
+  },
+  {
+    "seat": 40,
+    "id": "s040",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Graphic C incorporates placed photographic imagery depicting finished textile applications.",
+    "notes": "Validates the required 2-inch interior safe area margin defined specifically for the 43.94 x 95.20 in recovery-process panel.",
+    "scope": "output"
+  },
+  {
+    "seat": 41,
+    "id": "s041",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The recovery-process wall graphic arranges the four stages along a unidirectional reading path that visually communicates a sequential material progression.",
+    "notes": "Ensures the visual hierarchy organizes the four stages in a clear directional flow rather than an unstructured scatter.",
+    "scope": "output"
+  },
+  {
+    "seat": 42,
+    "id": "s042",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Graphic B includes the Mendwell folded-ribbon brand icon in the lower portion of the layout.",
+    "notes": "Verifies that the legal/technical qualifier conforms to brand typography rules rather than defaulting to system fonts.",
+    "scope": "output"
+  },
+  {
+    "seat": 43,
+    "id": "s043",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Graphic D displays the approved horizontal Mendwell Materials logo lockup.",
+    "notes": "Confirms essential semantic text elements do not get obscured or trimmed away by the physical hardware zones on Graphic C. · ai-lint rewrite applied",
+    "scope": "output"
+  },
+  {
+    "seat": 44,
+    "id": "s044",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Graphic A contains no live typography or logo marks inside the 10 x 6-inch lower-right corner area.",
+    "notes": "Guarantees live text on Graphic D respects the 1.5-inch internal safe zone defined in the production layout notes.",
+    "scope": "output"
+  },
+  {
+    "seat": 45,
+    "id": "s045",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "The delivered graphics are free of generic chasing-arrows recycling symbols, Mobius loops, and decorative leaf icons.",
+    "notes": "Verifies adherence to the client negative constraint banning generic recycling chasing-arrows or leaf icon decorations.",
+    "scope": "output"
+  },
+  {
+    "seat": 46,
+    "id": "s046",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Graphic B incorporates placed photographic imagery representing shredded recovered fiber.",
+    "notes": "Ensures essential messaging on wall C is not obscured by physical cabinetry installed at the base.",
+    "scope": "output"
+  },
+  {
+    "seat": 47,
+    "id": "s047",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "In any primary logo lockup displaying the company name, 'MENDWELL' appears in uppercase bold lettering positioned directly above 'MATERIALS' in blue uppercase lettering to the right of the folded-ribbon mark.",
+    "notes": "Ensures the lockup typography and spatial relationship between mark and logotype adhere to Mendwell_Logo_Primary.svg.",
+    "scope": "output"
+  },
+  {
+    "seat": 48,
+    "id": "s048",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The graphic artwork contains no solid vector fills or primary brand elements rendered in hues outside the approved palette of Carbon, Warm White, Flax, Cobalt, and Mist.",
+    "notes": "Ensures that designer does not introduce extraneous decorative accent colors (like random bright greens, reds, or yellows) not in the brand specification.",
+    "scope": "output"
+  },
+  {
+    "seat": 49,
+    "id": "s049",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The recovery-process wall graphic (Graphic B) contains no simulated cutouts, knockout boxes, or hardware occlusion zones across its full 43.94 x 95.20 in trim area.",
+    "notes": "Wall B is an uninterrupted print surface; applying Wall C's monitor/cabinet cutouts to Wall B is a defect.",
+    "scope": "output"
+  },
+  {
+    "seat": 50,
+    "id": "s050",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Graphic D incorporates photographic fiber texture masked within an organic curved graphic shape.",
+    "notes": "Ensures critical process navigation headers avoid being set in very fine type that fails environmental legibility at normal booth viewing distances.",
+    "scope": "output"
+  }
+]

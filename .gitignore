@@ -1,0 +1,12 @@
+# Secrets stay off this repo. Example files with empty values may stay.
+.env
+.env.local
+.env.*.local
+**/gemini key.txt
+
+# Installed dependencies, build output, and run results.
+**/node_modules/
+**/.next/
+**/.cache/
+**/.test-tmp/
+**/runs/

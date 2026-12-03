@@ -1,0 +1,5 @@
+# Shared fallback only. Prefer per-service files:
+#   railway.web.toml  → web (Dockerfile.web)
+#   railway.worker.toml → worker (Dockerfile.worker)
+# Set each service's "Config as Code" path in Railway to the matching file,
+# or set build.dockerfilePath via `railway environment edit --service-config`.

@@ -1,0 +1,9 @@
+{
+  "tool": "svg",
+  "description": "Background pill shape",
+  "x": 400,
+  "y": 225,
+  "width": 7200,
+  "height": 4050,
+  "content": "Horizontal pill (rounded rectangle) in Verdant Green (#00604D). Rounded fully at left and right ends."
+}

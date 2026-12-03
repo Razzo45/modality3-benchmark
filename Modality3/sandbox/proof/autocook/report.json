@@ -1,0 +1,95 @@
+{
+  "report": [
+    {
+      "name": "page.html",
+      "exists": true,
+      "bytes": 130,
+      "gaps": [],
+      "written": [
+        "C:\\Modality3\\sandbox\\proof\\autocook\\page.html"
+      ]
+    },
+    {
+      "name": "site.zip",
+      "exists": true,
+      "bytes": 278,
+      "gaps": [],
+      "written": [
+        "C:\\Modality3\\sandbox\\proof\\autocook\\site.zip"
+      ]
+    },
+    {
+      "name": "deck.pptx",
+      "exists": true,
+      "bytes": 3766,
+      "gaps": [],
+      "written": [
+        "C:\\Modality3\\sandbox\\proof\\autocook\\deck.pptx"
+      ]
+    },
+    {
+      "name": "slot.pptx",
+      "exists": false,
+      "bytes": 0,
+      "gaps": [
+        "slot.pptx: slide 0 image 1 has no image file. Autocook would call Gemini, including its fallback prompt. It was not called. The piece is beside the file at C:\\Modality3\\sandbox\\proof\\autocook\\slot.pptx.pieces\\1.json.",
+        "the program stopped. slide 0 image 1 has no image file. Autocook would call Gemini, including its fallback prompt. It was not called."
+      ],
+      "written": []
+    },
+    {
+      "name": "craft.png",
+      "exists": false,
+      "bytes": 0,
+      "gaps": [
+        "craft.png: edit.fill was not drawn. photocraft edit.fill was left out. It carries a default for contents, color, scale, colorAdaptation, scaleAdaptation, mirror, rotationAdaptation, mode, opacity, preserveTransparency. It was not called. The piece is beside the file at C:\\Modality3\\sandbox\\proof\\autocook\\craft.png.pieces\\1.json.",
+        "the program stopped. photocraft edit.fill was left out. It carries a default for contents, color, scale, colorAdaptation, scaleAdaptation, mirror, rotationAdaptation, mode, opacity, preserveTransparency. It was not called."
+      ],
+      "written": []
+    },
+    {
+      "name": "deckcraft.pptx",
+      "exists": false,
+      "bytes": 0,
+      "gaps": [
+        "deckcraft.pptx: file.new was not drawn. deckcraft file.new was left out. It carries a default for size, blank. It was not called. The piece is beside the file at C:\\Modality3\\sandbox\\proof\\autocook\\deckcraft.pptx.pieces\\1.json.",
+        "the program stopped. deckcraft file.new was left out. It carries a default for size, blank. It was not called."
+      ],
+      "written": []
+    },
+    {
+      "name": "grid.xlsx",
+      "exists": false,
+      "bytes": 0,
+      "gaps": [
+        "grid.xlsx: file.new was not drawn. gridcraft file.new was left out. Its parameters are a menu. It was not called. The piece is beside the file at C:\\Modality3\\sandbox\\proof\\autocook\\grid.xlsx.pieces\\1.json.",
+        "the program stopped. gridcraft file.new was left out. Its parameters are a menu. It was not called."
+      ],
+      "written": []
+    },
+    {
+      "name": "remote.png",
+      "exists": false,
+      "bytes": 0,
+      "gaps": [
+        "remote.png: generate_image would call a model. It was not called. The piece is beside the file at C:\\Modality3\\sandbox\\proof\\autocook\\remote.png.pieces\\1.json.",
+        "the program stopped. generate_image would call a model. It was not called."
+      ],
+      "written": []
+    },
+    {
+      "name": "mark.svg",
+      "exists": true,
+      "bytes": 110,
+      "gaps": [],
+      "written": [
+        "C:\\Modality3\\sandbox\\proof\\autocook\\mark.svg"
+      ]
+    }
+  ],
+  "leftOut": {
+    "default": 1145,
+    "autocook": 594,
+    "menu": 2
+  }
+}

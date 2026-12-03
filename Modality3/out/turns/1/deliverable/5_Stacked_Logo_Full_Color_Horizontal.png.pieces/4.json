@@ -1,0 +1,9 @@
+{
+  "tool": "svg",
+  "description": "Descriptor text",
+  "x": 2200,
+  "y": 1150,
+  "width": 5300,
+  "height": 300,
+  "content": "CATERING CO. in white (#FFFFFF). 60% of company name size. Black outline 0.5pt. Left-aligned below company name."
+}

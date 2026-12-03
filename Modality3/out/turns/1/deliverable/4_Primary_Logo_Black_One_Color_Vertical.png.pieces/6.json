@@ -1,0 +1,5 @@
+{
+  "tool": "frame",
+  "description": "Quality assurance",
+  "annotation": "Test on white background and transparent. Verify legibility at 300px and 64px."
+}

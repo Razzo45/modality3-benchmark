@@ -1,0 +1,5 @@
+{
+  "tool": "frame",
+  "description": "Quality assurance",
+  "annotation": "Test on white and black backgrounds. Verify no halos. Check 300px and 64px legibility."
+}

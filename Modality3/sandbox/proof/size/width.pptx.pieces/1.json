@@ -1,0 +1,18 @@
+{
+  "id": 1,
+  "type": "pptx",
+  "plan": {
+    "height_in": 5,
+    "slides": [
+      {
+        "index": 0,
+        "elements": [
+          {
+            "type": "shape",
+            "fill": "00604D"
+          }
+        ]
+      }
+    ]
+  }
+}

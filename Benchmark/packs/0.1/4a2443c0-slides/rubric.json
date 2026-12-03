@@ -1,0 +1,452 @@
+[
+  {
+    "seat": 1,
+    "id": "s001",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The delivered presentation contains exactly 17 slides in total.",
+    "notes": "Verifies the strict slide count requirement specified in the prompt and content packet.",
+    "scope": "output"
+  },
+  {
+    "seat": 2,
+    "id": "s002",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The delivered file is a single presentation file with a .pptx extension that opens cleanly without XML corruption or repair dialogs.",
+    "notes": "Instructional design deliverables require standard deliverable packaging without corrupted open states.",
+    "scope": "output"
+  },
+  {
+    "seat": 3,
+    "id": "s003",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The walkthrough video element on the Career Plan demonstration slide contains an active embedded video data stream that plays within the slide presentation rather than a static non-interactive image.",
+    "notes": "Tests that the walkthrough media is actually embedded as a functional playable PowerPoint video object.",
+    "scope": "output"
+  },
+  {
+    "seat": 4,
+    "id": "s004",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The delivered presentation slide size is configured to a 16:9 widescreen aspect ratio (such as 13.333 x 7.5 inches or 1920 x 1080 pt).",
+    "notes": "Validates the required 16:9 format constraint rather than 4:3 or letter size.",
+    "scope": "output"
+  },
+  {
+    "seat": 5,
+    "id": "s005",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The presentation includes photographs or illustrations that are visually clear enough to support the instructional content.",
+    "notes": "Checks that icons are scaled proportionally without distortion or severe pixelation that degrades presentation quality.",
+    "scope": "output"
+  },
+  {
+    "seat": 6,
+    "id": "s006",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "Slide 8 instructs employees to access Career Plan through the My Growth menu on Insiders.",
+    "notes": "Ensures the self-paced module embeds Career_Plan_Walkthrough.mp4 directly inside PPTX rather than external linking.",
+    "scope": "output"
+  },
+  {
+    "seat": 7,
+    "id": "s007",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Slide 11 states that employees can still edit their Career Plan after sharing it, until their manager conversation.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 8,
+    "id": "s008",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "Slide 2 displays all seven topic names as separate menu items, beginning with “What’s happening” and ending with “Next steps.”",
+    "notes": "Verifies that each menu target maps semantically and functionally to the correct section intro slide.",
+    "scope": "output"
+  },
+  {
+    "seat": 9,
+    "id": "s009",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Slide 3 includes the supplied one-on-one conversation photograph alongside the introduction to the new career ladder.",
+    "notes": "Ensures all employee and office photos have accessibility alt text configured rather than being left blank.",
+    "scope": "output"
+  },
+  {
+    "seat": 10,
+    "id": "s010",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "Slide 13 identifies mentoring, a stretch project, a course, and shadowing as possible development support options.",
+    "notes": "Verifies that the walkthrough video provided in the assets is actually embedded within the presentation slides as specified.",
+    "scope": "output"
+  },
+  {
+    "seat": 11,
+    "id": "s011",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "The presentation includes dedicated content for all seven topics listed in the content packet.",
+    "notes": "expert seed · ai-lint rewrite applied",
+    "scope": "output"
+  },
+  {
+    "seat": 12,
+    "id": "s012",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "The delivered presentation includes at least one slide explaining the Career Plan process or the steps employees should take to prepare for their manager conversation.",
+    "notes": "Captures the procedural requirement that the digital plan precedes the manager conversation.",
+    "scope": "output"
+  },
+  {
+    "seat": 13,
+    "id": "s013",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "The career ladder accurately shows both job families, all four expert levels, and all three people manager levels.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 14,
+    "id": "s014",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Slide 6 explains at least one way employees can move between the Expert and People Manager career tracks.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 15,
+    "id": "s015",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Slide 7 compares the Expert and People Manager tracks using separate columns for each track.",
+    "notes": "expert seed · ai-lint rewrite applied",
+    "scope": "output"
+  },
+  {
+    "seat": 16,
+    "id": "s016",
+    "family": "content",
+    "tag": "Content - Quantitative",
+    "statement": "The delivered presentation states that an employee can add up to 5 skills in the skills to build area of the Career Plan.",
+    "notes": "Verifies accuracy against the completed form screenshot which specifies adding skills up to 5.",
+    "scope": "output"
+  },
+  {
+    "seat": 17,
+    "id": "s017",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "The delivered presentation includes both supplied Career Plan form screenshot images across its slides.",
+    "notes": "Verifies that both distinct screenshots provided in the assets are integrated rather than omitting one.",
+    "scope": "output"
+  },
+  {
+    "seat": 18,
+    "id": "s018",
+    "family": "content",
+    "tag": "Content - Quantitative",
+    "statement": "Slide 4 displays the total internal moves as 19 in 2024, 26 in 2025, and 33 in 2026.",
+    "notes": "Ensures numeric data values plotted in the chart accurately match the supplied source figures rather than placeholder or estimated numbers.",
+    "scope": "output"
+  },
+  {
+    "seat": 19,
+    "id": "s019",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Slide 15 displays “From Senior level.” as the answer to the first self-check question.",
+    "notes": "Checks that the correct answer designations and rationale/feedback match the approved answers from the deck packet.",
+    "scope": "output"
+  },
+  {
+    "seat": 20,
+    "id": "s020",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Slide 9 displays the Career Plan form with numbered callouts identifying its six areas.",
+    "notes": "Ensures the two UI screenshots have explicit alt text conveying the form contents to screen readers.",
+    "scope": "output"
+  },
+  {
+    "seat": 21,
+    "id": "s021",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "Slide 16 identifies March 19, 2027 as the Career Plan submission deadline.",
+    "notes": "Validates that the brand logo image elements have proper alt text.",
+    "scope": "output"
+  },
+  {
+    "seat": 22,
+    "id": "s022",
+    "family": "content",
+    "tag": "Content - Exact",
+    "statement": "Slide 17 identifies the IT Service Desk extension as 4400.",
+    "notes": "Checks that the presentation communicates the exact deadline date shown on the Career Plan form banner (March 19, 2027).",
+    "scope": "output"
+  },
+  {
+    "seat": 23,
+    "id": "s023",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "All approved information is included, with no invented facts, dates, figures, job titles, or additional career rules.",
+    "notes": "expert seed",
+    "scope": "output"
+  },
+  {
+    "seat": 24,
+    "id": "s024",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "All text labels, numbers, and axis markings on the internal moves chart are fully legible without overlapping one another or running off the chart area.",
+    "notes": "Verifies that chart labels and numbers are rendered cleanly without visual collision or truncation defects.",
+    "scope": "output"
+  },
+  {
+    "seat": 25,
+    "id": "s025",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "The Orr Cole logo is recognizable and legible on the opening slide.",
+    "notes": "Criteria 21 and 29 mandate that the logo and assets are not distorted or stretched.",
+    "scope": "output"
+  },
+  {
+    "seat": 26,
+    "id": "s026",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Slide 1 displays the Orr Cole logo as a solid white graphic against a dark background.",
+    "notes": "Prevents unauthorized alteration, recoloring, or styling of the primary brand logo.",
+    "scope": "output"
+  },
+  {
+    "seat": 27,
+    "id": "s027",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Every instance of the Orr Cole logo across the delivered presentation uses either the full-color asset or the solid white asset without tinting, color replacement, or gradient overlays applied.",
+    "notes": "Ensures the logo ring colors and wordmark are not recolored with arbitrary deck colors.",
+    "scope": "output"
+  },
+  {
+    "seat": 28,
+    "id": "s028",
+    "family": "visual",
+    "tag": "Craft - Consistency",
+    "statement": "The primary slide title text box is positioned at identical top and left coordinates across all content slides sharing the standard header layout in the delivered presentation.",
+    "notes": "In self-paced instructional slide decks, titles jumping between coordinates as users advance creates a disorienting visual stutter.",
+    "scope": "output"
+  },
+  {
+    "seat": 29,
+    "id": "s029",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The career ladder diagram in the delivered presentation arranges expert and people manager levels in an ascending vertical hierarchy reflecting advancing seniority.",
+    "notes": "Validates clear visual composition of career progression where junior levels sit below senior/director levels.",
+    "scope": "output"
+  },
+  {
+    "seat": 30,
+    "id": "s030",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Slide 1 includes the button labeled “Explore the seven topics.”",
+    "notes": "Instructional Coordinators designing self-paced learning modules must provide explicit navigation affordances on content slides so learners can self-direct without a live presenter.",
+    "scope": "output"
+  },
+  {
+    "seat": 31,
+    "id": "s031",
+    "family": "visual",
+    "tag": "Craft - Consistency",
+    "statement": "Slide 16 displays the four key milestones in chronological order, beginning with March 2, 2027 and ending with April 30, 2027.",
+    "notes": "Confirms pagination or slide indexing across the 17-slide deck is consecutive and intact for self-paced learner navigation.",
+    "scope": "output"
+  },
+  {
+    "seat": 32,
+    "id": "s032",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The presentation uses a consistent background color scheme across the main instructional slides.",
+    "notes": "Checks for layout shifts where text frames overflow the 16:9 canvas dimensions.",
+    "scope": "output"
+  },
+  {
+    "seat": 33,
+    "id": "s033",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "Slide 13 displays all five preparation questions as separate, readable prompts.”",
+    "notes": "In instructional design, persistent menus must communicate current progress and location to the learner.",
+    "scope": "output"
+  },
+  {
+    "seat": 34,
+    "id": "s034",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "Career path diagrams use two-way connecting indicators or dual directional arrows to show reciprocal moves between paths.",
+    "notes": "Checks that visual connecting graphics clarify that mobility flows both ways rather than indicating a one-way dead end.",
+    "scope": "output"
+  },
+  {
+    "seat": 35,
+    "id": "s035",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "Slide 10 includes an enlarged view of the Target role dropdown showing Expert Track and People Manager Track groupings.",
+    "notes": "Prevents cropping off critical UI context such as the header, action buttons, or form fields.",
+    "scope": "output"
+  },
+  {
+    "seat": 36,
+    "id": "s036",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "The three move types within the internal moves chart are visually differentiated by distinct colors, patterns, or separate labeled axes.",
+    "notes": "Prevents monochrome/unlabeled bar or line merges where the three distinct types of moves cannot be visually told apart.",
+    "scope": "output"
+  },
+  {
+    "seat": 37,
+    "id": "s037",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "All support contact details, purposes, and availability information are formatted in distinct visually grouped cards, columns, or list containers rather than an unbroken paragraph.",
+    "notes": "Ensures instructional usability on self-paced reference slides through structured layout containers.",
+    "scope": "output"
+  },
+  {
+    "seat": 38,
+    "id": "s038",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "Each self-check question prompt is visually differentiated from its corresponding answer feedback so that learners can distinguish the test item from the explanation.",
+    "notes": "In a self-paced presentation, presenting question stems and answers simultaneously without clear visual distinction or pacing destroys the instructional value.",
+    "scope": "output"
+  },
+  {
+    "seat": 39,
+    "id": "s039",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "No slide in the delivered presentation contains more than 120 words of body copy outside of data tables or embedded interface screenshots.",
+    "notes": "Ensures slides are not overloaded with text for self-paced employee learning.",
+    "scope": "output"
+  },
+  {
+    "seat": 40,
+    "id": "s040",
+    "family": "visual",
+    "tag": "Craft - Balance",
+    "statement": "The career ladder information is organized using short labels or grouped text that makes the progression easy to follow.",
+    "notes": "Prevents wall-of-text failure modes on slides dedicated to complex structural data.",
+    "scope": "output"
+  },
+  {
+    "seat": 41,
+    "id": "s041",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "Slide 7 includes a final pay comparison row stating that matching levels on both tracks share a pay range.",
+    "notes": "Ensures standard body text across slides is not set to unreadably small point sizes.",
+    "scope": "output"
+  },
+  {
+    "seat": 42,
+    "id": "s042",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Slide 11 explains that employees can select either the Expert track or the People Manager track in the “Track you’re interested in” section of the Career Plan.",
+    "notes": "Text overflow clipping inside text frames is an unacceptable presentation layout defect.",
+    "scope": "output"
+  },
+  {
+    "seat": 43,
+    "id": "s043",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The Career Plan instructional section includes a visual reference to the Insiders interface.",
+    "notes": "Verifies that explanatory walkthrough copy is actively paired with relevant UI screenshots to reinforce the step-by-step guidance.",
+    "scope": "output"
+  },
+  {
+    "seat": 44,
+    "id": "s044",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "Slide 12 displays the heading “Career Plan: Walkthrough” above the embedded video.",
+    "notes": "Instructional decks for LMS deployment require alt text on visual media assets for accessibility compliance.",
+    "scope": "output"
+  },
+  {
+    "seat": 45,
+    "id": "s045",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Photographs used in the presentation support the surrounding career development content.",
+    "notes": "Checks against improper framing/cropping that shears off faces or heads of people in the corporate stock photos.",
+    "scope": "output"
+  },
+  {
+    "seat": 46,
+    "id": "s046",
+    "family": "visual",
+    "tag": "Craft - Consistency",
+    "statement": "The delivered presentation uses no more than two distinct font families across all 17 slides.",
+    "notes": "A polished, cohesive corporate learning deliverable maintains typographic consistency across slides rather than mixing multiple arbitrary typefaces.",
+    "scope": "output"
+  },
+  {
+    "seat": 47,
+    "id": "s047",
+    "family": "visual",
+    "tag": "Craft - Consistency",
+    "statement": "Icons or simple graphic elements help identify sections or reinforce key information.",
+    "notes": "Ensures visual consistency in icon design by avoiding jarring mixes of outline/stroke and filled icon styles across the deck.",
+    "scope": "output"
+  },
+  {
+    "seat": 48,
+    "id": "s048",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Slide 12 provides a visual area dedicated to the Career Plan walkthrough.",
+    "notes": "Checks that the embedded media player does not bleed beyond the visible slide canvas.",
+    "scope": "output"
+  },
+  {
+    "seat": 49,
+    "id": "s049",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "Slide 13 places the message “Bring your Career Plan to the conversation” over the supplied team planning photograph.",
+    "notes": "Criteria 26 requires all text to have sufficient contrast against backgrounds for self-paced reading.",
+    "scope": "output"
+  },
+  {
+    "seat": 50,
+    "id": "s050",
+    "family": "visual",
+    "tag": "Craft - Branding",
+    "statement": "Slide 17 states that the HR Business Partner responds through Ask HR within 2 business days.",
+    "notes": "Checks that the brand logo is not stretched or squashed anywhere in the deck.",
+    "scope": "output"
+  }
+]

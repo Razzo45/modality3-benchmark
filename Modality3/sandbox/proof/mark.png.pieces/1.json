@@ -1,0 +1,18 @@
+{
+  "id": 2,
+  "type": "call",
+  "engine": "photocraft",
+  "command": "edit.fill",
+  "params": {
+    "contents": "color",
+    "color": "#112233",
+    "scale": 100,
+    "colorAdaptation": false,
+    "scaleAdaptation": false,
+    "mirror": false,
+    "rotationAdaptation": false,
+    "mode": "normal",
+    "opacity": 100,
+    "preserveTransparency": false
+  }
+}

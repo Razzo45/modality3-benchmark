@@ -1,0 +1,452 @@
+[
+  {
+    "seat": 1,
+    "id": "s001",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The deliverable is a single HTML file whose only external script is three.js r128 loaded from a CDN.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 2,
+    "id": "s002",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The page fetches no image, model, texture, or font file.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 3,
+    "id": "s003",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "An fps counter is visible on screen while the scene runs.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 4,
+    "id": "s004",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The renderer caps the device pixel ratio at 2 or lower.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 5,
+    "id": "s005",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "Resizing the browser window keeps the scene correctly proportioned.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 6,
+    "id": "s006",
+    "family": "format",
+    "tag": "Format/File",
+    "statement": "The page reports no console errors on load or after five minutes of turntable.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 7,
+    "id": "s007",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "Reloading with the same seed reproduces the skin's blotch pattern exactly.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 8,
+    "id": "s008",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "Changing the seed changes the skin's blotch pattern.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 9,
+    "id": "s009",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "A specific fruit can be recalled by entering its seed number.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 10,
+    "id": "s010",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "Regenerating with a new seed disposes the previous fruit's geometry.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 11,
+    "id": "s011",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "The loose arils are placed so none overlap the fruit or one another.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 12,
+    "id": "s012",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "The arils come in several distinct base shapes rather than all sharing one form.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 13,
+    "id": "s013",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "Aril packing, chamber layout, and material settings sit in named functions with their parameters in one obvious block.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 14,
+    "id": "s014",
+    "family": "content",
+    "tag": "Content - Semantics",
+    "statement": "The calyx crowns the top of the fruit.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 15,
+    "id": "s015",
+    "family": "content",
+    "tag": "Content - Quantitative",
+    "statement": "The fruit contains at least 200 arils.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 16,
+    "id": "s016",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "A turntable speed control rotates the fruit around its vertical axis.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 17,
+    "id": "s017",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "An explode slider moves the arils continuously between packed and exploded positions.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 18,
+    "id": "s018",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "Returning explode to zero puts every aril back exactly where it started.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 19,
+    "id": "s019",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "Changing the seed keeps the current explode amount applied to the new fruit.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 20,
+    "id": "s020",
+    "family": "content",
+    "tag": "Content - Structural",
+    "statement": "The arils are drawn with InstancedMesh.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 21,
+    "id": "s021",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The cut fruit rests on the plain surface rather than hovering above it.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 22,
+    "id": "s022",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "Objects behind an aril show faintly through it.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 23,
+    "id": "s023",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "Each aril shows its seed as a distinct darker shape inside the flesh.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 24,
+    "id": "s024",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "Each aril shows a sharp specular highlight.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 25,
+    "id": "s025",
+    "family": "visual",
+    "tag": "Craft - Consistency",
+    "statement": "Neighboring arils differ in hue, with some paler and some deeper red.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 26,
+    "id": "s026",
+    "family": "visual",
+    "tag": "Craft - Balance",
+    "statement": "Arils fill each chamber with no large empty regions.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 27,
+    "id": "s027",
+    "family": "visual",
+    "tag": "Craft - Balance",
+    "statement": "The aril packing spaces arils by their size so neighbors press together without piling into one another.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 28,
+    "id": "s028",
+    "family": "visual",
+    "tag": "Craft - Balance",
+    "statement": "At rest, arils press against the membrane walls without passing through them.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 29,
+    "id": "s029",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Every aril packed inside a chamber stays within the skin.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 30,
+    "id": "s030",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Seen from a low angle, arils near the cut edge sit on the cut face rather than floating above the rind.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 31,
+    "id": "s031",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The membranes read as thin walls with their own thickness.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 32,
+    "id": "s032",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The membranes curve and fold the way they do in a real fruit.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 33,
+    "id": "s033",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Each membrane meets the pith band smoothly, following its curve.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 34,
+    "id": "s034",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The chambers vary in size and shape like those of a real fruit.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 35,
+    "id": "s035",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "A pale pith is visible at the center where the chambers meet.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 36,
+    "id": "s036",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The cut face shows the rind's thickness as a red band around the outside of the white pith.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 37,
+    "id": "s037",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The pith band at the cut edge varies in thickness around the fruit.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 38,
+    "id": "s038",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The skin renders from both sides, so it never shows as a single-sided shell.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 39,
+    "id": "s039",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "The skin shows blotchy color variation.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 40,
+    "id": "s040",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "The skin has a leathery surface texture.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 41,
+    "id": "s041",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "The skin's roughness varies across its surface, duller in some patches than others.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 42,
+    "id": "s042",
+    "family": "visual",
+    "tag": "Craft - Clarity",
+    "statement": "The skin is less glossy than the arils.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 43,
+    "id": "s043",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Each loose aril casts a contact shadow on the surface beneath it.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 44,
+    "id": "s044",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "No loose aril hovers above the surface or sinks into it.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 45,
+    "id": "s045",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "Arils, membranes, and skin layers stay free of z-fighting while the turntable runs.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 46,
+    "id": "s046",
+    "family": "visual",
+    "tag": "Craft - Consistency",
+    "statement": "During explode, arils move away from the part of the fruit they came from, so the chamber structure stays readable.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 47,
+    "id": "s047",
+    "family": "visual",
+    "tag": "Craft - Consistency",
+    "statement": "Two different seeds produce a different chamber count or arrangement.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 48,
+    "id": "s048",
+    "family": "visual",
+    "tag": "Craft - Consistency",
+    "statement": "The calyx sepals vary in length and angle like a real crown.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 49,
+    "id": "s049",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The fruit narrows into a short neck beneath the calyx, as in the whole fruit in the reference.",
+    "notes": "",
+    "scope": "output"
+  },
+  {
+    "seat": 50,
+    "id": "s050",
+    "family": "visual",
+    "tag": "Craft - Composition",
+    "statement": "The calyx opening holds dozens of individual stamens.",
+    "notes": "",
+    "scope": "output"
+  }
+]

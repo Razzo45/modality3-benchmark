@@ -1,0 +1,17 @@
+{
+  "id": 1,
+  "type": "pptx",
+  "plan": {
+    "slides": [
+      {
+        "index": 0,
+        "elements": [
+          {
+            "type": "shape",
+            "fill": "00604D"
+          }
+        ]
+      }
+    ]
+  }
+}

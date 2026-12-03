@@ -1,0 +1,38 @@
+# ACCEPTANCE CRITERIA
+
+## Deliverables
+
+The designer must deliver exactly 5 PNG files:
+
+1. **Mascot Icon** – An original character whose silhouette reads as the letter V
+2. **Primary Logo, Full Color** – Vertical pill lockup
+3. **Primary Logo, Green One-Color** – Vertical pill lockup in Verdant Green (#00604D)
+4. **Primary Logo, Black One-Color** – Vertical pill lockup in black
+5. **Stacked Logo, Full Color** – Horizontal pill lockup
+
+## Technical Requirements
+
+- **Dimensions:** Minimum 4,500 px on the shorter side; approximately 4,500 × 8,000 px for vertical logos and 8,000 × 4,500 px for horizontal logo
+- **Format:** RGB, 8 bits per channel, PNG
+- **Color Mode:** Flat color only; no gradients, tints, textures, halftones, shadows, or 3D effects
+- **Clear Space:** 2.5% of canvas width margin around the pill on all sides
+- **Colors:** Exact hex values: Verdant Green #00604D, Marigold #FF9E0B, White #FFFFFF, Black #000000
+- **Type:** No script lettering; all fonts must be licensed for commercial logo use
+- **Files must be provided with a production-ready master vector file** (AI, EPS, SVG, or PDF) with type converted to outlines
+
+## Creative Requirements
+
+- **Mascot** must be original, read clearly as "V" at small sizes, and draw from vintage food-mascot style without copying references
+- **Company name:** VERDANT TABLE in capitals
+- **Descriptor:** CATERING CO. with period, smaller size than company name
+- **Tagline:** "Locally Sourced Organic Feast" (exact wording, no ampersand, no closing punctuation)
+- **Consistency:** Identical mascot and layout across all five files
+- **Same mascot, colors, and spelling** must appear in all five files
+- **Mascot concept:** Character whose body forms the V, eyes closed savoring food, holding an apple, wearing a relaxed brimmed hat
+- **Must be original**—no tracing, no AI generation, no resemblance to existing brand mascots
+
+## Quality Assurance
+
+- Each file must be viewable at full size, 300 px, and 64 px
+- Transparent files must be tested on green, white, and black backgrounds with no halos
+- All five files must be sent together

@@ -1,0 +1,98 @@
+[
+  {
+    "catalogId": "9504d1af-0612-4a8b-9c5c-a18d5bc20a08",
+    "name": "Facilities_Equipment_Inspection_Log.xlsx",
+    "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "role": "Distractor",
+    "bytes": 5012,
+    "filename": "Facilities_Equipment_Inspection_Log.xlsx"
+  },
+  {
+    "catalogId": "88ab20dd-cba8-4045-ba57-34ae5f60fbae",
+    "name": "Mendwell_Booth_Graphic_Layout.png",
+    "mime": "image/png",
+    "role": "Regular input",
+    "bytes": 151533,
+    "filename": "Mendwell_Booth_Graphic_Layout.png"
+  },
+  {
+    "catalogId": "49d53512-0b76-4dd6-92a1-f242bf119391",
+    "name": "Mendwell_Booth_Messaging_and_Brand_Content.docx",
+    "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "role": "Regular input",
+    "bytes": 61156,
+    "filename": "Mendwell_Booth_Messaging_and_Brand_Content.docx"
+  },
+  {
+    "catalogId": "f67858f8-e205-4d2e-874b-be60b8f7bb00",
+    "name": "Mendwell_Brand_Reference.png",
+    "mime": "image/png",
+    "role": "Style reference",
+    "bytes": 124649,
+    "filename": "Mendwell_Brand_Reference.png"
+  },
+  {
+    "catalogId": "9949e7c2-0d9a-423f-b9bb-99129ea65d1a",
+    "name": "Mendwell_Fiber_Texture.png",
+    "mime": "image/png",
+    "role": "Regular input",
+    "bytes": 38357625,
+    "filename": "Mendwell_Fiber_Texture.png"
+  },
+  {
+    "catalogId": "283e9b67-efc8-4768-9e3a-01b3fa89923f",
+    "name": "Mendwell_Finished_Textile_Applications.png",
+    "mime": "image/png",
+    "role": "Regular input",
+    "bytes": 30169700,
+    "filename": "Mendwell_Finished_Textile_Applications.png"
+  },
+  {
+    "catalogId": "39c3c60b-965f-4d99-9c64-4b6c51957b18",
+    "name": "Mendwell_Logo_Mark.svg",
+    "mime": "image/svg+xml",
+    "role": "Style reference",
+    "bytes": 663,
+    "filename": "Mendwell_Logo_Mark.svg"
+  },
+  {
+    "catalogId": "f2fb56e4-0bb6-496f-8c5f-9e14608b351c",
+    "name": "Mendwell_Logo_Primary.svg",
+    "mime": "image/svg+xml",
+    "role": "Style reference",
+    "bytes": 1316,
+    "filename": "Mendwell_Logo_Primary.svg"
+  },
+  {
+    "catalogId": "1f0291a9-659d-4e7f-96b1-6733f661b126",
+    "name": "Mendwell_Recovered_Fiber.png",
+    "mime": "image/png",
+    "role": "Regular input",
+    "bytes": 37110397,
+    "filename": "Mendwell_Recovered_Fiber.png"
+  },
+  {
+    "catalogId": "63ef44df-63ae-483e-a45c-06e887a47f63",
+    "name": "Mendwell_Recycled_Yarn_Trials.png",
+    "mime": "image/png",
+    "role": "Regular input",
+    "bytes": 22531107,
+    "filename": "Mendwell_Recycled_Yarn_Trials.png"
+  },
+  {
+    "catalogId": "13b17690-7eb1-4657-ad6f-1991589eecb7",
+    "name": "Mendwell_Textile_Sorting_Process.png",
+    "mime": "image/png",
+    "role": "Regular input",
+    "bytes": 24348689,
+    "filename": "Mendwell_Textile_Sorting_Process.png"
+  },
+  {
+    "catalogId": "fcde574b-2391-4dcb-90ba-e7f8e9c7700f",
+    "name": "Mendwell_Textile_Waste_Bales.png",
+    "mime": "image/png",
+    "role": "Regular input",
+    "bytes": 28562321,
+    "filename": "Mendwell_Textile_Waste_Bales.png"
+  }
+]

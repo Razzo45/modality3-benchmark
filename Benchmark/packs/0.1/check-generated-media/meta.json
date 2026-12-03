@@ -1,0 +1,7 @@
+{
+  "title": "Platform check: one picture, one clip and one voice line",
+  "project": "Benchmark platform check",
+  "note": "Not a GDP task and not part of the benchmark. Written on 26 November 2026 to check the three media generators end to end. The reference picture was made by the platform's own picture generator.",
+  "seatCount": 10,
+  "inputCount": 1
+}

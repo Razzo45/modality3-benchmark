@@ -1,0 +1,27 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Keys. Only .env.example is kept in git.
+.env
+.env.local
+.env.*.local
+
+# The attached files of the two large tasks (2.6 GB) are not kept in git. Copy them with the project;
+# the setup check names any that are missing.
+/packs/0.1/19a973f9-video-combined/inputs/
+/packs/0.1/a47b3dc6-vector/inputs/
+
+# The pack version new runs use, after an import. Absent means pack 0.1.
+/packs/current.txt
+
+# Run results and caches stay on this machine.
+/runs/
+/.cache/
+/.test-tmp/
+
+*.log
+
+# Written by `next dev` on its own each time it starts. Not part of this project.
+/AGENTS.md

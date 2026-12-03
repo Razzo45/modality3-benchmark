@@ -1,0 +1,28 @@
+{
+  "catalogSubmissionId": "4a2443c0-7275-40f6-9d11-fafdb4446428",
+  "gdpSubmissionId": "249ef83c-32d3-4713-a791-9faf97756b90",
+  "title": "I'm an Instructional Coordinator at Orr Cole. Our Program and Learning department is launching a new career ladder this spring, and all empl",
+  "project": "GDP Eval",
+  "stage": "done",
+  "catalogStatus": "P. Client-Ready",
+  "rubricVersion": 2,
+  "rubricRevision": "63",
+  "seatCount": 50,
+  "inputCount": 12,
+  "missedInputs": [],
+  "included": [
+    "task-body.md",
+    "acceptance-criteria.md",
+    "rubric.json",
+    "rubric.csv",
+    "rubric.md",
+    "inputs/"
+  ],
+  "excluded": [
+    "golden output",
+    "AI output",
+    "ratings",
+    "evidence",
+    "signed URLs"
+  ]
+}

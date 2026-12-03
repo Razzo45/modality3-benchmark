@@ -1,0 +1,98 @@
+[
+  {
+    "catalogId": "a9a1e415-1c57-4a81-bb7b-3fd56f49ccb0",
+    "name": "Working_at_Desk.jpg",
+    "mime": "image/jpeg",
+    "role": "Regular input",
+    "bytes": 404980,
+    "filename": "Working_at_Desk.jpg"
+  },
+  {
+    "catalogId": "dbe5b645-fdf2-4eb2-b557-78d191bc8ab5",
+    "name": "Plan_Your_Next_Step_Deck_Packet.docx",
+    "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "role": "Regular input",
+    "bytes": 18889,
+    "filename": "Plan_Your_Next_Step_Deck_Packet.docx"
+  },
+  {
+    "catalogId": "16e75e38-0427-4693-b6db-7db58d5c7aa8",
+    "name": "Career_Plan_Walkthrough.mp4",
+    "mime": "video/mp4",
+    "role": "Regular input",
+    "bytes": 606072,
+    "filename": "Career_Plan_Walkthrough.mp4"
+  },
+  {
+    "catalogId": "6f48e3ea-53b8-4619-a87f-89b1d9aefdf4",
+    "name": "Career_Plan_Form_Target_Role_List.png",
+    "mime": "image/png",
+    "role": "Regular input",
+    "bytes": 185869,
+    "filename": "Career_Plan_Form_Target_Role_List.png"
+  },
+  {
+    "catalogId": "f88e5f72-c0c3-41b9-b909-2a6cbd74c8f7",
+    "name": "Career_Plan_Form_Completed.png",
+    "mime": "image/png",
+    "role": "Regular input",
+    "bytes": 143067,
+    "filename": "Career_Plan_Form_Completed.png"
+  },
+  {
+    "catalogId": "287930bd-8984-40dd-8406-ffe140fd171c",
+    "name": "Agent_Onboarding_Cohort_Calendar_Spring_2027.pdf",
+    "mime": "application/pdf",
+    "role": "Distractor",
+    "bytes": 13773,
+    "filename": "Agent_Onboarding_Cohort_Calendar_Spring_2027.pdf"
+  },
+  {
+    "catalogId": "528aea14-2cdc-42c9-8756-0585e5ff0f4b",
+    "name": "Orr_Cole_Logo_Full_Color.png",
+    "mime": "image/png",
+    "role": "Style reference",
+    "bytes": 43254,
+    "filename": "Orr_Cole_Logo_Full_Color.png"
+  },
+  {
+    "catalogId": "b40e6af6-c9e9-4613-aa72-847048e363fd",
+    "name": "Orr_Cole_Logo_White.png",
+    "mime": "image/png",
+    "role": "Style reference",
+    "bytes": 32759,
+    "filename": "Orr_Cole_Logo_White.png"
+  },
+  {
+    "catalogId": "b795f5fd-6dc8-4d72-bca0-a0b421edeeab",
+    "name": "Orr_Cole_Logo_Use_Sheet.pdf",
+    "mime": "application/pdf",
+    "role": "Style reference",
+    "bytes": 79954,
+    "filename": "Orr_Cole_Logo_Use_Sheet.pdf"
+  },
+  {
+    "catalogId": "dc3af30f-e51d-46c3-8960-71e62d417528",
+    "name": "Team_Conversation_Office.jpg",
+    "mime": "image/jpeg",
+    "role": "Regular input",
+    "bytes": 457156,
+    "filename": "Team_Conversation_Office.jpg"
+  },
+  {
+    "catalogId": "3b6d1903-3d62-4b6e-bf83-8ddbf8c68bbc",
+    "name": "One_on_One_Conversation_Daylight.jpg",
+    "mime": "image/jpeg",
+    "role": "Regular input",
+    "bytes": 501572,
+    "filename": "One_on_One_Conversation_Daylight.jpg"
+  },
+  {
+    "catalogId": "aa96414c-99af-44d6-a137-549162f0827b",
+    "name": "Team_Planning_Meeting.jpg",
+    "mime": "image/jpeg",
+    "role": "Regular input",
+    "bytes": 471897,
+    "filename": "Team_Planning_Meeting.jpg"
+  }
+]

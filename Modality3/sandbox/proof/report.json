@@ -1,0 +1,87 @@
+[
+  {
+    "name": "html",
+    "written": [
+      "page.html"
+    ],
+    "gaps": [],
+    "extra": "has canvas true",
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "network",
+    "written": [],
+    "gaps": [
+      "the program stopped. package installs and other modules are not available (node:https)"
+    ],
+    "extra": "",
+    "stdout": "",
+    "stderr": "package installs and other modules are not available (node:https)\n"
+  },
+  {
+    "name": "omitted-width",
+    "written": [],
+    "gaps": [
+      "omitted.png: file.new was not drawn. Setting width would place it. The piece is beside the file at C:\\Modality3\\sandbox\\proof\\omitted.png.pieces\\1.json.",
+      "the program stopped. Setting width would place it."
+    ],
+    "extra": "no file",
+    "stdout": "",
+    "stderr": "Setting width would place it.\n"
+  },
+  {
+    "name": "photo",
+    "written": [
+      "mark.png"
+    ],
+    "gaps": [
+      "mark.png: edit.fill was not drawn. Setting snapshot would place it. The piece is beside the file at C:\\Modality3\\sandbox\\proof\\mark.png.pieces\\1.json.",
+      "the program stopped. Setting snapshot would place it."
+    ],
+    "extra": "64x64 0,96,77",
+    "stdout": "",
+    "stderr": "Setting snapshot would place it.\n"
+  },
+  {
+    "name": "slides",
+    "written": [
+      "slides.pptx"
+    ],
+    "gaps": [],
+    "extra": "blip true srcRect true fill true theme true files 23",
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "vector",
+    "written": [],
+    "gaps": [
+      "mark.pdf: paint.setFill was not drawn. Setting none and tint and opacity and focus and keepModel and span would place it. The piece is beside the file at C:\\Modality3\\sandbox\\proof\\mark.pdf.pieces\\1.json.",
+      "the program stopped. Setting none and tint and opacity and focus and keepModel and span would place it."
+    ],
+    "extra": "",
+    "stdout": "",
+    "stderr": "Setting none and tint and opacity and focus and keepModel and span would place it.\n"
+  },
+  {
+    "name": "film",
+    "written": [
+      "clip.mp4"
+    ],
+    "gaps": [],
+    "extra": "video 3647 cover 281 cover 64x48",
+    "stdout": "import {\"errors\":[],\"items\":[3]}\nplace {\"errors\":[],\"items\":[3]}\ngraphic {\"errors\":[],\"items\":[3]}\n",
+    "stderr": ""
+  },
+  {
+    "name": "font",
+    "written": [],
+    "gaps": [
+      "the program stopped. font Arial was not found"
+    ],
+    "extra": "",
+    "stdout": "",
+    "stderr": "font Arial was not found\n"
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "id": 4,
+  "type": "call",
+  "engine": "filmcraft",
+  "command": "graphics.list",
+  "params": {}
+}

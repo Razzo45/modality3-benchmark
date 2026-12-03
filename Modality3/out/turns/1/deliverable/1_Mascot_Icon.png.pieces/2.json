@@ -1,0 +1,5 @@
+{
+  "tool": "frame",
+  "description": "Quality assurance frame",
+  "annotation": "Test at full size, 300px, and 64px. Verify silhouette reads as V at smallest size."
+}

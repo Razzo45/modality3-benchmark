@@ -1,0 +1,15 @@
+{
+  "id": 1,
+  "type": "call",
+  "engine": "photocraft",
+  "command": "file.new",
+  "params": {
+    "height": 32,
+    "mode": "rgb",
+    "depth": 8,
+    "background": "white",
+    "resolution": 72,
+    "artboard": false,
+    "profile": "working"
+  }
+}

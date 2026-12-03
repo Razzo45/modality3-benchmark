@@ -1,0 +1,19 @@
+{
+  "id": 4,
+  "type": "call",
+  "engine": "vectorcraft",
+  "command": "paint.setFill",
+  "params": {
+    "color": {
+      "c": 80,
+      "m": 10,
+      "y": 40,
+      "k": 20
+    },
+    "none": false,
+    "tint": 100,
+    "focus": false,
+    "keepModel": false,
+    "span": "object"
+  }
+}

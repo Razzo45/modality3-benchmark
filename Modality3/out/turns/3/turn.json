@@ -1,0 +1,66 @@
+{
+  "turn": 3,
+  "files": [
+    "1_Mascot_Icon.png",
+    "2_Primary_Logo_Full_Color_Vertical.png",
+    "3_Primary_Logo_Green_One_Color_Vertical.png",
+    "4_Primary_Logo_Black_One_Color_Vertical.png",
+    "5_Stacked_Logo_Full_Color_Horizontal.png"
+  ],
+  "gaps": [],
+  "gapsNamedOnNextTurn": false,
+  "filesShown": [
+    {
+      "name": "1_Mascot_Icon.png",
+      "label": "Built file",
+      "bytes": 78949,
+      "sentBytes": 78949,
+      "width": 4500,
+      "height": 4500,
+      "shown": true,
+      "sent": "original"
+    },
+    {
+      "name": "2_Primary_Logo_Full_Color_Vertical.png",
+      "label": "Built file",
+      "bytes": 140292,
+      "sentBytes": 140292,
+      "width": 4500,
+      "height": 8000,
+      "shown": true,
+      "sent": "original"
+    },
+    {
+      "name": "3_Primary_Logo_Green_One_Color_Vertical.png",
+      "label": "Built file",
+      "bytes": 140292,
+      "sentBytes": 140292,
+      "width": 4500,
+      "height": 8000,
+      "shown": true,
+      "sent": "original"
+    },
+    {
+      "name": "4_Primary_Logo_Black_One_Color_Vertical.png",
+      "label": "Built file",
+      "bytes": 140292,
+      "sentBytes": 140292,
+      "width": 4500,
+      "height": 8000,
+      "shown": true,
+      "sent": "original"
+    },
+    {
+      "name": "5_Stacked_Logo_Full_Color_Horizontal.png",
+      "label": "Built file",
+      "bytes": 140288,
+      "sentBytes": 140288,
+      "width": 8000,
+      "height": 4500,
+      "shown": true,
+      "sent": "original"
+    }
+  ],
+  "finishReason": "stop",
+  "generatorCostUsd": 0
+}

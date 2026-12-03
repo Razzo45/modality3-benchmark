@@ -1,0 +1,28 @@
+{
+  "catalogSubmissionId": "ee4947c6-007c-4518-b695-190dc46b30ce",
+  "gdpSubmissionId": "06787fb8-2167-41a6-bb5a-d2a9e7599083",
+  "title": "I am an Operations & Management Analyst at Verdant Table Catering Co., looking to commission a set of production-ready PNG logo files for ou",
+  "project": "GDP Eval",
+  "stage": "done",
+  "catalogStatus": "P. Client-Ready",
+  "rubricVersion": 2,
+  "rubricRevision": "60",
+  "seatCount": 50,
+  "inputCount": 7,
+  "missedInputs": [],
+  "included": [
+    "task-body.md",
+    "acceptance-criteria.md",
+    "rubric.json",
+    "rubric.csv",
+    "rubric.md",
+    "inputs/"
+  ],
+  "excluded": [
+    "golden output",
+    "AI output",
+    "ratings",
+    "evidence",
+    "signed URLs"
+  ]
+}
