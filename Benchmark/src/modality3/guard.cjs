@@ -217,7 +217,6 @@ Object.assign(globalThis, {
   generateSpeech: (options, saveAs) => ask("media", { kind: "speech", options: options || {}, saveAs: path.resolve(String(saveAs || "")) }),
   ffmpeg: (args) => ask("ffmpeg", { program: "ffmpeg", args }),
   ffprobe: (args) => ask("ffmpeg", { program: "ffprobe", args }),
-  show: (file) => ask("show", { file: path.resolve(String(file || "")) }),
 });
 
 fs.mkdirSync(DELIVERABLES, { recursive: true });

@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { programOf, stitchProgram } from "@/harness/programTurns";
 import { describeRun } from "@/harness/read";
 import { resumeRun, startRun, waitFor } from "@/harness/run";
 import { readRun, taskDir, type ErrorFile, type FinalFile } from "@/harness/store";
@@ -75,7 +76,7 @@ console.log(meta.width, meta.height, typeof zlib.deflateSync, typeof JSZip, type
   it("answers a helper call, and passes a helper's failure to the program as an error it can catch", async () => {
     const ran = await program(
       `const got = await ffprobe(["-version"]); console.log("got", got.echo);
-try { await show("nope.png"); } catch (error) { console.log("caught:", error.message); }`,
+try { await generateSpeech({ text: "x" }, "a.mp3"); } catch (error) { console.log("caught:", error.message); }`,
       async (message) => {
         if (message.type === "ffmpeg") return { echo: `${message.program}:${(message.args as string[]).join(" ")}` };
         throw new Error("no such file");
@@ -102,12 +103,11 @@ const at = (runId: string, rel: string) => path.join(taskDir(runId, TASK), rel);
 
 describe("a Modality 3 run", () => {
   it(
-    "writes its checks, builds with a program, changes the file on turn 2, says final on turn 3, and is judged",
+    "plans, writes one program, inspects and changes the file on turn 2, says FINAL on turn 3, and is judged",
     async () => {
       const id = await start("mock");
       const run = readRun(id)!;
       expect(run).toMatchObject({ status: "done", generator: "modality3" });
-      // Turn 1 and turn 2 each delivered the page; turn 3 changed nothing.
       const one = readJson<{ files: { filename: string; sha256: string }[] }>(at(id, "turn-1/built.json"))!.files;
       const two = readJson<{ files: { filename: string; sha256: string }[] }>(at(id, "turn-2/built.json"))!.files;
       expect(one.map((file) => file.filename)).toEqual(["index.html"]);
@@ -115,19 +115,19 @@ describe("a Modality 3 run", () => {
       expect(fs.readFileSync(at(id, "turn-2/out/index.html"), "utf8")).toContain("<title>Pomegranate cross-section</title>");
       expect(fs.existsSync(at(id, "turn-3/built.json"))).toBe(false);
       expect(readJson<FinalFile>(at(id, "final.json"))).toMatchObject({ turn: 2, endedBy: "FINAL", turnsUsed: 3 });
-      // The model was shown its page as screenshots, and its own assessment is on record.
       expect(fs.readdirSync(at(id, "turn-1/views")).length).toBeGreaterThan(0);
-      expect(readJson<{ status: string; criteria: unknown[] }>(at(id, "turn-3/assessment.json"))).toMatchObject({ status: "FINAL" });
-      // Every call is in the log, and the output was judged.
-      expect(readLines<{ step: string }>(at(id, "calls.jsonl")).filter((row) => row.step === "program").length).toBe(5);
+      expect(readJson<{ status: string }>(at(id, "turn-2/assessment.json"))).toMatchObject({ status: "REVISE" });
+      expect(readJson<{ status: string }>(at(id, "turn-3/assessment.json"))).toMatchObject({ status: "FINAL" });
       expect(readJson<{ score: number | null }>(at(id, "score.json"))).toBeTruthy();
-      // The run page reads the run without knowing which kind it is.
+      // The whole run is seven calls: the checks, then a fixed shape per turn. Nothing ran twice.
       const view = describeRun(id)!;
-      expect(view.tasks[0]!.turns.map((turn) => turn.calls.map((call) => call.name))).toEqual([["plan", "step-1", "step-2"], ["step-1", "step-2"], ["step-1"]]);
-      // The plan and the look at its own files are sent as planning calls, the programs as building calls.
-      const phaseOf = (rel: string) => readJson<{ body: { phase?: string } }>(at(id, rel))!.body.phase;
-      expect([phaseOf("turn-1/plan.request.json"), phaseOf("turn-1/step-1.request.json"), phaseOf("turn-2/step-1.request.json"), phaseOf("turn-2/step-2.request.json")]).toEqual(["plan", "build", "plan", "build"]);
-      expect(readJson<{ deliverables: { filename: string }[] }>(at(id, "turn-1/plan.json"))!.deliverables[0]!.filename).toBe("index.html");
+      expect(view.tasks[0]!.turns.map((turn) => turn.calls.map((call) => call.name))).toEqual([["plan", "program"], ["inspect", "program"], ["inspect"]]);
+      expect(readLines<{ step: string }>(at(id, "calls.jsonl")).map((row) => row.step)).toEqual(["criteria", "plan", "program", "revise", "program", "revise"]);
+      // The plan and the inspections are planning calls; the programs are building calls and are not asked for as JSON.
+      const body = (rel: string) => readJson<{ body: { phase?: string } }>(at(id, rel))!.body;
+      expect([body("turn-1/plan.request.json").phase, body("turn-1/program.request.json").phase, body("turn-2/inspect.request.json").phase, body("turn-2/program.request.json").phase]).toEqual(["plan", "build", "plan", "build"]);
+      // The program is kept as the model wrote it: plain text, run as it is.
+      expect(fs.readFileSync(at(id, "turn-1/program.js"), "utf8").startsWith('const fs = require("fs");')).toBe(true);
     },
     LONG,
   );
@@ -137,44 +137,47 @@ describe("a Modality 3 run", () => {
     async () => {
       const id = await start("mock-cutoff", 1);
       expect(readRun(id)!.status).toBe("done");
-      // The first reply stopped half-way through the program; the second piece was asked for and stitched on.
-      expect(fs.existsSync(at(id, "turn-1/step-1.part-1.txt"))).toBe(true);
-      expect(fs.existsSync(at(id, "turn-1/step-1.cont-1.request.json"))).toBe(true);
-      expect(readJson<{ pieces: number }>(at(id, "turn-1/step-1.reply.json"))).toMatchObject({ pieces: 2 });
+      expect(fs.existsSync(at(id, "turn-1/program.part-1.txt"))).toBe(true);
+      expect(fs.existsSync(at(id, "turn-1/program.cont-1.request.json"))).toBe(true);
+      expect(readJson<{ pieces: number }>(at(id, "turn-1/program.reply.json"))).toMatchObject({ pieces: 2 });
       const page = fs.readFileSync(at(id, "turn-1/out/index.html"), "utf8");
       expect(page.startsWith("<!DOCTYPE html>")).toBe(true);
       expect(page.trimEnd().endsWith("</html>")).toBe(true);
-      expect(page.length).toBeGreaterThan(3000);
+      // A continued reply is one program, not two: no correction was asked for.
+      expect(fs.existsSync(at(id, "turn-1/program-fix.js"))).toBe(false);
     },
     LONG,
   );
 
   it(
-    "tells the model what went wrong in a program, and goes on when the next one works",
+    "shows the model a program that failed and takes one corrected program, and no more",
     async () => {
       const id = await start("mock-program-error", 1);
       expect(readRun(id)!.status).toBe("done");
-      expect(fs.readFileSync(at(id, "turn-1/step-1.output.txt"), "utf8")).toMatch(/ENOENT/);
-      const told = readJson<{ result: string }>(at(id, "turn-1/step-1.result.json"))!.result;
-      expect(told).toContain("stopped with an error");
-      expect(told).toContain("ENOENT");
-      expect(told).toMatch(/FILES IN DELIVERABLES NOW:\n {2}\(none\)/);
-      expect(readJson<{ result: string }>(at(id, "turn-1/step-2.result.json"))!.result).toMatch(/index\.html {2}[\d,]+ bytes {2}\(new by this program\)/);
+      const first = readJson<{ failed: boolean; told: string }>(at(id, "turn-1/program.result.json"))!;
+      expect(first.failed).toBe(true);
+      expect(first.told).toContain("stopped with an error");
+      expect(first.told).toContain("ENOENT");
+      expect(first.told).toContain("You may send one corrected program. It is the last one this turn.");
+      const fix = readJson<{ failed: boolean; told: string }>(at(id, "turn-1/program-fix.result.json"))!;
+      expect(fix.failed).toBe(false);
+      expect(fix.told).toMatch(/index\.html {2}[\d,]+ bytes {2}\(new by this program\)/);
+      expect(readJson<{ edits: number; note: string }>(at(id, "turn-1/outcome.json"))).toMatchObject({ edits: 2, note: "The first program failed; the corrected program ran to its end." });
     },
     LONG,
   );
 
   it(
-    "stops and says so when no program delivers a file, and never calls that done",
+    "stops and says so when the program and its correction deliver no file, and never calls that done",
     async () => {
       const id = await start("mock-program-empty", 2);
       expect(readRun(id)!.status).toBe("stopped");
       const error = readJson<ErrorFile>(at(id, "error.json"))!;
       expect(error).toMatchObject({ source: "output", kind: "no_files", step: "turn", turn: 1 });
-      expect(error.message).toMatch(/12 programs and delivered no file/);
+      // Two programs ran, and only two.
+      expect(readLines<{ step: string }>(at(id, "calls.jsonl")).filter((row) => row.step === "program").length).toBe(2);
       expect(fs.existsSync(at(id, "final.json"))).toBe(false);
       expect(fs.existsSync(at(id, "score.json"))).toBe(false);
-      // A retry does the turn again from its start.
       resumeRun(id, "retry");
       await waitFor(id);
       expect(readRun(id)!.status).toBe("stopped");
@@ -183,19 +186,26 @@ describe("a Modality 3 run", () => {
   );
 
   it(
-    "delivers a picture drawn with sharp and shows it back when the program asks",
+    "delivers a picture drawn with sharp, and ends when the model says FINAL on turn 2",
     async () => {
-      const id = await start("mock-program-png", 2);
+      const id = await start("mock-program-png", 3);
       expect(readRun(id)!.status).toBe("done");
-      const built = readJson<{ files: { filename: string; kind: string; bytes: number }[] }>(at(id, "turn-1/built.json"))!.files;
-      expect(built).toMatchObject([{ filename: "mark.png", kind: "image" }]);
-      const request = fs.readFileSync(at(id, "turn-1/step-2.request.json"), "utf8");
-      expect(request).toContain("SHOWN, as you asked with show(): deliverables/mark.png");
-      expect(request).toContain("640 x 360 px");
-      expect(readJson<FinalFile>(at(id, "final.json"))).toMatchObject({ turn: 1, endedBy: "FINAL" });
+      expect(readJson<{ files: { filename: string; kind: string }[] }>(at(id, "turn-1/built.json"))!.files).toMatchObject([{ filename: "mark.png", kind: "image" }]);
+      expect(fs.readFileSync(at(id, "turn-2/inspect.request.json"), "utf8")).toContain("640 x 360");
+      expect(readJson<FinalFile>(at(id, "final.json"))).toMatchObject({ turn: 1, endedBy: "FINAL", turnsUsed: 2 });
+      expect(fs.existsSync(at(id, "turn-2/program.js"))).toBe(false);
     },
     LONG,
   );
+
+  it("takes a fence off a program and joins a continuation that overlaps or starts again", () => {
+    expect(programOf("```js\nconsole.log(1);\n```")).toBe("console.log(1);");
+    expect(programOf("const a = `x`;\nconsole.log(a);")).toBe("const a = `x`;\nconsole.log(a);");
+    const whole = "const fs = require('fs');\nfs.writeFileSync('a.txt', 'hello world, this is a long line');\n";
+    expect(stitchProgram(whole.slice(0, 50), whole.slice(50))).toBe(whole);
+    expect(stitchProgram(whole.slice(0, 50), whole.slice(30))).toBe(whole);
+    expect(stitchProgram(whole.slice(0, 50), whole)).toBe(whole);
+  });
 });
 
 // The real Craft programs are Windows programs kept outside git. This stand-in answers the two

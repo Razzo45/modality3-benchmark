@@ -1,12 +1,17 @@
 /**
- * Modality 3: the tested model does the task by writing Node programs.
+ * Modality 3: the tested model does the task by writing a Node program.
  *
- * One turn is a short conversation. The model sends a program, the platform runs it and
- * replies with what happened, and so on until the model says the turn is done. What is in
- * the working folder's `deliverables` folder then is copied into the turn folder, opened
- * and shown back on the next turn, exactly like a file the composition loop built.
+ * A turn has a fixed shape, so every model gets the same number of chances:
+ *   turn 1        the plan (JSON), then one program
+ *   later turns   the inspection of its delivered files (JSON: FINAL or REVISE), then one program
+ * A program that stops with an error, or leaves nothing to deliver, is shown to the model
+ * once and may be corrected once. That is the same allowance the composition loop gives a
+ * reply that cannot be built. A reply cut off at the output limit is continued; that is the
+ * same reply, not another chance.
  *
- * Everything else (the locked checks, the call log, retry, FINAL, judging) is run.ts's.
+ * What is in the working folder's `deliverables` folder when the turn ends is copied into the
+ * turn folder, opened and shown back on the next turn, exactly like a file the composition
+ * loop built. The locked checks, the call log, retry, FINAL and judging are run.ts's.
  * Every step leaves its reply and its result on disk and is skipped when they are there.
  */
 import fs from "node:fs";
@@ -18,7 +23,7 @@ import { GeneratorError, type MediaMaker } from "@/generators/media";
 import { IMAGE_GENERATOR, SPEECH_GENERATOR, VIDEO_GENERATOR } from "@/generators/settings";
 import { findFfmpeg, findFfprobe } from "@/media/ffmpeg";
 import { craftCall, searchCraft, type CraftContext, type CraftSession } from "@/modality3/craft";
-import { MAX_STEPS, programSystem } from "@/modality3/instructions";
+import { MAX_LOOKUPS, programSystem } from "@/modality3/instructions";
 import { FatalHelperError, runProgram, type HelperMessage, type ProgramResult } from "@/modality3/sandbox";
 import type { Part, Turn } from "@/providers/types";
 import { extractJsonObject, readJson, sha256, writeFileAtomic, writeJson } from "@/util";
@@ -39,7 +44,9 @@ export interface ProgramKit {
   signal: AbortSignal;
   setStep(text: string): void;
   /** One reply from the tested model, read by `use`. A reply `use` throws on is sent back once for repair. */
-  call<T>(opts: { turn: number; step: "plan" | "program"; phase: "plan" | "build"; stem: string; label: string; system: string; turns: Turn[]; use: (reply: string) => T }): Promise<T>;
+  call<T>(opts: { turn: number; step: "plan" | "revise"; phase: "plan" | "build"; stem: string; label: string; system: string; turns: Turn[]; use: (reply: string) => T }): Promise<T>;
+  /** One reply that is a program's text, not JSON. Continued when it is cut off, and never parsed. */
+  callText(opts: { turn: number; stem: string; label: string; system: string; turns: Turn[]; continueText: string; stitch: (soFar: string, next: string) => string }): Promise<string>;
   view(file: BuiltRecord): Promise<PreparedFile>;
   /** Opens the turn's files, saves what the model will be shown, and writes built.json. */
   recordTurn(turn: number, files: BuiltRecord[]): Promise<void>;
@@ -63,28 +70,25 @@ export interface ProgramOutcome {
 
 const text = (value: string): Part => ({ type: "text", text: value });
 
-const replySchema = z.object({
-  action: z.enum(["run", "done", "final"]),
-  program: z.string().optional(),
-  assessment: z
-    .object({
-      criteria: z.array(z.object({ id: z.string(), met: z.boolean(), note: z.string().optional() })).min(1),
-      all_met: z.boolean().optional(),
-    })
-    .optional(),
+const lookupSchema = z.array(z.object({ engine: z.string(), search: z.string() })).optional();
+const planSchema = z.object({ deliverables: z.array(z.object({ filename: z.string().min(1) }).passthrough()).min(1), lookups: lookupSchema });
+const inspectSchema = z.object({
+  assessment: z.object({ criteria: z.array(z.object({ id: z.string(), met: z.boolean(), note: z.string().optional() })).min(1), all_met: z.boolean().optional() }),
+  status: z.enum(["FINAL", "REVISE"]),
+  lookups: lookupSchema,
 });
-type Reply = z.infer<typeof replySchema>;
 
-interface StepFile {
-  step: number;
-  action: Reply["action"];
-  /** The reply as the model sent it, so the conversation can be rebuilt. */
-  reply: string;
-  /** What the model was told next. Empty for a reply that ended the turn. */
+/** One program of a turn, as it is kept: what the model wrote and what it was told happened. */
+interface ProgramFile {
+  program: string;
   result: string;
-  exitCode?: number | null;
-  timedOut?: boolean;
-  seconds?: number;
+  /** What the model was told after it: the result, and on a failure the offer of one corrected program. */
+  told: string;
+  exitCode: number | null;
+  timedOut: boolean;
+  seconds: number;
+  /** True when the program stopped with an error, ran too long, or left nothing to deliver. */
+  failed: boolean;
 }
 
 const workDir = (kit: ProgramKit) => path.join(kit.dir, "work");
@@ -142,7 +146,7 @@ function tail(value: string, limit: number): string {
 }
 
 /** What the model is told after a program: what happened, and what is in its folders now. */
-async function resultText(kit: ProgramKit, ran: ProgramResult, before: Map<string, string>, step: number, notes: string[]): Promise<string> {
+async function resultText(kit: ProgramKit, ran: ProgramResult, before: Map<string, string>): Promise<string> {
   const dir = deliverablesDir(kit);
   const after = hashes(kit);
   const status = ran.timedOut
@@ -150,7 +154,7 @@ async function resultText(kit: ProgramKit, ran: ProgramResult, before: Map<strin
     : ran.exitCode === 0
       ? "0 (the program ran to its end)"
       : `${ran.exitCode ?? "none"} (the program stopped with an error)`;
-  const lines = [`PROGRAM RESULT, program ${step} of at most ${MAX_STEPS} this turn`, `Exit status: ${status}`, `Ran for ${ran.seconds} s`, "", "PRINTED (stdout):", tail(ran.stdout, 8000), "", "ERRORS (stderr):", tail(ran.stderr, 8000), ""];
+  const lines = ["PROGRAM RESULT", `Exit status: ${status}`, `Ran for ${ran.seconds} s`, "", "PRINTED (stdout):", tail(ran.stdout, 8000), "", "ERRORS (stderr):", tail(ran.stderr, 8000), ""];
   lines.push("FILES IN DELIVERABLES NOW:");
   if (!after.size) lines.push("  (none)");
   for (const [name, hash] of after) {
@@ -163,27 +167,7 @@ async function resultText(kit: ProgramKit, ran: ProgramResult, before: Map<strin
   lines.push("", `OTHER FILES IN THE WORKING FOLDER: ${others.length ? "" : "(none)"}`);
   for (const name of others.slice(0, 40)) lines.push(`  ${name}  ${count(fs.statSync(path.join(workDir(kit), name)).size)} bytes`);
   if (others.length > 40) lines.push(`  ... and ${others.length - 40} more`);
-  if (notes.length) lines.push("", ...notes);
-  lines.push("", 'Reply with the next program, or {"action":"done"} when the files in DELIVERABLES are what you deliver this turn.');
   return lines.join("\n");
-}
-
-function parseReply(raw: string, opts: { firstOfLaterTurn: boolean; criteria: Criterion[] }): Reply {
-  const parsed = replySchema.safeParse(extractJsonObject(raw));
-  if (!parsed.success) {
-    const issue = parsed.error.issues.slice(0, 3).map((item) => `${item.path.join(".") || "reply"}: ${item.message}`).join("; ");
-    throw new Error(`the reply needs "action": "run", "done" or "final", and a "program" string with "run" (${issue})`);
-  }
-  const reply = parsed.data;
-  if (reply.action === "run" && !reply.program?.trim()) throw new Error('"action":"run" needs "program": the whole program as one JSON string');
-  if (opts.firstOfLaterTurn) {
-    if (!reply.assessment) throw new Error('the first reply of this turn needs "assessment": {"criteria":[{"id","met","note"}],"all_met"} with one item per check');
-    const known = new Set(opts.criteria.map((row) => row.id));
-    const answered = new Set(reply.assessment.criteria.map((row) => row.id));
-    const missing = [...known].filter((id) => !answered.has(id));
-    if (missing.length) throw new Error(`"assessment" has no item for ${missing.join(", ")}`);
-  }
-  return reply;
 }
 
 /* ---- helpers a program may call ---- */
@@ -263,9 +247,8 @@ function ffmpegHelper(kit: ProgramKit, message: HelperMessage): Promise<unknown>
 
 /* ---- one program ---- */
 
-async function runStep(kit: ProgramKit, turn: number, step: number, code: string): Promise<{ ran: ProgramResult; shown: string[] }> {
+async function runStep(kit: ProgramKit, turn: number, step: number, code: string): Promise<ProgramResult> {
   const sessions = new Map<number, CraftSession>();
-  const shown: string[] = [];
   const craftContext: CraftContext = { workDir: workDir(kit), inputsDir: kit.inputsDir, readRoots: [], signal: kit.signal };
   const handle = async (message: HelperMessage): Promise<unknown> => {
     if (message.type === "craft") {
@@ -281,13 +264,6 @@ async function runStep(kit: ProgramKit, turn: number, step: number, code: string
     if (message.type === "craft-commands") return searchCraft(String(message.engine), String(message.search ?? ""));
     if (message.type === "media") return mediaHelper(kit, message, turn, step);
     if (message.type === "ffmpeg") return ffmpegHelper(kit, message);
-    if (message.type === "show") {
-      const file = String(message.file ?? "");
-      if (!inside(file, workDir(kit)) || !fs.existsSync(file) || !fs.statSync(file).isFile()) throw new Error("show(file) takes a file in the working folder");
-      if (shown.length >= 4) throw new Error("show() opens at most 4 files per program");
-      if (!shown.includes(file)) shown.push(file);
-      return { queued: path.relative(workDir(kit), file).replace(/\\/g, "/") };
-    }
     throw new Error(`unknown helper "${message.type}"`);
   };
   try {
@@ -295,42 +271,15 @@ async function runStep(kit: ProgramKit, turn: number, step: number, code: string
       code,
       workDir: workDir(kit),
       inputsDir: kit.inputsDir,
-      programFile: path.join(workDir(kit), ".programs", `turn-${turn}-step-${step}.cjs`),
+      programFile: path.join(workDir(kit), ".programs", `turn-${turn}-program-${step}.cjs`),
       handle,
       signal: kit.signal,
     });
-    return { ran, shown };
+    return ran;
   } catch (error) {
     if (kit.signal.aborted) throw error;
     return kit.generatorStop(turn, error);
   }
-}
-
-/** A file in the working folder, opened the way a delivered file is. */
-async function shownParts(kit: ProgramKit, files: string[]): Promise<{ parts: Part[]; notes: string[] }> {
-  const parts: Part[] = [];
-  const notes: string[] = [];
-  for (const [index, abs] of files.entries()) {
-    const name = path.relative(workDir(kit), abs).replace(/\\/g, "/");
-    const html = kindOf(abs) === "html";
-    const record: BuiltRecord = {
-      id: `shown-${index + 1}`,
-      kind: kindOf(abs),
-      filename: name,
-      path: path.relative(kit.dir, abs).replace(/\\/g, "/"),
-      folder: html ? path.relative(kit.dir, path.dirname(abs)).replace(/\\/g, "/") : null,
-      entry: html ? path.basename(abs) : null,
-      bytes: fs.statSync(abs).size,
-      sha256: sha256(fs.readFileSync(abs)),
-    };
-    try {
-      const view = await kit.view(record);
-      parts.push(text(`SHOWN, as you asked with show(): ${name}`), ...viewToParts(view.parts));
-    } catch (error) {
-      notes.push(`show("${name}") could not open the file: ${error instanceof Error ? error.message : String(error)}`);
-    }
-  }
-  return { parts, notes };
 }
 
 /* ---- the files a turn delivers ---- */
@@ -383,33 +332,60 @@ async function snapshot(kit: ProgramKit, turn: number): Promise<BuiltRecord[]> {
 
 /* ---- the conversation ---- */
 
-function turnOpening(kit: ProgramKit, turn: number, criteria: Criterion[]): string {
-  const checks = `YOUR CHECKS (locked):\n${criteria.map((row) => `${row.id}. ${row.check}`).join("\n")}`;
-  if (turn === 1) {
-    const attached = kit.inputsDir && fs.existsSync(kit.inputsDir) ? fs.readdirSync(kit.inputsDir).filter((name) => !name.startsWith(".")) : [];
-    const folders = `Your working folder is empty. DELIVERABLES is its "deliverables" folder. ${attached.length ? `INPUTS holds the attached files: ${attached.join(", ")}.` : "The task has no attached files."}`;
-    return `${checks}\n\nThis is turn 1 of ${kit.turnsAllowed}. ${folders}\n\nFirst, your plan. Decide which files you will deliver and how you will make each one: which packages, helpers or Craft programs, in what order, and what you will check. Think this through now; the programs that follow should only have to carry it out.\nReply with JSON only:\n{"deliverables":[{"filename":"<the file's name>","how":"<how you will make it and check it>"}]}\nDo not write a program in this reply.`;
-  }
+const checksText = (criteria: Criterion[]) => `YOUR CHECKS (locked):\n${criteria.map((row) => `${row.id}. ${row.check}`).join("\n")}`;
+const LOOKUPS_SHAPE = `"lookups":[{"engine":"<a Craft program>","search":"<a few words>"}]`;
+
+function planAsk(kit: ProgramKit, criteria: Criterion[]): string {
+  const attached = kit.inputsDir && fs.existsSync(kit.inputsDir) ? fs.readdirSync(kit.inputsDir).filter((name) => !name.startsWith(".")) : [];
+  const folders = `Your working folder is empty. DELIVERABLES is its "deliverables" folder. ${attached.length ? `INPUTS holds the attached files: ${attached.join(", ")}.` : "The task has no attached files."}`;
+  return `${checksText(criteria)}\n\nThis is turn 1 of ${kit.turnsAllowed}. ${folders}\n\nFirst, your plan. Decide which files you will deliver and how you will make each one: which packages, helpers or Craft programs, in what order, and what the program will check. Think it through now; the program that follows should only have to carry it out.\nReply with JSON only:\n{"deliverables":[{"filename":"<the file's name>","how":"<how you will make it and check it>"}],${LOOKUPS_SHAPE}}\n"lookups" is only for Craft commands you mean to use; leave it out otherwise. Do not write the program in this reply.`;
+}
+
+function inspectAsk(kit: ProgramKit, turn: number, criteria: Criterion[]): string {
   const last = turn === kit.turnsAllowed ? " This is the last turn: what is in DELIVERABLES when it ends is what is judged." : "";
-  return `${checks}\n\nThis is turn ${turn} of ${kit.turnsAllowed}.${last} Above are the files you have delivered, as they look when opened. Hold each against your checks. Your first reply carries "assessment". Reply {"action":"final", ...} if the files stay exactly as they are, or {"action":"run", ...} to change them.`;
+  return `${checksText(criteria)}\n\nThis is turn ${turn} of ${kit.turnsAllowed}.${last} Above are the files you have delivered, as they look when opened. Hold each against your checks.\nReply with JSON only:\n{"assessment":{"criteria":[{"id":"c1","met":true,"note":"<what you saw>"}],"all_met":true},"status":"FINAL"|"REVISE",${LOOKUPS_SHAPE}}\n"assessment" has one item per check, judged from the files as shown. "FINAL": the files stay exactly as they are and the task ends. "REVISE": you will next write one program that changes them; say in the notes what it must change. "lookups" is only for Craft commands that program will use. Do not write the program in this reply.`;
 }
 
-const BUILD_NOW = `That is your plan. Now carry it out. Reply with your first program: {"action":"run","program":"..."}.`;
+const PROGRAM_ASK = "Now write the program. Reply with the program's text only: no JSON, no markdown fence, nothing before or after it. It is run as it is.";
+const CONTINUE_PROGRAM = "Your previous message stopped early, in the middle of the program. Continue it from its exact last character. Output only the missing rest: do not repeat what you already wrote, do not start the program again, and do not add a fence or a comment about continuing.";
 
-const planSchema = z.object({ deliverables: z.array(z.object({ filename: z.string().min(1) }).passthrough()).min(1) });
-
-/** The plan the model made at the start of turn 1, as it sent it. Null before it has. */
-function savedPlan(kit: ProgramKit): string | null {
-  return readJson<{ reply: string }>(path.join(kit.turnDir(1), "plan.json"))?.reply ?? null;
+function fixAsk(result: string, empty: boolean): string {
+  const why = empty ? "The program left nothing in DELIVERABLES, so there is nothing to deliver." : "The program did not run to its end.";
+  return `${result}\n\n${why} You may send one corrected program. It is the last one this turn. The working folder is as the first program left it. Reply with the whole corrected program's text only.`;
 }
 
-function steps(kit: ProgramKit, turn: number): StepFile[] {
-  const found: StepFile[] = [];
-  for (let k = 1; ; k += 1) {
-    const saved = readJson<StepFile>(path.join(kit.turnDir(turn), `step-${k}.result.json`));
-    if (!saved) return found;
-    found.push(saved);
+/** A cut-off program and its continuation. A continuation that starts the program again replaces it when it is longer. */
+export function stitchProgram(soFar: string, next: string): string {
+  if (!next.trim()) return soFar;
+  const extra = next.replace(/^\s*```[a-z]*\r?\n/i, "");
+  const head = soFar.slice(0, 48);
+  if (head.length >= 24 && extra.trimStart().startsWith(head)) return extra.length >= soFar.length ? extra.trimStart() : soFar;
+  for (let n = Math.min(soFar.length, extra.length, 2000); n >= 16; n -= 1) if (soFar.slice(-n) === extra.slice(0, n)) return soFar + extra.slice(n);
+  return soFar + extra;
+}
+
+/** The program as it is run: a markdown fence around the whole reply, when a model adds one all the same, is taken off. */
+export function programOf(reply: string): string {
+  const fenced = reply.match(/^\s*```[a-zA-Z]*\r?\n([\s\S]*?)\r?\n```\s*$/);
+  return (fenced ? fenced[1]! : reply.replace(/^\s*```[a-zA-Z]*\r?\n/, "").replace(/\r?\n```\s*$/, "")).trim();
+}
+
+/** What the Craft programs answer to the lookups a plan or an inspection asked for. */
+async function lookupText(lookups: { engine: string; search: string }[] | undefined): Promise<string> {
+  if (!lookups?.length) return "";
+  const lines = ["CRAFT COMMANDS YOU ASKED FOR:"];
+  for (const one of lookups.slice(0, MAX_LOOKUPS)) {
+    lines.push("", `${one.engine}, "${one.search}":`);
+    try {
+      const found = await searchCraft(one.engine, one.search);
+      if (found.commands) lines.push(...(found.commands.length ? found.commands.map((command) => `  ${command.id} ${command.params}`) : ["  No command matches."]));
+      else lines.push(`  ${found.total} commands match. ${found.note ?? ""}`, `  ${(found.names ?? []).join(", ")}`);
+    } catch (error) {
+      lines.push(`  Could not be looked up: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
+  if (lookups.length > MAX_LOOKUPS) lines.push("", `Only the first ${MAX_LOOKUPS} lookups were answered.`);
+  return lines.join("\n");
 }
 
 /** Two user messages in a row become one, since some APIs want the roles to alternate. */
@@ -423,19 +399,31 @@ function alternate(turns: Turn[]): Turn[] {
   return out;
 }
 
-/** Everything said so far, from disk. Pictures of earlier turns are left out: the files have changed since. */
-function history(kit: ProgramKit, base: Part[], upTo: number, criteria: Criterion[]): Turn[] {
-  const turns: Turn[] = [];
-  for (let turn = 1; turn < upTo; turn += 1) {
-    const opening = turn === 1 ? [...base, text(turnOpening(kit, 1, criteria))] : [text(`(Turn ${turn}: you were shown your files here.)\n\n${turnOpening(kit, turn, criteria)}`)];
-    turns.push({ role: "user", parts: opening });
-    const plan = turn === 1 ? savedPlan(kit) : null;
-    if (plan) turns.push({ role: "assistant", parts: [text(plan)] }, { role: "user", parts: [text(BUILD_NOW)] });
-    for (const step of steps(kit, turn)) {
-      turns.push({ role: "assistant", parts: [text(step.reply)] });
-      if (step.result) turns.push({ role: "user", parts: [text(step.result)] });
-    }
+interface TurnFiles {
+  /** The plan (turn 1) or the inspection (later turns), as the model sent it, and what it was told next. */
+  opening: { reply: string; next: string } | null;
+  programs: ProgramFile[];
+}
+
+function turnFiles(kit: ProgramKit, turn: number): TurnFiles {
+  const dir = kit.turnDir(turn);
+  const programs: ProgramFile[] = [];
+  for (const name of ["program", "program-fix"]) {
+    const saved = readJson<ProgramFile>(path.join(dir, `${name}.result.json`));
+    if (!saved) break;
+    programs.push(saved);
   }
+  return { opening: readJson<{ reply: string; next: string }>(path.join(dir, "opening.json")), programs };
+}
+
+/** What was said in one finished turn, as text. Pictures of earlier turns are left out: the files have changed since. */
+function said(kit: ProgramKit, turn: number, first: Part[]): Turn[] {
+  const files = turnFiles(kit, turn);
+  const turns: Turn[] = [{ role: "user", parts: first }];
+  if (!files.opening) return turns;
+  turns.push({ role: "assistant", parts: [text(files.opening.reply)] });
+  if (files.opening.next) turns.push({ role: "user", parts: [text(files.opening.next)] });
+  for (const program of files.programs) turns.push({ role: "assistant", parts: [text(program.program)] }, { role: "user", parts: [text(program.told)] });
   return turns;
 }
 
@@ -448,123 +436,114 @@ export async function programTurn(kit: ProgramKit, turn: number, base: Part[], c
   fs.mkdirSync(deliverablesDir(kit), { recursive: true });
   fs.mkdirSync(dir, { recursive: true });
 
-  // What the turn opens with: the task on turn 1, the delivered files as they look on a later turn.
-  let opening: Part[];
+  // Everything said in the turns before this one, then what this turn opens with.
+  const conversation: Turn[] = [];
+  for (let earlier = 1; earlier < turn; earlier += 1) {
+    conversation.push(...said(kit, earlier, earlier === 1 ? [...base, text(planAsk(kit, criteria))] : [text(`(Turn ${earlier}: you were shown your files here.)\n\n${inspectAsk(kit, earlier, criteria)}`)]));
+  }
   if (turn === 1) {
-    opening = [...base, text(turnOpening(kit, 1, criteria))];
+    conversation.push({ role: "user", parts: [...base, text(planAsk(kit, criteria))] });
   } else {
     kit.setStep(`Turn ${turn}: showing the model its files`);
     let from = turn - 1;
     while (from >= 1 && !kit.builtAt(from)) from -= 1;
-    const files = from >= 1 ? kit.builtAt(from)! : [];
-    opening = [text(`YOUR FILES, as delivered at the end of turn ${from}:`)];
-    for (const file of files) opening.push(...viewToParts((await kit.view(file)).parts));
-    opening.push(text(turnOpening(kit, turn, criteria)));
-  }
-  const conversation: Turn[] = [...history(kit, base, turn, criteria), { role: "user", parts: opening }];
-  if (turn === 1) {
-    // The plan comes first and is thought through as a plan. The programs after it carry it out.
-    let plan = savedPlan(kit);
-    if (!plan) {
-      plan = await kit.call({
-        turn,
-        step: "plan",
-        phase: "plan",
-        stem: "plan",
-        label: "Turn 1: planning the files",
-        system: programSystem(),
-        turns: alternate(conversation),
-        use: (reply) => {
-          if (!planSchema.safeParse(extractJsonObject(reply)).success) throw new Error('the reply needs "deliverables": a list of {"filename","how"} with at least one file');
-          return reply;
-        },
-      });
-      writeJson(path.join(dir, "plan.json"), { note: "The model's plan for the task, made before its first program.", reply: plan, ...(extractJsonObject(plan) as object) });
-    }
-    conversation.push({ role: "assistant", parts: [text(plan)] }, { role: "user", parts: [text(BUILD_NOW)] });
-  }
-  const done = steps(kit, turn);
-  for (const step of done) {
-    conversation.push({ role: "assistant", parts: [text(step.reply)] });
-    if (step.result) conversation.push({ role: "user", parts: [text(step.result)] });
+    const parts: Part[] = [text(`YOUR FILES, as delivered at the end of turn ${from}:`)];
+    for (const file of from >= 1 ? kit.builtAt(from)! : []) parts.push(...viewToParts((await kit.view(file)).parts));
+    conversation.push({ role: "user", parts: [...parts, text(inspectAsk(kit, turn, criteria))] });
   }
 
-  let programs = done.filter((step) => step.action === "run").length;
-  let ended: "done" | "final" | "cap" | null = done.some((step) => step.action !== "run" && !step.result) ? (done[done.length - 1]!.action === "final" ? "final" : "done") : null;
-  let note: string | null = null;
-
-  for (let k = done.length + 1; !ended; k += 1) {
-    if (programs >= MAX_STEPS) {
-      ended = "cap";
-      break;
-    }
-    const first = k === 1;
+  // The plan, or the inspection. One JSON reply, thought through as planning.
+  let opening = turnFiles(kit, turn).opening;
+  if (!opening) {
     const got = await kit.call({
       turn,
-      step: "program",
-      // Looking at its own files and judging them is planning; writing a program is building.
-      phase: first && turn > 1 ? "plan" : "build",
-      stem: `step-${k}`,
-      label: `Turn ${turn}: ${first && turn > 1 ? "inspecting its work" : `writing program ${programs + 1}`}`,
+      step: turn === 1 ? "plan" : "revise",
+      phase: "plan",
+      stem: turn === 1 ? "plan" : "inspect",
+      label: turn === 1 ? "Turn 1: planning the files" : `Turn ${turn}: inspecting its work`,
       system: programSystem(),
       turns: alternate(conversation),
-      use: (reply) => ({ reply, parsed: parseReply(reply, { firstOfLaterTurn: first && turn > 1, criteria }) }),
+      use: (reply) => {
+        if (turn === 1) {
+          const plan = planSchema.safeParse(extractJsonObject(reply));
+          if (!plan.success) throw new Error('the reply needs "deliverables": a list of {"filename","how"} with at least one file');
+          return { reply, status: "REVISE" as const, lookups: plan.data.lookups, parsed: plan.data as unknown };
+        }
+        const inspection = inspectSchema.safeParse(extractJsonObject(reply));
+        if (!inspection.success) throw new Error('the reply needs "assessment": {"criteria":[{"id","met","note"}],"all_met"} and "status": "FINAL" or "REVISE"');
+        const answered = new Set(inspection.data.assessment.criteria.map((row) => row.id));
+        const missing = criteria.map((row) => row.id).filter((id) => !answered.has(id));
+        if (missing.length) throw new Error(`"assessment" has no item for ${missing.join(", ")}`);
+        return { reply, status: inspection.data.status, lookups: inspection.data.lookups, parsed: inspection.data as unknown };
+      },
     });
-    const { parsed } = got;
-    conversation.push({ role: "assistant", parts: [text(got.reply)] });
-    if (first && parsed.assessment) {
-      writeJson(path.join(dir, "assessment.json"), { turn, inspected: `turn-${turn - 1}`, status: parsed.action === "final" ? "FINAL" : "REVISE", ...parsed.assessment });
-    }
-    const stepFile = path.join(dir, `step-${k}.result.json`);
+    if (turn === 1) writeJson(path.join(dir, "plan.json"), { note: "The model's plan for the task, made before its program.", ...(got.parsed as object) });
+    else writeJson(path.join(dir, "assessment.json"), { turn, inspected: `turn-${turn - 1}`, status: got.status, ...(got.parsed as z.infer<typeof inspectSchema>).assessment });
+    const next = got.status === "FINAL" ? "" : [await lookupText(got.lookups), PROGRAM_ASK].filter(Boolean).join("\n\n");
+    opening = { reply: got.reply, next };
+    writeJson(path.join(dir, "opening.json"), opening);
+  }
+  conversation.push({ role: "assistant", parts: [text(opening.reply)] });
 
-    if (parsed.action === "run") {
-      programs += 1;
-      kit.setStep(`Turn ${turn}: running program ${programs}`);
-      writeFileAtomic(path.join(dir, `step-${k}.program.js`), parsed.program!);
-      const before = hashes(kit);
-      const { ran, shown } = await runStep(kit, turn, k, parsed.program!);
-      const seen = await shownParts(kit, shown);
-      const result = await resultText(kit, ran, before, programs, seen.notes);
-      writeJson(stepFile, { step: k, action: "run", reply: got.reply, result, exitCode: ran.exitCode, timedOut: ran.timedOut, seconds: ran.seconds } satisfies StepFile);
-      writeFileAtomic(path.join(dir, `step-${k}.output.txt`), `exit ${ran.exitCode}${ran.timedOut ? " (timed out)" : ""}, ${ran.seconds} s\n\n--- stdout ---\n${ran.stdout}\n\n--- stderr ---\n${ran.stderr}\n`);
-      conversation.push({ role: "user", parts: [text(result), ...seen.parts] });
-      continue;
-    }
+  if (!opening.next) {
+    // FINAL: the files stay as they were shown, and the task ends.
+    const outcome: ProgramOutcome = { turn, status: "FINAL", final: true, edits: 0, rebuilt: false, note: null };
+    writeJson(outcomeFile, outcome);
+    return outcome;
+  }
+  conversation.push({ role: "user", parts: [text(opening.next)] });
 
+  // One program, and one corrected program when the first did not run to its end or delivered nothing.
+  const programs = turnFiles(kit, turn).programs;
+  for (const program of programs) {
+    conversation.push({ role: "assistant", parts: [text(program.program)] }, { role: "user", parts: [text(program.told)] });
+  }
+  while (programs.length < 2 && (programs.length === 0 || programs[programs.length - 1]!.failed)) {
+    const fixing = programs.length === 1;
+    const stem = fixing ? "program-fix" : "program";
+    const reply = await kit.callText({
+      turn,
+      stem,
+      label: `Turn ${turn}: ${fixing ? "correcting its program" : "writing its program"}`,
+      system: programSystem(),
+      turns: alternate(conversation),
+      continueText: CONTINUE_PROGRAM,
+      stitch: stitchProgram,
+    });
+    const program = programOf(reply);
+    writeFileAtomic(path.join(dir, `${stem}.js`), program);
+    kit.setStep(`Turn ${turn}: running ${fixing ? "the corrected program" : "the program"}`);
+    const before = hashes(kit);
+    const ran = await runStep(kit, turn, programs.length + 1, program);
     const empty = hashes(kit).size === 0;
-    // On a later turn, a first reply that runs nothing leaves the files as they were shown: that is FINAL, whichever word was used.
-    const finalNow = first && turn > 1;
-    if (empty) {
-      // Nothing to deliver is never a finished turn. The model is told, and that counts as one of its programs.
-      programs += 1;
-      const result = `REFUSED: DELIVERABLES is empty, so there is nothing to deliver. Write the files the task asks for into DELIVERABLES (the path is in the DELIVERABLES variable), then reply {"action":"done"}.`;
-      writeJson(stepFile, { step: k, action: "run", reply: got.reply, result } satisfies StepFile);
-      conversation.push({ role: "user", parts: [text(result)] });
-      continue;
-    }
-    if (parsed.action === "final" && !finalNow) {
-      note = turn === 1 ? 'The model said "final" on turn 1, before it had been shown its files. It was taken as "done".' : 'The model said "final" after changing its files this turn. It was taken as "done", so the changed files are shown to it on the next turn.';
-    }
-    writeJson(stepFile, { step: k, action: finalNow ? "final" : "done", reply: got.reply, result: "" } satisfies StepFile);
-    ended = finalNow ? "final" : "done";
+    const failed = ran.exitCode !== 0 || ran.timedOut || empty;
+    const result = await resultText(kit, ran, before);
+    writeFileAtomic(path.join(dir, `${stem}.output.txt`), `exit ${ran.exitCode}${ran.timedOut ? " (timed out)" : ""}, ${ran.seconds} s\n\n--- stdout ---\n${ran.stdout}\n\n--- stderr ---\n${ran.stderr}\n`);
+    // The offer of a corrected program is made once: after the first program, not after the correction.
+    const told = failed && !fixing ? fixAsk(result, empty) : result;
+    const kept: ProgramFile = { program, result, told, exitCode: ran.exitCode, timedOut: ran.timedOut, seconds: ran.seconds, failed };
+    writeJson(path.join(dir, `${stem}.result.json`), kept);
+    programs.push(kept);
+    conversation.push({ role: "assistant", parts: [text(program)] }, { role: "user", parts: [text(told)] });
   }
 
   if (hashes(kit).size === 0) {
     kit.stop({
       kind: "no_files",
       turn,
-      message: `Turn ${turn}: the model ran ${programs} program${programs === 1 ? "" : "s"} and delivered no file. The DELIVERABLES folder is empty.`,
-      help: "Each program and what it printed is in the turn folder (step-N.program.js, step-N.output.txt). Retry runs the turn again from its start.",
+      message: `Turn ${turn}: the model's program and its one corrected program delivered no file. The DELIVERABLES folder is empty.`,
+      help: "Both programs and what they printed are in the turn folder (program.js, program.output.txt, program-fix.js, program-fix.output.txt). Retry runs the turn again from its start.",
     });
   }
-  if (ended === "cap") note = `The turn was closed after ${MAX_STEPS} programs, the most a turn may run. The files in DELIVERABLES at that point were taken.`;
-
-  const rebuilt = ended !== "final";
-  if (rebuilt) {
-    kit.setStep(`Turn ${turn}: opening the files`);
-    await kit.recordTurn(turn, await snapshot(kit, turn));
-  }
-  const outcome: ProgramOutcome = { turn, status: ended === "final" ? "FINAL" : "REVISE", final: ended === "final", edits: programs, rebuilt, note };
+  const last = programs[programs.length - 1]!;
+  const note = last.failed
+    ? "Both the program and its one corrected program stopped with an error. The files that were in DELIVERABLES at that point were taken as they were."
+    : programs.length === 2
+      ? "The first program failed; the corrected program ran to its end."
+      : null;
+  kit.setStep(`Turn ${turn}: opening the files`);
+  await kit.recordTurn(turn, await snapshot(kit, turn));
+  const outcome: ProgramOutcome = { turn, status: "REVISE", final: false, edits: programs.length, rebuilt: true, note };
   writeJson(outcomeFile, outcome);
   return outcome;
 }

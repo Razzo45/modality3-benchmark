@@ -103,6 +103,11 @@ interface CallOpts {
   system: string;
   turns: Turn[];
   file?: string;
+  /** False for a reply that is not JSON (a program). JSON mode is then not asked for. */
+  json?: boolean;
+  /** What a cut-off reply is asked to go on with, and how the pieces are joined, when the reply is not JSON. */
+  continueText?: string;
+  stitch?: (soFar: string, next: string) => string;
   /** Which of the run's two thinking settings the call uses. Left out: "build" for a file or a program, "plan" for everything else. */
   phase?: "plan" | "build";
 }
@@ -158,7 +163,7 @@ async function modelCall(ctx: Ctx, opts: CallOpts): Promise<string> {
     const request: ModelRequest = {
       system: opts.system,
       turns: turns.map((turn) => (turn.role === "assistant" ? turn : { ...turn, parts: fitParts(turn.parts, accepted) })),
-      json: true,
+      json: opts.json ?? true,
       phase: opts.phase ?? (opts.step === "file" || opts.step === "program" ? "build" : "plan"),
       label,
       meta: { runId: ctx.run.id, taskId: ctx.task.id, step: opts.step, turn: opts.turn, ...(opts.file ? { file: opts.file } : {}) },
@@ -195,7 +200,7 @@ async function modelCall(ctx: Ctx, opts: CallOpts): Promise<string> {
       throw stop({ source: "model", kind: "refused", message: `${label}: the model refused to answer.`, help: MODEL_ERROR_HELP.refused });
     }
     if (k > 0 || got.stop === "length") writeFileAtomic(path.join(dir, `${opts.stem}.part-${k + 1}.txt`), scrub(got.text));
-    const stitched = k === 0 ? got.text : stitchDeliverableText(reply, got.text);
+    const stitched = k === 0 ? got.text : (opts.stitch ?? stitchDeliverableText)(reply, got.text);
     const progressed = stitched !== reply;
     reply = stitched;
     if (got.stop !== "length" || !progressed) break;
@@ -208,7 +213,7 @@ async function modelCall(ctx: Ctx, opts: CallOpts): Promise<string> {
       });
     }
     // The cut-off reply becomes the model's previous message, and it is asked for the missing end.
-    turns = [...opts.turns, assistant(reply), user([text(continuationFollowUp())])];
+    turns = [...opts.turns, assistant(reply), user([text(opts.continueText ?? continuationFollowUp())])];
   }
   if (!reply.trim() && lastStop === "length") {
     // Seen in a live run: with a high effort setting the whole limit went on thinking.
@@ -647,6 +652,7 @@ function programKit(ctx: Ctx): ProgramKit {
     signal: ctx.signal,
     setStep: (step) => setStep(ctx, step),
     call: (opts) => withRepair(ctx, { ...opts, what: "read" }),
+    callText: (opts) => modelCall(ctx, { ...opts, step: "program", phase: "build", json: false }),
     view: (file) => ownView(ctx, file),
     recordTurn: (turn, files) => recordTurn(ctx, turn, files),
     builtAt: (turn) => builtAt(ctx, turn),

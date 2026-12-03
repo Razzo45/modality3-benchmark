@@ -380,9 +380,16 @@ The run form's "How the model makes its files" chooses between two ways. Both us
 checks, turns, call log, retry, views and judge; only the way a file comes to exist differs.
 
 - **Composition**: the model writes a description (JSON) and the platform builds the files.
-- **Modality 3**: the model writes Node programs. The platform runs each one and replies with
-  the exit status, everything it printed, and the files now in its `deliverables` folder. The
-  model then writes the next program or says the turn is done. A turn is at most 12 programs.
+- **Modality 3**: the model writes a Node program, the platform runs it, and the files it
+  wrote are the work. A turn has a fixed shape, so every model gets the same number of chances:
+  turn 1 is a plan (JSON) and then one program; a later turn is an inspection of the delivered
+  files (JSON, FINAL or REVISE) and then one program. A program that stops with an error, or
+  leaves nothing to deliver, is shown to the model once and may be corrected once, which is the
+  allowance the composition loop gives a reply that cannot be built. A reply cut off at the
+  output limit is continued; that is the same reply, not another chance.
+
+The program is the reply's whole text, not a JSON string: a page inside a program inside JSON
+needs every quote and line break escaped twice, and a live run showed models getting that wrong.
 
 What a program has (`src/modality3/instructions.ts` is the text every model is given):
 
@@ -390,17 +397,17 @@ What a program has (`src/modality3/instructions.ts` is the text every model is g
   `work/deliverables` when a turn ends is copied to `turn-N/out`, opened, and shown back on
   the next turn. A folder with an `index.html` is one website and is delivered as a zip.
 - Node's own modules and four packages the platform already has: sharp, pptxgenjs, pdf-lib, jszip.
-- Helpers: `show(file)` (see a file as it will be shown), `generateImage`, `generateVideo`,
-  `generateSpeech` (the platform's fixed generators, with their costs in the media ledger),
-  `ffmpeg` and `ffprobe`, and `craft(engine, outFile)` with `craftCommands(engine, search)` for
-  the eight Craft programs. Craft commands are looked up by search, with their whole parameter
-  text; the list is not pasted into the prompt.
+- Helpers: `generateImage`, `generateVideo`, `generateSpeech` (the platform's fixed generators,
+  with their costs in the media ledger), `ffmpeg` and `ffprobe`, and `craft(engine, outFile)`
+  for the eight Craft programs. Craft commands are not pasted into the prompt: the plan or the
+  inspection asks for up to 12 lookups and is given the matching commands in full before the
+  program is written.
 - No network, no other processes, and writes inside the working folder only (`src/modality3/guard.cjs`).
   These limits stop mistakes. They are not a security boundary.
 
-A turn that ends with an empty `deliverables` folder is not a finished turn: the model is told,
-and a turn 1 that delivers nothing in 12 programs stops the run with "no_files". Each program
-and its output are kept as `turn-N/step-K.program.js` and `step-K.output.txt`.
+A turn 1 whose program and correction deliver nothing stops the run with "no_files". Each
+program and its output are kept as `turn-N/program.js` and `program.output.txt` (and
+`program-fix.*` for a correction).
 
 The Craft programs live outside git at `C:\Modality3\engines` (`BENCH_CRAFT_DIR` names another
 folder). How each is driven was carried over from `C:\Modality3\sandbox\engines.mjs` unchanged.

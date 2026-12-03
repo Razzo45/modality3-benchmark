@@ -638,7 +638,7 @@ function Turn({ turn, url, judged, checks }: { turn: TurnView; url: (path: strin
     <div className="turn">
       <div className="headline">
         <strong>{title}</strong>
-        {turn.outcome ? <span className={`pill ${turn.outcome.final ? "done" : ""}`}>{turn.outcome.final ? "FINAL" : `${turn.calls.some((call) => call.name.startsWith("step-")) ? (turn.turn === 1 ? "BUILT" : "REVISE") : "REVISE"} · ${turn.outcome.edits} ${turn.calls.some((call) => call.name.startsWith("step-")) ? (turn.outcome.edits === 1 ? "program" : "programs") : turn.outcome.edits === 1 ? "edit" : "edits"}`}</span> : null}
+        {turn.outcome ? <span className={`pill ${turn.outcome.final ? "done" : ""}`}>{turn.outcome.final ? "FINAL" : `${turn.calls.some((call) => call.name.startsWith("program")) ? (turn.turn === 1 ? "BUILT" : "REVISE") : "REVISE"} · ${turn.outcome.edits} ${turn.calls.some((call) => call.name.startsWith("program")) ? (turn.outcome.edits === 1 ? "program" : "programs") : turn.outcome.edits === 1 ? "edit" : "edits"}`}</span> : null}
         {judged ? <span className="pill running">this output was judged</span> : null}
       </div>
       {turn.outcome?.note ? <p className="small">{turn.outcome.note}</p> : null}
