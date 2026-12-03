@@ -21,6 +21,9 @@ export function RunForm({ apis, tasks, defaults }: Props) {
   const [generator, setGenerator] = useState<"modality3" | "composition">("modality3");
   const [planThinking, setPlanThinking] = useState("medium");
   const [buildThinking, setBuildThinking] = useState("low");
+  const [priceInput, setPriceInput] = useState("");
+  const [priceOutput, setPriceOutput] = useState("");
+  const [priceCached, setPriceCached] = useState("");
   const [picked, setPicked] = useState<string[]>(tasks.filter((task) => !task.check).map((task) => task.id));
   const [maxOutputTokens, setMaxOutputTokens] = useState("");
   const [limitFrom, setLimitFrom] = useState<string | null>(null);
@@ -74,7 +77,7 @@ export function RunForm({ apis, tasks, defaults }: Props) {
             api,
             baseUrl,
             modelId: modelId.trim() || (mock ? "mock" : ""),
-            settings: { ...defaults.settings, maxOutputTokens, maxOutputTokensFrom: limitFrom, planThinking: planThinking.trim() || null, buildThinking: buildThinking.trim() || null },
+            settings: { ...defaults.settings, maxOutputTokens, maxOutputTokensFrom: limitFrom, planThinking: planThinking.trim() || null, buildThinking: buildThinking.trim() || null, priceInput, priceOutput, priceCached },
           },
           key: mock ? "" : key,
           turns,
@@ -161,6 +164,28 @@ export function RunForm({ apis, tasks, defaults }: Props) {
             </div>
             <small style={{ display: "block", marginTop: 4 }}>
               One word each, such as low, medium or high. Sent as the thinking level to Gemini and as the effort to the other APIs. Leave a box empty to send nothing and let the model use its own default. A model that does not take the setting will refuse the request, and the run page will say so.
+            </small>
+          </div>
+        )}
+        {mock ? null : (
+          <div className="field">
+            <span>Prices, in dollars per million tokens</span>
+            <div style={{ display: "flex", gap: 8 }}>
+              <label style={{ flex: 1 }}>
+                <small style={{ display: "block" }}>Input</small>
+                <input type="number" min={0} step="any" value={priceInput} onChange={(event) => setPriceInput(event.target.value)} />
+              </label>
+              <label style={{ flex: 1 }}>
+                <small style={{ display: "block" }}>Output (thinking included)</small>
+                <input type="number" min={0} step="any" value={priceOutput} onChange={(event) => setPriceOutput(event.target.value)} />
+              </label>
+              <label style={{ flex: 1 }}>
+                <small style={{ display: "block" }}>Cached input (optional)</small>
+                <input type="number" min={0} step="any" value={priceCached} onChange={(event) => setPriceCached(event.target.value)} />
+              </label>
+            </div>
+            <small style={{ display: "block", marginTop: 4 }}>
+              From the provider&apos;s price list. Used only when the API reports tokens and no cost (Gemini, Anthropic and OpenAI directly); OpenRouter reports the cost itself. Nothing here is sent to the API. Left empty, the run shows no cost.
             </small>
           </div>
         )}

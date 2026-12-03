@@ -93,6 +93,12 @@ export function parseModelSpec(raw: unknown): ModelSpec {
   if (budget !== null && (!Number.isInteger(budget) || budget < -1 || budget > 10_000_000)) throw new Error("The thinking budget must be a whole number of tokens, or empty.");
   const version = word(s.anthropicVersion, "The Anthropic version") ?? DEFAULT_SETTINGS.anthropicVersion;
   if (api === "anthropic" && !/^[0-9A-Za-z._-]+$/.test(version)) throw new Error("The Anthropic version looks wrong. It is a date such as the one the form offers.");
+  const price = (value: unknown, name: string): number | null => {
+    if (value === null || value === undefined || value === "") return null;
+    const dollars = Number(value);
+    if (!Number.isFinite(dollars) || dollars < 0 || dollars > 100_000) throw new Error(`${name} is a price in dollars per million tokens, or empty.`);
+    return dollars;
+  };
   const settings: HarnessSettings = {
     maxOutputTokens: maxOutputOf(api, s.maxOutputTokens),
     maxOutputTokensFrom: api === "mock" ? null : word(s.maxOutputTokensFrom, "The source of the maximum output", 200),
@@ -112,6 +118,9 @@ export function parseModelSpec(raw: unknown): ModelSpec {
     thinkingLevel: word(s.thinkingLevel, "The thinking level"),
     planThinking: word(s.planThinking, "The thinking while planning"),
     buildThinking: word(s.buildThinking, "The thinking while building"),
+    priceInput: price(s.priceInput, "The input price"),
+    priceOutput: price(s.priceOutput, "The output price"),
+    priceCached: price(s.priceCached, "The cached input price"),
     extraBody,
   };
   return { api, baseUrl, modelId, settings };

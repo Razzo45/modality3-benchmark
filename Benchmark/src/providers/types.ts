@@ -157,6 +157,13 @@ export interface HarnessSettings {
    */
   planThinking: string | null;
   buildThinking: string | null;
+  /**
+   * The model's prices, in US dollars per million tokens, as its provider lists them. Used to work out
+   * the cost of a call when the API reports tokens and no cost. Never sent to the API. Empty: no cost is worked out.
+   */
+  priceInput: number | null;
+  priceOutput: number | null;
+  priceCached: number | null;
   /** Merged into every request body last, field by field, for any setting the form lacks. */
   extraBody: Record<string, unknown>;
 }
@@ -185,6 +192,9 @@ export const DEFAULT_SETTINGS: HarnessSettings = {
   thinkingLevel: null,
   planThinking: null,
   buildThinking: null,
+  priceInput: null,
+  priceOutput: null,
+  priceCached: null,
   extraBody: {},
 };
 

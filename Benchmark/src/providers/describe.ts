@@ -6,7 +6,7 @@
  */
 import { DEFAULT_SETTINGS, type ApiKind, type HarnessSettings, type ModelSpec } from "./types";
 
-type SettingName = Exclude<keyof HarnessSettings, "extraBody" | "timeoutMs" | "retries" | "sendImages" | "maxTokensField" | "maxOutputTokensFrom" | "planThinking" | "buildThinking">;
+type SettingName = Exclude<keyof HarnessSettings, "extraBody" | "timeoutMs" | "retries" | "sendImages" | "maxTokensField" | "maxOutputTokensFrom" | "planThinking" | "buildThinking" | "priceInput" | "priceOutput" | "priceCached">;
 
 /** For each API, the request field a setting is sent as. A setting that is absent is not sent to that API. */
 export const SENT_AS: Record<Exclude<ApiKind, "mock">, Partial<Record<SettingName, string>>> = {

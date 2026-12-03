@@ -134,6 +134,8 @@ export interface CallRecord {
   reasoningTokens: number;
   cachedTokens: number;
   costUsd: number | null;
+  /** "prices": worked out from the token counts and the prices entered with the run, because the API reported no cost. Absent: the API's own figure. */
+  costFrom?: "prices";
   /** Set when the call failed. */
   error?: string;
   /** The HTTP status of a failed call, when an answer arrived. */

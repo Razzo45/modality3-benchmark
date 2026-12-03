@@ -20,6 +20,7 @@ import { JudgeStopError, judgeTask } from "@/judge/judgeTask";
 import { createClient, dropKey, fitParts, heldKey, holdKey, lookupAccepted, MODEL_ERROR_HELP, ModelCallError, scrub, scrubError, type AcceptedFiles, type ModelClient, type ModelReply, type ModelRequest, type ModelSpec, type Part, type Turn } from "@/providers";
 import { createMediaMaker, GeneratorError, mediaTotals, settleMediaCosts, type MediaMaker } from "@/generators/media";
 import { generatorSettings } from "@/generators/settings";
+import { costOf } from "@/results/price";
 import { filesByName, loadTask, type Task } from "@/tasks";
 import { appendLine, extractJsonObject, mapLimit, readJson, sha256, writeFileAtomic, writeJson } from "@/util";
 import { prepareFile, saveViewImages, type PreparedFile, type SendBudget, type SourceFile } from "@/views/prepare";
@@ -127,6 +128,8 @@ async function modelCall(ctx: Ctx, opts: CallOpts): Promise<string> {
   const stop = (info: Pick<ErrorFile, "source" | "kind" | "message" | "help" | "diagnosis" | "requestFile">) =>
     new StopError({ ...info, step: opts.turn === 0 ? "criteria" : "turn", turn: opts.turn, call: opts.retryStem ?? opts.stem });
   const log = (label: string, stem: string, reply: ModelReply | null, error?: string, failure?: ModelCallError | null) => {
+    // An API that reports tokens and no cost: the cost is worked out from the prices entered with the run.
+    const worked = reply && reply.costUsd === null ? costOf(reply.usage, ctx.run.model.settings) : null;
     const row: CallRecord = {
       at: new Date().toISOString(),
       turn: opts.turn,
@@ -143,7 +146,8 @@ async function modelCall(ctx: Ctx, opts: CallOpts): Promise<string> {
       outputTokens: reply?.usage.outputTokens ?? 0,
       reasoningTokens: reply?.usage.reasoningTokens ?? 0,
       cachedTokens: reply?.usage.cachedTokens ?? 0,
-      costUsd: reply?.costUsd ?? null,
+      costUsd: reply?.costUsd ?? worked,
+      ...(worked !== null ? { costFrom: "prices" as const } : {}),
       ...(error ? { error } : {}),
       ...(failure?.diagnosis ? { status: failure.diagnosis.status, errorType: failure.diagnosis.errorType, requestId: failure.diagnosis.requestId } : {}),
     };

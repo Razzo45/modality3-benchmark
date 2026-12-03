@@ -205,7 +205,7 @@ function Task({ data, task, refresh }: { data: Loaded; task: TaskView; refresh: 
                   <td className="num">{count(call.outputTokens)}</td>
                   <td className="num">{(call.latencyMs / 1000).toFixed(1)}</td>
                   <td className="num">{call.attempts}</td>
-                  <td className="num">{call.costUsd === null ? "—" : `$${call.costUsd.toFixed(4)}`}</td>
+                  <td className="num">{call.costUsd === null ? "—" : `$${call.costUsd.toFixed(4)}${call.costFrom === "prices" ? " *" : ""}`}</td>
                 </tr>
               ))}
             </tbody>
