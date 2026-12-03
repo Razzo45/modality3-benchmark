@@ -24,6 +24,7 @@ import { filesByName, loadTask, type Task } from "@/tasks";
 import { appendLine, extractJsonObject, mapLimit, readJson, sha256, writeFileAtomic, writeJson } from "@/util";
 import { prepareFile, saveViewImages, type PreparedFile, type SendBudget, type SourceFile } from "@/views/prepare";
 import { applyEdits, editSchema } from "./edits";
+import { programTurn, type ProgramKit } from "./programTurns";
 import { criteriaSystem, repairText, reviseParts, reviseSystem, taskParts, type Criterion } from "./prompts";
 import {
   newRunId,
@@ -93,7 +94,7 @@ function writeScrubbedJson(file: string, value: unknown): void {
 interface CallOpts {
   /** 0 for the criteria step, which is not part of a turn. */
   turn: number;
-  step: "criteria" | "plan" | "briefs" | "file" | "revise";
+  step: "criteria" | "plan" | "briefs" | "file" | "revise" | "program";
   /** File name stem in the turn folder. */
   stem: string;
   /** The stem a retry clears. Defaults to the stem. */
@@ -102,6 +103,8 @@ interface CallOpts {
   system: string;
   turns: Turn[];
   file?: string;
+  /** Which of the run's two thinking settings the call uses. Left out: "build" for a file or a program, "plan" for everything else. */
+  phase?: "plan" | "build";
 }
 
 function callDir(ctx: Ctx, turn: number): string {
@@ -156,6 +159,7 @@ async function modelCall(ctx: Ctx, opts: CallOpts): Promise<string> {
       system: opts.system,
       turns: turns.map((turn) => (turn.role === "assistant" ? turn : { ...turn, parts: fitParts(turn.parts, accepted) })),
       json: true,
+      phase: opts.phase ?? (opts.step === "file" || opts.step === "program" ? "build" : "plan"),
       label,
       meta: { runId: ctx.run.id, taskId: ctx.task.id, step: opts.step, turn: opts.turn, ...(opts.file ? { file: opts.file } : {}) },
       signal: ctx.signal,
@@ -373,6 +377,13 @@ async function buildTurn(ctx: Ctx, turn: number, composition: Composition): Prom
   const out = path.join(dir, "out");
   fs.rmSync(out, { recursive: true, force: true });
   const built = (await buildComposition({ composition, outDir: out, filesByName: ctx.names, media: ctx.media, turn, cacheDir: buildCache(ctx) }).catch((error) => generatorStop(ctx, turn, error))).map((file) => record(ctx, file));
+  await recordTurn(ctx, turn, built);
+  return built;
+}
+
+/** Open a turn's files, save what the model and the run page will see of them, and write built.json. */
+async function recordTurn(ctx: Ctx, turn: number, built: BuiltRecord[]): Promise<void> {
+  const dir = turnDir(ctx.run.id, ctx.task.id, turn);
   setStep(ctx, `Turn ${turn}: opening the files`);
   const views = [];
   for (const [index, file] of built.entries()) {
@@ -381,7 +392,6 @@ async function buildTurn(ctx: Ctx, turn: number, composition: Composition): Prom
   }
   writeJson(path.join(dir, "view.json"), { note: "What the model is shown of these files on the next turn, apart from the composition entry.", files: views });
   writeJson(path.join(dir, "built.json"), { turn, files: built });
-  return built;
 }
 
 function builtAt(ctx: Ctx, turn: number): BuiltRecord[] | null {
@@ -625,6 +635,28 @@ function testedTotals(ctx: Ctx) {
   };
 }
 
+/** What programTurns.ts is lent: this run's way of calling the model, opening a file and recording a turn. */
+function programKit(ctx: Ctx): ProgramKit {
+  const first = ctx.task.inputFiles[0];
+  return {
+    dir: ctx.dir,
+    turnDir: (turn) => turnDir(ctx.run.id, ctx.task.id, turn),
+    turnsAllowed: ctx.run.turns,
+    inputsDir: first ? path.dirname(first.absPath) : "",
+    media: ctx.media,
+    signal: ctx.signal,
+    setStep: (step) => setStep(ctx, step),
+    call: (opts) => withRepair(ctx, { ...opts, what: "read" }),
+    view: (file) => ownView(ctx, file),
+    recordTurn: (turn, files) => recordTurn(ctx, turn, files),
+    builtAt: (turn) => builtAt(ctx, turn),
+    generatorStop: (turn, error) => generatorStop(ctx, turn, error),
+    stop: (info) => {
+      throw new StopError({ source: "output", kind: info.kind, message: info.message, help: info.help, step: "turn", turn: info.turn, call: null });
+    },
+  };
+}
+
 async function runTask(ctx: Ctx): Promise<void> {
   const finalFile = path.join(ctx.dir, "final.json");
   let final = readJson<FinalFile>(finalFile);
@@ -633,12 +665,14 @@ async function runTask(ctx: Ctx): Promise<void> {
     const inputs = await inputViews(ctx);
     const base = taskParts(ctx.task.body, inputs);
     const criteria = await criteriaStep(ctx, base);
-    await turnOne(ctx, base);
+    const programs = ctx.run.generator === "modality3" ? programKit(ctx) : null;
+    if (programs) await programTurn(programs, 1, base, criteria);
+    else await turnOne(ctx, base);
     ctx.state = { ...ctx.state, turnsDone: Math.max(ctx.state.turnsDone, 1) };
     let endedBy: EndedBy = "turn_cap";
     let used = 1;
     for (let turn = 2; turn <= ctx.run.turns; turn += 1) {
-      const outcome = await reviseTurn(ctx, turn, inputs, criteria);
+      const outcome = programs ? await programTurn(programs, turn, base, criteria) : await reviseTurn(ctx, turn, inputs, criteria);
       used = turn;
       ctx.state = { ...ctx.state, turnsDone: turn };
       if (outcome.final) {
@@ -838,6 +872,8 @@ export interface StartInput {
   test?: boolean;
   /** Versions of the programs in use, from the setup check. */
   programs?: Record<string, string>;
+  /** How the model makes its files: a composition the platform builds (the default), or programs it writes (Modality 3). */
+  generator?: "composition" | "modality3";
 }
 
 /** Create the run folder, hold the key in memory, and start. Returns at once; the run goes on in the background. */
@@ -866,6 +902,7 @@ export function startRun(input: StartInput): RunFile {
     test: input.test === true || tasks.some((task) => task.check),
     judge: { mock: judge.mock, model: judge.mock ? "mock-judge" : judge.model, locked: judge.locked && !judge.mock, passes: JUDGE_PASSES },
     generators: generatorSettings(),
+    ...(input.generator === "modality3" ? { generator: "modality3" as const } : {}),
     ...(input.programs ? { programs: input.programs } : {}),
     status: "running",
     updatedAt: "",

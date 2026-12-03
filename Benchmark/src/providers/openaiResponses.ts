@@ -30,7 +30,7 @@ function fileData(part: FilePart, forRecord: boolean): string {
 const NAMES_JSON = /json/i;
 
 export function buildResponsesBody(spec: ModelSpec, request: ModelRequest, forRecord = false): Record<string, unknown> {
-  const s = settingsOf(spec);
+  const s = settingsOf(spec, request);
   const input: Array<{ role: "user" | "assistant" | "system"; content: string | InputPart[] }> = [];
   for (const turn of request.turns) {
     if (turn.role === "assistant") {

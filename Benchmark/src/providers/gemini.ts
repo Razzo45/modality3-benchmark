@@ -51,7 +51,7 @@ function geminiPart(part: Part, sendImages: boolean, forRecord: boolean): WirePa
 }
 
 export function buildGeminiBody(spec: ModelSpec, request: ModelRequest, forRecord = false): Record<string, unknown> {
-  const s = settingsOf(spec);
+  const s = settingsOf(spec, request);
   const contents: Array<{ role: "user" | "model"; parts: WirePart[] }> = [];
   for (const turn of request.turns) {
     if (turn.role === "assistant") {

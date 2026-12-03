@@ -45,8 +45,12 @@ export interface RunFile {
   judge: { mock: boolean; model: string; locked: boolean; passes: number };
   /** The media generators as they were when the run started. Absent on runs made before the generators existed. */
   generators?: GeneratorSettings;
-  /** Set when Start builds files with the Modality 3 Node sandbox instead of the composition loop. */
-  generator?: "modality3-sandbox";
+  /**
+   * How the tested model makes its files. Absent: the composition loop. "modality3": it writes
+   * Node programs the platform runs (src/harness/programTurns.ts). "modality3-sandbox" marks a
+   * run made by the earlier, separate Modality 3 loop; such a run cannot be continued.
+   */
+  generator?: "modality3" | "modality3-sandbox";
   /** The programs the run was made with (browser and so on), as the setup check found them. */
   programs?: Record<string, string>;
   status: RunStatus;

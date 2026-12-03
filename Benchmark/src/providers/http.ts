@@ -9,6 +9,7 @@
  */
 import { sha256, sleep } from "@/util";
 import { limiterFor } from "./limiter";
+import { longPost } from "./longPost";
 import { ModelCallError, retryable, type CallDiagnosis, type ModelErrorKind } from "./errors";
 import { scrubProviderText } from "./secrets";
 import { API_LABELS, DEFAULT_SETTINGS, type ImagePart, type ModelClient, type ModelReply, type ModelRequest, type ModelSpec, type StopReason, type Usage } from "./types";
@@ -86,8 +87,12 @@ export const str = (value: unknown): string | null => (typeof value === "string"
 export const obj = (value: unknown): Record<string, unknown> => (value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {});
 
 /** A setting the user left empty is not sent. Runs saved before a setting existed read as the default. */
-export function settingsOf(spec: ModelSpec): ModelSpec["settings"] {
-  return { ...DEFAULT_SETTINGS, ...spec.settings };
+export function settingsOf(spec: ModelSpec, request?: Pick<ModelRequest, "phase">): ModelSpec["settings"] {
+  const settings = { ...DEFAULT_SETTINGS, ...spec.settings };
+  // The run's thinking for this kind of call, when it has one, is sent in place of the one setting for every call.
+  const word = request?.phase === "plan" ? settings.planThinking : request?.phase === "build" ? settings.buildThinking : null;
+  if (!word) return settings;
+  return { ...settings, reasoningEffort: word.toLowerCase(), thinkingLevel: word.toUpperCase() };
 }
 
 /** What stands in for a picture's bytes in the saved copy of a request. */
@@ -235,7 +240,12 @@ export function createHttpClient(spec: ModelSpec, getKey: () => string, wire: Wi
     const started = Date.now();
     const timeout = new AbortController();
     const seconds = Math.round(settings.timeoutMs / 1000);
-    const timer = setTimeout(() => timeout.abort(failure("timeout", `No complete reply from ${host} within ${seconds} seconds.`, { text: `No complete reply within ${seconds} seconds, the time limit per call set for this run.` })), settings.timeoutMs);
+    const timer = setTimeout(() => {
+      const late = failure("timeout", `No complete reply from ${host} within ${seconds} seconds.`, { text: `No complete reply within ${seconds} seconds, the time limit per call set for this run.` });
+      // The same request with the same limit would use the whole limit again, so it is not sent again.
+      late.noRetry = true;
+      timeout.abort(late);
+    }, settings.timeoutMs);
     const onOuterAbort = () => timeout.abort(new ModelCallError("cancelled", "The call was cancelled."));
     request.signal?.addEventListener("abort", onOuterAbort, { once: true });
     const aborted = () => (timeout.signal.aborted && timeout.signal.reason instanceof ModelCallError ? timeout.signal.reason : null);
@@ -244,7 +254,8 @@ export function createHttpClient(spec: ModelSpec, getKey: () => string, wire: Wi
       if (!key) throw new ModelCallError("auth", "No API key is held for this run. Enter the key and resume.");
       let response: Response;
       try {
-        response = await fetch(wire.url, { method: "POST", headers: { "content-type": "application/json", ...wire.headers(key) }, body, signal: timeout.signal });
+        // Not fetch: fetch ends a call after 300 seconds of silence, whatever the time limit of the run. See longPost.ts.
+        response = await longPost(wire.url, { headers: { "content-type": "application/json", ...wire.headers(key) }, body, signal: timeout.signal });
       } catch (error) {
         const stopped = aborted();
         if (stopped) throw stopped;

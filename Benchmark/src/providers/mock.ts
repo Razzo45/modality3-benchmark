@@ -17,6 +17,12 @@
  *   mock-media-missing as mock-media, and the first spoken-line reply names no voice, which the speech generator needs; the repair request names one
  *   mock-media-refused as mock-media, and the first picture reply is one the generator refuses; the repair request is accepted
  *   mock-media-down    as mock-media, and the picture generator fails like an outage, so the run stops as the platform's fault
+ *
+ * In a Modality 3 run (the model writes programs) the same ids walk the same story with programs:
+ * turn 1 writes the page, turn 2 patches it, turn 3 says final. Three more ids are for that kind of run only:
+ *   mock-program-error the first program throws; the model is shown the error and its next program works
+ *   mock-program-empty no program ever writes a file, so the run stops on turn 1 with nothing delivered
+ *   mock-program-png   delivers a PNG drawn with sharp instead of a page, and looks at it with show()
  */
 import { ModelCallError } from "./errors";
 import type { ModelClient, ModelReply, ModelRequest, ModelSpec } from "./types";
@@ -166,6 +172,29 @@ function assessment(metUpTo: number, turnsToFinal: number) {
   };
 }
 
+/** One reply of a Modality 3 run. `last` is what the platform said last: a turn's opening, or a program's result. */
+function programReply(mode: string, turn: number, last: string): Record<string, unknown> {
+  const afterProgram = /PROGRAM RESULT|^REFUSED/m.test(last);
+  const run = (program: string, extra: Record<string, unknown> = {}) => ({ action: "run", program, ...extra });
+  const head = `const fs = require("fs");\nconst path = require("path");\nconst file = path.join(DELIVERABLES, "index.html");\n`;
+  if (mode === "mock-program-empty") return run(`console.log("this program writes nothing");`);
+  if (turn === 1) {
+    if (mode === "mock-program-error" && !afterProgram) return run(`${head}fs.writeFileSync(path.join(DELIVERABLES, "missing-folder", "index.html"), "x");`);
+    if (afterProgram && !/stopped with an error|\(none\)\n\nOTHER FILES/.test(last)) return { action: "done" };
+    if (mode === "mock-program-png") {
+      return run(`const sharp = require("sharp");\nconst path = require("path");\nconst out = path.join(DELIVERABLES, "mark.png");\nconst svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#00604D"/><circle cx="320" cy="180" r="90" fill="#FF9E0B"/></svg>';\nawait sharp(Buffer.from(svg)).png().toFile(out);\nconst meta = await sharp(out).metadata();\nconsole.log("wrote", meta.width, "x", meta.height);\nawait show(out);`);
+    }
+    return run(`${head}fs.writeFileSync(file, ${JSON.stringify(PAGE)});\nconsole.log("wrote", file, fs.statSync(file).size, "bytes");`);
+  }
+  if (afterProgram) return { action: "done" };
+  if (turn === 2 && mode !== "mock-program-png") {
+    const patch = `${head}let page = fs.readFileSync(file, "utf8");\nconst swaps = ${JSON.stringify([["<title>Pomegranite cross-section</title>", "<title>Pomegranate cross-section</title>"], [FPS_OLD, FPS_NEW]])};\nfor (const [from, to] of swaps) { if (!page.includes(from)) throw new Error("not found: " + from.slice(0, 40)); page = page.replace(from, to); }\nfs.writeFileSync(file, page);\nconsole.log("patched");`;
+    return run(patch, { assessment: assessment(4, 1) });
+  }
+  if (mode === "mock-no-final") return run(`console.log("looking again, changing nothing");`, { assessment: assessment(6, 1) });
+  return { action: "final", assessment: assessment(6, 0) };
+}
+
 function lastUserText(request: ModelRequest): string {
   const turn = [...request.turns].reverse().find((item) => item.role === "user");
   return (turn?.parts ?? []).map((part) => (part.type === "text" ? part.text : "")).join("\n");
@@ -254,6 +283,21 @@ export function createMockClient(spec: ModelSpec, getKey: () => string): ModelCl
       }
       return { text: JSON.stringify({ assessment: assessment(6, 0), status: "FINAL", edits: [] }), stop: "stop" };
     }
+    if (step === "program") {
+      if (mode === "mock-cutoff" && turn === 1) {
+        // The reply that carries the whole page stops at the output limit, half-way through the program, and is continued.
+        const continuing = /stopped early/i.test(lastUserText(request));
+        const opening = [...request.turns].reverse().find((item) => item.role === "user" && !item.parts.some((part) => part.type === "text" && /stopped early/i.test(part.text)));
+        const before = (opening?.parts ?? []).map((part) => (part.type === "text" ? part.text : "")).join("\n");
+        const full = JSON.stringify(programReply(mode, turn, before));
+        if (!/PROGRAM RESULT/.test(before)) {
+          const cut = Math.floor(full.length / 2);
+          return continuing ? { text: full.slice(cut), stop: "stop" } : { text: full.slice(0, cut), stop: "length" };
+        }
+        return { text: full, stop: "stop" };
+      }
+      return { text: JSON.stringify(programReply(mode, turn, lastUserText(request))), stop: "stop" };
+    }
     throw new ModelCallError("bad_request", `The mock model does not know the step "${step}".`);
   };
 
@@ -261,6 +305,7 @@ export function createMockClient(spec: ModelSpec, getKey: () => string): ModelCl
     spec,
     describe: (request) => ({
       model: spec.modelId,
+      ...(request.phase ? { phase: request.phase } : {}),
       system: request.system,
       turns: request.turns.map((turn) => ({
         role: turn.role,

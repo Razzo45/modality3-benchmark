@@ -42,7 +42,7 @@ function wireParts(parts: Part[], sendImages: boolean, forRecord: boolean): Wire
 }
 
 export function buildBody(spec: ModelSpec, request: ModelRequest, forRecord = false): Record<string, unknown> {
-  const s = settingsOf(spec);
+  const s = settingsOf(spec, request);
   const messages: Array<{ role: string; content: WireContent }> = [];
   if (request.system.trim()) messages.push({ role: "system", content: request.system });
   for (const turn of request.turns) {

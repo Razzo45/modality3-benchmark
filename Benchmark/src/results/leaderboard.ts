@@ -44,6 +44,7 @@ export function settingsLabel(settings: Partial<HarnessSettings> | undefined): s
   if (typeof settings.temperature === "number") bits.push(`temperature ${settings.temperature}`);
   if (settings.reasoningEffort) bits.push(`effort ${settings.reasoningEffort}`);
   if (settings.thinkingLevel) bits.push(`thinking ${settings.thinkingLevel}`);
+  if (settings.planThinking || settings.buildThinking) bits.push(`thinking ${settings.planThinking ?? "default"} to plan, ${settings.buildThinking ?? "default"} to build`);
   if (typeof settings.thinkingBudget === "number") bits.push(`thinking budget ${settings.thinkingBudget}`);
   if (settings.verbosity) bits.push(`verbosity ${settings.verbosity}`);
   if (settings.jsonMode) bits.push("JSON");
@@ -114,7 +115,8 @@ export function leaderboard(version: string, opts?: { runsDir?: string; packsRoo
         date: run.createdAt,
         modelId: run.model.modelId,
         api: run.model.api,
-        settingsLabel: settingsLabel(run.model.settings),
+        // The two ways of making files are different tests, so a row says which one it was.
+        settingsLabel: `${run.generator ? "Modality 3 (programs) · " : ""}${settingsLabel(run.model.settings)}`,
         headline: median(numbers),
         mean: numbers.length ? numbers.reduce((sum, value) => sum + value, 0) / numbers.length : null,
         provisional: tasks.some((task) => task.provisional),

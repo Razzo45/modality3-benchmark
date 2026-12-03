@@ -58,6 +58,12 @@ export interface ModelRequest {
   /** Ask the API for a JSON reply where it has such a mode. */
   json: boolean;
   maxOutputTokens?: number;
+  /**
+   * What kind of thinking the call is: "plan" for deciding what to make and for judging its
+   * own work, "build" for writing a file or a program. It picks which of the run's two
+   * thinking settings (planThinking, buildThinking) the call is sent with.
+   */
+  phase?: "plan" | "build";
   /** Shown on the run page and in the call log. */
   label: string;
   meta: CallMeta;
@@ -143,6 +149,14 @@ export interface HarnessSettings {
   thinkingBudget: number | null;
   /** Gemini only: generationConfig.thinkingConfig.thinkingLevel. */
   thinkingLevel: string | null;
+  /**
+   * How hard the model thinks on a planning call (its checks, its plan, inspecting its work) and on a
+   * building call (writing a file or a program). One word, such as "medium" and "low". When set, it is
+   * sent in place of reasoningEffort and thinkingLevel for calls of that kind: as thinkingLevel in
+   * capitals to Gemini, as the effort in small letters to the other three APIs. Empty sends nothing.
+   */
+  planThinking: string | null;
+  buildThinking: string | null;
   /** Merged into every request body last, field by field, for any setting the form lacks. */
   extraBody: Record<string, unknown>;
 }
@@ -169,6 +183,8 @@ export const DEFAULT_SETTINGS: HarnessSettings = {
   thinkingType: null,
   thinkingBudget: null,
   thinkingLevel: null,
+  planThinking: null,
+  buildThinking: null,
   extraBody: {},
 };
 

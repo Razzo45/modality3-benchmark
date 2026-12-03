@@ -34,7 +34,7 @@ function pdfData(part: FilePart, forRecord: boolean): string {
 }
 
 export function buildAnthropicBody(spec: ModelSpec, request: ModelRequest, forRecord = false): Record<string, unknown> {
-  const s = settingsOf(spec);
+  const s = settingsOf(spec, request);
   const messages: Array<{ role: "user" | "assistant"; content: string | Block[] }> = [];
   for (const turn of request.turns) {
     if (turn.role === "assistant") {

@@ -110,6 +110,8 @@ export function parseModelSpec(raw: unknown): ModelSpec {
     thinkingType: word(s.thinkingType, "The thinking type"),
     thinkingBudget: budget,
     thinkingLevel: word(s.thinkingLevel, "The thinking level"),
+    planThinking: word(s.planThinking, "The thinking while planning"),
+    buildThinking: word(s.buildThinking, "The thinking while building"),
     extraBody,
   };
   return { api, baseUrl, modelId, settings };

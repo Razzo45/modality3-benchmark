@@ -374,6 +374,40 @@ Request limits, from each provider's documentation, checked before anything is s
 Gemini's 20 MB covers everything sent in one request. A task whose attached files and
 screenshots exceed it would need Google's File API, which this version does not use.
 
+## Modality 3: the model writes programs
+
+The run form's "How the model makes its files" chooses between two ways. Both use the same
+checks, turns, call log, retry, views and judge; only the way a file comes to exist differs.
+
+- **Composition**: the model writes a description (JSON) and the platform builds the files.
+- **Modality 3**: the model writes Node programs. The platform runs each one and replies with
+  the exit status, everything it printed, and the files now in its `deliverables` folder. The
+  model then writes the next program or says the turn is done. A turn is at most 12 programs.
+
+What a program has (`src/modality3/instructions.ts` is the text every model is given):
+
+- A working folder (`runs/<run>/<task>/work`) kept between programs and turns. What is in
+  `work/deliverables` when a turn ends is copied to `turn-N/out`, opened, and shown back on
+  the next turn. A folder with an `index.html` is one website and is delivered as a zip.
+- Node's own modules and four packages the platform already has: sharp, pptxgenjs, pdf-lib, jszip.
+- Helpers: `show(file)` (see a file as it will be shown), `generateImage`, `generateVideo`,
+  `generateSpeech` (the platform's fixed generators, with their costs in the media ledger),
+  `ffmpeg` and `ffprobe`, and `craft(engine, outFile)` with `craftCommands(engine, search)` for
+  the eight Craft programs. Craft commands are looked up by search, with their whole parameter
+  text; the list is not pasted into the prompt.
+- No network, no other processes, and writes inside the working folder only (`src/modality3/guard.cjs`).
+  These limits stop mistakes. They are not a security boundary.
+
+A turn that ends with an empty `deliverables` folder is not a finished turn: the model is told,
+and a turn 1 that delivers nothing in 12 programs stops the run with "no_files". Each program
+and its output are kept as `turn-N/step-K.program.js` and `step-K.output.txt`.
+
+The Craft programs live outside git at `C:\Modality3\engines` (`BENCH_CRAFT_DIR` names another
+folder). How each is driven was carried over from `C:\Modality3\sandbox\engines.mjs` unchanged.
+
+The mock model walks a Modality 3 run too. Extra ids for it: `mock-program-error`,
+`mock-program-empty`, `mock-program-png`.
+
 ## The run folder
 
 `runs/<run id>/run.json` holds the model, the settings, the versions and the judge.

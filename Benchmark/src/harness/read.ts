@@ -67,7 +67,7 @@ function callsIn(dir: string, prefix: string): TurnView["calls"] {
   const stems = [...new Set(names.filter((name) => name.endsWith(".request.json")).map((name) => name.slice(0, -".request.json".length)))];
   const order = (stem: string) => {
     const base = stem.split(".")[0]!;
-    const rank = base === "criteria" ? 0 : base === "plan" ? 1 : base === "briefs" ? 2 : base.startsWith("file-") ? 3 + Number(base.slice(5)) / 1000 : 9;
+    const rank = base === "criteria" ? 0 : base === "plan" ? 1 : base === "briefs" ? 2 : base.startsWith("file-") ? 3 + Number(base.slice(5)) / 1000 : base.startsWith("step-") ? 5 + Number(base.slice(5)) / 1000 : 9;
     return rank + (stem.includes(".repair") ? 0.0005 : 0) + (Number(stem.match(/\.cont-(\d+)$/)?.[1] ?? 0) / 100000);
   };
   return stems
