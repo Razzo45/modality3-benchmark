@@ -2,7 +2,10 @@
  * The autorater. Grades Precise Boolean statements against a frozen observation:
  * the considered deliverable(s) and only the inputs that statement required.
  *
- * Ported from gdp, src/lib/engines/autorater.ts at commit 7722d45 (committed code).
+ * Ported from gdp, src/lib/engines/autorater.ts at commit 7722d45 (committed code), then brought
+ * up to gdp commit 33db3d6: video and sound are graded at medium thinking, a Yes to a
+ * whole-deliverable claim about them must cite a moment, and a grade that calls an attached
+ * source file truncated or missing is not accepted.
  * Unchanged from gdp: the system instructions for grading and for the defect
  * inventory, the answer shapes, the statements block and its repeat after the
  * evidence, the inventory relevance filter, the evidence acceptance check, and the
@@ -99,7 +102,7 @@ const Verdicts = AutorateVerdicts;
 
 const Inventory = z.object({ defects: z.array(z.string()).max(18) });
 
-/** Gemini 3 ignores a token budget above 0 and thinks HIGH; LOW is the bound. */
+/** Gemini 3 ignores a token budget above 0 and thinks HIGH. Archives, HTML, and stills stay LOW so the verdict JSON still fits. */
 export const AUTORATE_THINKING_LEVEL = 'LOW' as const;
 /** First ping and the one solo retry share this so the JSON verdict still fits after thinking. */
 export const AUTORATE_OUTPUT_TOKENS = 8192;
@@ -186,6 +189,9 @@ Rules:
   the file is clean.
 - A file marked NOT ATTACHED cannot support a Yes on a statement that depends on
   that file; answer No and say why.
+- Source files may arrive as several "part N/M" text blocks; together they are the
+  whole file. Do not say a listed CONSIDERED OUTPUT was truncated or not attached
+  unless a NOT ATTACHED line names that file.
 - FILE FACTS are authoritative for file size, slide/page counts, packaged aspect, fonts,
   embedded-media presence, embedded-picture stretch or squash (Pictures lines), duration, codec, channel layout, loudness, peak/RMS
   level, left-right channel level difference, clipping, silence gaps, stereo
@@ -313,6 +319,17 @@ export function inventoryRelevantTo(statements: Pick<GradeStatement, 'statement'
 
 const META_NO_STATEMENT = /no numbered (affirmative )?statements|contains no numbered statements/i;
 const CANNOT_VERIFY = /cannot verify|does not show|not (shown|visible|displayed)|static screenshot|no (screenshot|still|frame)/i;
+const CLAIMS_UNATTACHED_OR_TRUNCATED =
+  /(styles\.css|index\.html|stylesheet|html source|html file).{0,80}not (provided|attached)|not (provided|attached).{0,80}(styles\.css|index\.html|stylesheet)|truncated html|html[^.!?]{0,80}truncated|truncated (html|source|markup)/i;
+
+function observationMarksUnattached(files: { outputs: PreparedFile[]; inputs: PreparedFile[] }): boolean {
+  for (const file of [...files.outputs, ...files.inputs]) {
+    for (const part of file.parts) {
+      if (typeof part === 'string' && /NOT ATTACHED/i.test(part)) return true;
+    }
+  }
+  return false;
+}
 
 function sharesClaimToken(statement: string, evidence: string): boolean {
   const claim = inventoryTokens(statement);
@@ -423,10 +440,47 @@ function gradeCallParts(
   return [asked, ...evidenceParts(files, taskContext, inventory, allOutputs, briefs), after, asked];
 }
 
-function acceptVerdict(statement: GradeStatement, evidence: string, files: { outputs: PreparedFile[]; inputs: PreparedFile[] }, firstPing: boolean): boolean {
+function fileOnTimeline(file: PreparedFile): boolean {
+  if (file.parts.some((part) => typeof part !== 'string' && 'mime' in part && (part.mime.startsWith('video/') || part.mime.startsWith('audio/')))) return true;
+  return /\.(mp4|m4v|mov|webm|mkv|mp3|wav|m4a|aac|flac|ogg|aiff)$/i.test(file.name);
+}
+
+function timelineObservation(files: { outputs: PreparedFile[]; inputs: PreparedFile[] }): boolean {
+  return files.outputs.some(fileOnTimeline) || files.inputs.some(fileOnTimeline);
+}
+
+/** Video and audio need a closer look. HIGH empties the verdict JSON against the output cap. */
+function gradeThinkingLevel(files: { outputs: PreparedFile[]; inputs: PreparedFile[] }): 'LOW' | 'MEDIUM' {
+  return timelineObservation(files) ? 'MEDIUM' : AUTORATE_THINKING_LEVEL;
+}
+
+const WHOLE_DELIVERABLE = /\bat all times\b|\bfree of\b|\bcontains no\b|\brather than\b|\binstead of\b|\bwithout\b/i;
+const WHOLE_QUANTIFIER = /\b(?:all|every|any)\b/i;
+const WHOLE_SCOPE = /\b(?:depicted|depictions|included|across|throughout)\b/i;
+
+function wholeDeliverableClaim(statement: string): boolean {
+  return WHOLE_DELIVERABLE.test(statement) || (WHOLE_QUANTIFIER.test(statement) && WHOLE_SCOPE.test(statement));
+}
+
+function citesInspection(evidence: string): boolean {
+  if (/\b\d{1,2}:\d{2}(?::\d{2})?\b/.test(evidence)) return true;
+  if (/\b(?:pages?|slides?|frames?)\s+\d+/i.test(evidence)) return true;
+  if (/\b(?:at|from|between|around|near)\s+\d+(?:\.\d+)?\s*(?:s|sec|secs|seconds)\b/i.test(evidence)) return true;
+  return /['‘“"][^'’”"\n]{3,}['’”"]/.test(evidence);
+}
+
+const UNCITED_TIMELINE_YES = 'The grade did not cite a moment, page, or quoted check, so this whole-deliverable claim is not a Yes.';
+
+function timelineYesNeedsCitation(statement: string, evidence: string, answer: string, files: { outputs: PreparedFile[]; inputs: PreparedFile[] }): boolean {
+  return answer === 'Yes' && timelineObservation(files) && wholeDeliverableClaim(statement) && !citesInspection(evidence);
+}
+
+function acceptVerdict(statement: GradeStatement, evidence: string, answer: string, files: { outputs: PreparedFile[]; inputs: PreparedFile[] }, firstPing: boolean): boolean {
   if (!evidence) return false;
+  if (timelineYesNeedsCitation(statement.statement, evidence, answer, files)) return false;
   if (!firstPing) return true;
   if (META_NO_STATEMENT.test(evidence)) return false;
+  if (!observationMarksUnattached(files) && CLAIMS_UNATTACHED_OR_TRUNCATED.test(evidence)) return false;
   if (!fatObservation(files)) return true;
   return evidenceGradesStatement(statement.statement, evidence);
 }
@@ -614,7 +668,7 @@ export async function gradeStatements(input: GradeInput): Promise<GradeResult> {
           jsonSchema: VERDICTS_JSON_SCHEMA,
           temperature,
           maxOutputTokens: AUTORATE_OUTPUT_TOKENS,
-          thinkingLevel: AUTORATE_THINKING_LEVEL,
+          thinkingLevel: gradeThinkingLevel(files),
           seed: input.seed,
           signal: input.signal,
         });
@@ -623,7 +677,15 @@ export async function gradeStatements(input: GradeInput): Promise<GradeResult> {
         if (!verdict) throw new JudgeError("invalid_output", "The judge returned no verdict for the statement.");
         const evidence = verdict.evidence.trim();
         if (!evidence) throw new JudgeError("invalid_output", "The judge returned a verdict with no evidence.");
-        if (!acceptVerdict(statement, evidence, files, attempt === 1)) throw new JudgeError("invalid_output", "The judge's evidence did not address the statement.");
+        // gdp at 33db3d6: a Yes to a whole-deliverable claim about video or sound that cites no moment is asked again once, then recorded as No.
+        if (attempt > 1 && timelineYesNeedsCitation(statement.statement, evidence, verdict.answer, files)) {
+          result.answers[id] = false;
+          result.evidence[id] = UNCITED_TIMELINE_YES;
+          delete result.errors[id];
+          await input.onStatement?.(result, id);
+          return;
+        }
+        if (!acceptVerdict(statement, evidence, verdict.answer, files, attempt === 1)) throw new JudgeError("invalid_output", "The judge's evidence did not address the statement.");
         result.answers[id] = verdict.answer === "Yes";
         result.evidence[id] = evidence;
         delete result.errors[id];
@@ -657,3 +719,7 @@ function record(result: GradeResult, response: { usage: { promptTokens: number; 
   const provider = response.provider ?? "unknown";
   result.providers[provider] = (result.providers[provider] ?? 0) + 1;
 }
+
+/** For the tests: the two rules taken from gdp after 7722d45. */
+export const gradeThinkingFor = gradeThinkingLevel;
+export const uncitedTimelineYes = timelineYesNeedsCitation;

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RunView as RunData, TaskView, TurnView } from "@/harness/read";
+import { kindScores } from "@/judge/kinds";
 import { settingsSent } from "@/providers/describe";
 import { londonTime } from "../../time";
 
@@ -469,6 +470,40 @@ function Score({ data, task, refresh }: { data: Loaded; task: TaskView; refresh:
           ))}
         </tbody>
       </table>
+      <h3>By kind of statement</h3>
+      <table className="grid">
+        <thead>
+          <tr>
+            <th>Kind</th>
+            <th className="num">Statements</th>
+            <th className="num">Middle pass</th>
+            {score.passes.map((pass) => (
+              <th className="num" key={pass.pass}>
+                Pass {pass.pass}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {kindScores(score.statements).map((row) => (
+            <tr key={row.kind}>
+              <td>{row.kind}</td>
+              <td className="num">{row.statements}</td>
+              <td className="num">
+                <b>{pct(row.score)}</b>
+              </td>
+              {row.passes.map((value, index) => (
+                <td className="num" key={index}>
+                  {pct(value)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="small muted" style={{ marginTop: 6 }}>
+        The same answers as the score above, taken apart: Format is what the file is, Content is what it holds and does, Craft is how it looks. The task score is not changed by this table.
+      </p>
       <p className="small muted" style={{ marginTop: 10 }}>
         Each pass asks every rubric statement in its own call. A pass score is Yes answers out of answered statements. The task score is the middle pass.
         {score.provisional ? " Some statements have no answer, so they were left out of their pass and the score is provisional until they are judged again." : ""}
