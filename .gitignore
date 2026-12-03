@@ -9,4 +9,5 @@
 **/.next/
 **/.cache/
 **/.test-tmp/
-**/runs/
+/Benchmark/runs/
+/Modality3/runs/

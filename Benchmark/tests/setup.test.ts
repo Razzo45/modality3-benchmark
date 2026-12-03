@@ -19,6 +19,13 @@ describe("the setup check", () => {
     const browser = report.items.find((item) => item.id === "browser")!;
     expect(browser.arrives).toBe("npm install");
     expect(browser.detail).toMatch(/^Chrome \d+\.\d+\.\d+\.\d+, the version pinned by this app$/);
+    for (const id of ["photocraft", "vectorcraft", "filmcraft", "anicraft", "deckcraft", "wordcraft", "gridcraft", "pdfcraft"]) {
+      const cli = report.items.find((item) => item.id === id);
+      expect(cli?.ok, id).toBe(true);
+      expect(cli?.detail, id).toMatch(/-cli \d+\.\d+\.\d+/);
+      expect(cli?.detail, id).not.toMatch(/Not found/);
+    }
+    expect(report.items.find((item) => item.id === "pdfcraft")?.detail).toMatch(/Discord:/);
     // The tests never read .env.local, so the judge's key reads as not set, and that stops nothing.
     const key = report.items.find((item) => item.id === "judge-key")!;
     expect(key).toMatchObject({ ok: false, level: "optional" });

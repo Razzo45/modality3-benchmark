@@ -6,6 +6,10 @@
  * that each one actually works here. The few things npm cannot bring (Node itself, the
  * task files, the judge's key) are checked too, with what to do about each.
  *
+ * The eight Craft CLIs are the other exception. They are large programs, they stay on
+ * this machine, and they are not kept in git. This check runs each one and keeps the
+ * text it prints.
+ *
  * It runs when the app starts, on the Setup page, and before a run is accepted, so a
  * missing part is reported at once and not half-way through a run.
  */
@@ -20,6 +24,7 @@ import { findLibreOffice, libreOfficeVersion, officeToPdf, stopLibreOffice } fro
 import { taskContentDir } from "@/tasks";
 import { inspectPdf, pdfPrintFacts } from "@/views/pdfInspect";
 import { pdfRendererVersion, readPdf } from "@/views/pdfPages";
+import { CRAFT_CLIS, checkCraftClis, type CraftCliCheck } from "../../scripts/check-craft-clis.mjs";
 import { browserVersion, findBrowser } from "./browser";
 
 export interface SetupItem {
@@ -50,6 +55,9 @@ const firstLine = (error: unknown) => (error instanceof Error ? error.message : 
 type Probe = Omit<SetupItem, "ok" | "detail" | "fix"> & { run: () => Promise<{ ok: boolean; detail: string; fix?: string }> | { ok: boolean; detail: string; fix?: string } };
 
 const REINSTALL = 'Run "npm install" in the project folder.';
+
+/** Filled at the start of a check, so the eight CLI probes share one real run of each program. */
+let craftNow: CraftCliCheck[] = [];
 
 /** A one-page PDF with one line of text, small enough to keep here. */
 const TINY_PDF = [
@@ -324,11 +332,28 @@ const PROBES: Probe[] = [
       return { ok: true, detail: `Key set. ${which} This check does not call them, because each call is paid for.` };
     },
   },
+  ...CRAFT_CLIS.map((cli) => ({
+    id: cli.id,
+    name: `${cli.name} CLI`,
+    arrives: "this machine" as const,
+    neededFor: "The Modality 3 sandbox runs this program to build the files a task asks for.",
+    level: "required" as const,
+    run: () => {
+      const found = craftNow.find((item) => item.id === cli.id);
+      if (!found) return { ok: false, detail: "No response was recorded.", fix: "Run node scripts/check-craft-clis.mjs in the Benchmark folder." };
+      return found.ok ? { ok: true, detail: found.response } : { ok: false, detail: found.response, fix: found.fix ?? undefined };
+    },
+  })),
 ];
 
 let last: Promise<SetupReport> | null = null;
 
 async function runAll(): Promise<SetupReport> {
+  try {
+    craftNow = checkCraftClis();
+  } catch (error) {
+    craftNow = CRAFT_CLIS.map((cli) => ({ ...cli, ok: false, response: firstLine(error), fix: "Run node scripts/check-craft-clis.mjs in the Benchmark folder." }));
+  }
   const items: SetupItem[] = [];
   for (const { run, ...about } of PROBES) {
     let result: Awaited<ReturnType<Probe["run"]>>;

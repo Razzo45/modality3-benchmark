@@ -14,7 +14,7 @@ export default async function SetupPage() {
       </p>
       <h1>Setup</h1>
       <p className="muted">
-        Everything the app depends on, checked just now ({londonTime(report.at)}). The programs arrive with <span className="mono">npm install</span>; nothing is installed separately. Reload this page to check again.
+        Everything the app depends on, checked just now ({londonTime(report.at)}). Most programs arrive with <span className="mono">npm install</span>. The eight Craft CLIs stay on this machine, are not kept in git, and are run by this check. Reload this page to check again.
       </p>
 
       {report.ok ? (
