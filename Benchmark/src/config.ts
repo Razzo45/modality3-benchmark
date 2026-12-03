@@ -11,7 +11,7 @@ export const DEFAULT_TURNS = 3;
 export const JUDGE_PASSES = 3;
 /** One try plus this many retries per rubric statement, then a recorded error. */
 export const JUDGE_RETRIES = 5;
-export const DEFAULT_JUDGE_MODEL = "qwen/qwen3.8-omni-flash";
+export const DEFAULT_JUDGE_MODEL = "qwen/qwen4-max";
 /** The one provider OpenRouter serves the judge model from. Pinned, with no fallback to another. */
 export const DEFAULT_JUDGE_PROVIDER = "alibaba";
 export const JUDGE_TEMPERATURE = 0.2;
