@@ -23,6 +23,7 @@
  *   mock-program-error the first program throws; the model is shown the error and its one corrected program works
  *   mock-program-empty neither the program nor its correction writes a file, so the run stops on turn 1 with nothing delivered
  *   mock-program-png   delivers a PNG drawn with sharp instead of a page, and says FINAL on turn 2
+ *   mock-page-error    the first page throws in the browser; the model is shown the console error and its corrected page loads cleanly
  */
 import { ModelCallError } from "./errors";
 import type { ModelClient, ModelReply, ModelRequest, ModelSpec } from "./types";
@@ -174,7 +175,7 @@ function assessment(metUpTo: number, turnsToFinal: number) {
 
 /** The program of one turn of a Modality 3 run: the reply is the program's text itself. `last` is what the platform said last. */
 function programText(mode: string, turn: number, last: string): string {
-  const fixing = /You may send one corrected program/.test(last);
+  const fixing = /You may send one corrected reply/.test(last);
   const head = `const fs = require("fs");\nconst path = require("path");\nconst file = path.join(DELIVERABLES, "index.html");\n`;
   if (mode === "mock-program-empty") return `console.log("this program writes nothing");`;
   if (mode === "mock-program-png") {
@@ -182,7 +183,11 @@ function programText(mode: string, turn: number, last: string): string {
   }
   if (turn === 1) {
     if (mode === "mock-program-error" && !fixing) return `${head}fs.writeFileSync(path.join(DELIVERABLES, "missing-folder", "index.html"), "x");`;
-    return `${head}fs.writeFileSync(file, ${JSON.stringify(PAGE)});\nconsole.log("wrote", file, fs.statSync(file).size, "bytes");`;
+    // The page goes as itself, in a file block; the program only checks it.
+    // The page of mock-page-error loads nothing from the network, so its check does not depend on this machine's connection.
+    const plain = (script: string) => `<!DOCTYPE html>\n<html lang="en">\n<head><meta charset="utf-8"><title>Pomegranate</title></head>\n<body>\n<h1>Pomegranate</h1>\n<p id="out">${"A plain page that stands in for the fruit. ".repeat(30)}</p>\n<script>\n  const label = \`seed \${7}\`;\n  ${script}\n  document.getElementById("out").textContent += label;\n</script>\n</body>\n</html>\n`;
+    const page = mode === "mock-page-error" ? plain(fixing ? "" : "notDefinedAnywhere();") : PAGE;
+    return `=== FILE: deliverables/index.html ===\n${page}=== END FILE ===\n=== PROGRAM ===\n${head}if (fs.statSync(file).size < 1000) throw new Error("the page is too small");\nconsole.log("checked", fs.statSync(file).size, "bytes");\n=== END PROGRAM ===\n`;
   }
   if (turn > 2) return `console.log("looked again, changed nothing");`;
   return `${head}let page = fs.readFileSync(file, "utf8");\nconst swaps = ${JSON.stringify([["<title>Pomegranite cross-section</title>", "<title>Pomegranate cross-section</title>"], [FPS_OLD, FPS_NEW]])};\nfor (const [from, to] of swaps) { if (!page.includes(from)) throw new Error("not found: " + from.slice(0, 40)); page = page.replace(from, to); }\nfs.writeFileSync(file, page);\nconsole.log("patched");`;

@@ -380,16 +380,23 @@ The run form's "How the model makes its files" chooses between two ways. Both us
 checks, turns, call log, retry, views and judge; only the way a file comes to exist differs.
 
 - **Composition**: the model writes a description (JSON) and the platform builds the files.
-- **Modality 3**: the model writes a Node program, the platform runs it, and the files it
-  wrote are the work. A turn has a fixed shape, so every model gets the same number of chances:
-  turn 1 is a plan (JSON) and then one program; a later turn is an inspection of the delivered
-  files (JSON, FINAL or REVISE) and then one program. A program that stops with an error, or
-  leaves nothing to deliver, is shown to the model once and may be corrected once, which is the
-  allowance the composition loop gives a reply that cannot be built. A reply cut off at the
-  output limit is continued; that is the same reply, not another chance.
+- **Modality 3**: the model sends its files as themselves and, where a file needs code to
+  make, one Node program. The platform writes each file to disk exactly as sent and runs the
+  program. A turn has a fixed shape, so every model gets the same number of chances: turn 1 is
+  a plan (JSON) and then one reply with the work; a later turn is an inspection of the
+  delivered files (JSON, FINAL or REVISE) and then one reply. A reply fails when its program
+  stops with an error, when nothing is delivered, or when a delivered page reports a console
+  error or cannot be opened in the platform's browser. A failed reply is shown to the model
+  once and may be corrected once, which is the allowance the composition loop gives a reply
+  that cannot be built. A reply cut off at the output limit is continued; that is the same
+  reply, not another chance.
 
-The program is the reply's whole text, not a JSON string: a page inside a program inside JSON
-needs every quote and line break escaped twice, and a live run showed models getting that wrong.
+The work is not sent as JSON and a text file is not sent inside a program. A live run showed
+why: a page inside a program has to be quoted, the model's first program broke on its own
+quote marks, and it then wrote the whole page as two thousand quoted strings. A file block
+(`=== FILE: deliverables/index.html ===` ... `=== END FILE ===`) carries the file with nothing
+escaped. A page is not held to its console errors when a request from it got no answer at all
+on this machine, since that is the network and not the page.
 
 What a program has (`src/modality3/instructions.ts` is the text every model is given):
 
@@ -406,8 +413,8 @@ What a program has (`src/modality3/instructions.ts` is the text every model is g
   These limits stop mistakes. They are not a security boundary.
 
 A turn 1 whose program and correction deliver nothing stops the run with "no_files". Each
-program and its output are kept as `turn-N/program.js` and `program.output.txt` (and
-`program-fix.*` for a correction).
+reply and what happened are kept as `turn-N/program.reply.txt`, `program.js` (its program
+block), `program.output.txt` and `program.result.json` (and `program-fix.*` for a correction).
 
 The Craft programs live outside git at `C:\Modality3\engines` (`BENCH_CRAFT_DIR` names another
 folder). How each is driven was carried over from `C:\Modality3\sandbox\engines.mjs` unchanged.

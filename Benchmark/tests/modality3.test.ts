@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { programOf, stitchProgram } from "@/harness/programTurns";
+import { parseDelivery, programOf, stitchProgram } from "@/harness/programTurns";
 import { describeRun } from "@/harness/read";
 import { resumeRun, startRun, waitFor } from "@/harness/run";
 import { readRun, taskDir, type ErrorFile, type FinalFile } from "@/harness/store";
@@ -126,7 +126,11 @@ describe("a Modality 3 run", () => {
       // The plan and the inspections are planning calls; the programs are building calls and are not asked for as JSON.
       const body = (rel: string) => readJson<{ body: { phase?: string } }>(at(id, rel))!.body;
       expect([body("turn-1/plan.request.json").phase, body("turn-1/program.request.json").phase, body("turn-2/inspect.request.json").phase, body("turn-2/program.request.json").phase]).toEqual(["plan", "build", "plan", "build"]);
-      // The program is kept as the model wrote it: plain text, run as it is.
+      // The page was sent as itself in a file block and written as sent; the program only checked it.
+      expect(readJson<{ wrote: { path: string; bytes: number }[] }>(at(id, "turn-1/program.result.json"))!.wrote).toMatchObject([{ path: "deliverables/index.html" }]);
+      const reply = fs.readFileSync(at(id, "turn-1/program.reply.txt"), "utf8");
+      const sent = reply.slice(reply.indexOf("===\n") + 4, reply.indexOf("=== END FILE ==="));
+      expect(fs.readFileSync(at(id, "turn-1/out/index.html"), "utf8")).toBe(sent);
       expect(fs.readFileSync(at(id, "turn-1/program.js"), "utf8").startsWith('const fs = require("fs");')).toBe(true);
     },
     LONG,
@@ -158,11 +162,11 @@ describe("a Modality 3 run", () => {
       expect(first.failed).toBe(true);
       expect(first.told).toContain("stopped with an error");
       expect(first.told).toContain("ENOENT");
-      expect(first.told).toContain("You may send one corrected program. It is the last one this turn.");
+      expect(first.told).toContain("You may send one corrected reply. It is the last one this turn.");
       const fix = readJson<{ failed: boolean; told: string }>(at(id, "turn-1/program-fix.result.json"))!;
       expect(fix.failed).toBe(false);
-      expect(fix.told).toMatch(/index\.html {2}[\d,]+ bytes {2}\(new by this program\)/);
-      expect(readJson<{ edits: number; note: string }>(at(id, "turn-1/outcome.json"))).toMatchObject({ edits: 2, note: "The first program failed; the corrected program ran to its end." });
+      expect(fix.told).toMatch(/index\.html {2}[\d,]+ bytes {2}\(new by this reply\)/);
+      expect(readJson<{ edits: number; note: string }>(at(id, "turn-1/outcome.json"))).toMatchObject({ edits: 2, note: "The first reply failed; the corrected reply worked." });
     },
     LONG,
   );
@@ -197,6 +201,42 @@ describe("a Modality 3 run", () => {
     },
     LONG,
   );
+
+  it(
+    "opens a delivered page in the browser, and a page that throws there is corrected within the turn",
+    async () => {
+      const id = await start("mock-page-error", 1);
+      expect(readRun(id)!.status).toBe("done");
+      const first = readJson<{ failed: boolean; exitCode: number; told: string; pageProblems: string[] }>(at(id, "turn-1/program.result.json"))!;
+      // The program ran to its end and the file was there. Only the browser showed the page was broken.
+      expect(first.exitCode).toBe(0);
+      expect(first.failed).toBe(true);
+      expect(first.pageProblems.join(" ")).toMatch(/notDefinedAnywhere/);
+      expect(first.told).toContain("PAGE CHECK");
+      expect(first.told).toContain("A page a person opens must load and run without errors.");
+      const fix = readJson<{ failed: boolean; pageProblems?: string[] }>(at(id, "turn-1/program-fix.result.json"))!;
+      expect(fix.failed).toBe(false);
+      expect(fix.pageProblems).toBeUndefined();
+      // The page's own back-ticks and ${} arrived untouched: nothing was escaped on the way.
+      expect(fs.readFileSync(at(id, "turn-1/out/index.html"), "utf8")).toContain("const label = `seed ${7}`;");
+    },
+    LONG,
+  );
+
+  it("reads a reply's blocks character for character", () => {
+    const page = "<script>\nconst a = `x ${1}`;\nconst b = 'it\\'s';\n// === not a marker ===\n</script>";
+    const reply = `=== FILE: deliverables/a.html ===\n${page}\n=== END FILE ===\n\n=== FILE: notes/src.svg ===\n<svg/>\n=== END FILE ===\n=== PROGRAM ===\nconsole.log("=== FILE: x ===");\n=== END PROGRAM ===\n`;
+    const read = parseDelivery(reply);
+    expect(read.files).toEqual([{ path: "deliverables/a.html", content: `${page}\n` }, { path: "notes/src.svg", content: "<svg/>\n" }]);
+    expect(read.program).toBe('console.log("=== FILE: x ===");');
+    // Windows line breaks in the reply stay inside the content and do not leak from the marker lines.
+    expect(parseDelivery("=== FILE: a.txt ===\r\none\r\ntwo\r\n=== END FILE ===\r\n").files).toEqual([{ path: "a.txt", content: "one\r\ntwo\r\n" }]);
+    // A block left open ends where the next starts, or at the end of the reply.
+    expect(parseDelivery("=== FILE: a.txt ===\none\n=== FILE: b.txt ===\ntwo").files).toEqual([{ path: "a.txt", content: "one\n" }, { path: "b.txt", content: "two\n" }]);
+    // A reply with no marker at all is one program.
+    expect(parseDelivery("console.log(1);")).toEqual({ files: [], program: "console.log(1);" });
+    expect(parseDelivery("=== FILE: a.txt ===\nx\n=== END FILE ===").program).toBeNull();
+  });
 
   it("takes a fence off a program and joins a continuation that overlaps or starts again", () => {
     expect(programOf("```js\nconsole.log(1);\n```")).toBe("console.log(1);");

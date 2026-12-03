@@ -4,8 +4,11 @@
  * A turn has a fixed shape, so every model gets the same number of chances:
  *   turn 1        the plan (JSON), then one program
  *   later turns   the inspection of its delivered files (JSON: FINAL or REVISE), then one program
- * A program that stops with an error, or leaves nothing to deliver, is shown to the model
- * once and may be corrected once. That is the same allowance the composition loop gives a
+ * The reply carries the work: text files as themselves, between marker lines, written to disk
+ * byte for byte, and one program for whatever needs code. Nothing the model writes into a file
+ * passes through a quoting layer of the platform's.
+ * A reply whose program stops with an error, that leaves nothing to deliver, or whose page does
+ * not open cleanly in the browser, is shown to the model once and may be corrected once. That is the same allowance the composition loop gives a
  * reply that cannot be built. A reply cut off at the output limit is continued; that is the
  * same reply, not another chance.
  *
@@ -78,16 +81,21 @@ const inspectSchema = z.object({
   lookups: lookupSchema,
 });
 
-/** One program of a turn, as it is kept: what the model wrote and what it was told happened. */
+/** One reply of a turn, as it is kept: what the model wrote and what it was told happened. */
 interface ProgramFile {
+  /** The whole reply: its file blocks and its program. */
   program: string;
+  /** The files the reply carried as themselves, as paths in the working folder. */
+  wrote?: { path: string; bytes: number }[];
+  /** What the browser reported for a delivered page: console errors, or that it could not be opened. */
+  pageProblems?: string[];
   result: string;
   /** What the model was told after it: the result, and on a failure the offer of one corrected program. */
   told: string;
   exitCode: number | null;
   timedOut: boolean;
   seconds: number;
-  /** True when the program stopped with an error, ran too long, or left nothing to deliver. */
+  /** True when the program stopped with an error, ran too long, left nothing to deliver, or a delivered page did not open cleanly. */
   failed: boolean;
 }
 
@@ -146,7 +154,7 @@ function tail(value: string, limit: number): string {
 }
 
 /** What the model is told after a program: what happened, and what is in its folders now. */
-async function resultText(kit: ProgramKit, ran: ProgramResult, before: Map<string, string>): Promise<string> {
+async function resultText(kit: ProgramKit, ran: ProgramResult, before: Map<string, string>, wrote: { path: string; bytes: number }[], hadProgram: boolean): Promise<string> {
   const dir = deliverablesDir(kit);
   const after = hashes(kit);
   const status = ran.timedOut
@@ -154,15 +162,18 @@ async function resultText(kit: ProgramKit, ran: ProgramResult, before: Map<strin
     : ran.exitCode === 0
       ? "0 (the program ran to its end)"
       : `${ran.exitCode ?? "none"} (the program stopped with an error)`;
-  const lines = ["PROGRAM RESULT", `Exit status: ${status}`, `Ran for ${ran.seconds} s`, "", "PRINTED (stdout):", tail(ran.stdout, 8000), "", "ERRORS (stderr):", tail(ran.stderr, 8000), ""];
+  const lines = ["RESULT OF YOUR REPLY", "", "FILES WRITTEN FROM YOUR REPLY, as you sent them:", ...(wrote.length ? wrote.map((file) => `  ${file.path}  ${count(file.bytes)} bytes`) : ["  (none)"]), ""];
+  if (hadProgram) lines.push("PROGRAM", `Exit status: ${status}`, `Ran for ${ran.seconds} s`, "", "PRINTED (stdout):", tail(ran.stdout, 8000), "", "ERRORS (stderr):", tail(ran.stderr, 8000), "");
+  else if (ran.exitCode !== 0) lines.push("PROBLEM:", tail(ran.stderr, 8000), "");
+  else lines.push("PROGRAM: none in this reply.", "");
   lines.push("FILES IN DELIVERABLES NOW:");
   if (!after.size) lines.push("  (none)");
   for (const [name, hash] of after) {
     const abs = path.join(dir, name);
     const change = !before.has(name) ? "new" : before.get(name) === hash ? "unchanged" : "changed";
-    lines.push(`  ${name}  ${count(fs.statSync(abs).size)} bytes${await pixelSize(abs)}  (${change} by this program)`);
+    lines.push(`  ${name}  ${count(fs.statSync(abs).size)} bytes${await pixelSize(abs)}  (${change} by this reply)`);
   }
-  for (const name of before.keys()) if (!after.has(name)) lines.push(`  ${name}  (removed by this program)`);
+  for (const name of before.keys()) if (!after.has(name)) lines.push(`  ${name}  (removed by this reply)`);
   const others = walk(workDir(kit)).filter((name) => !name.startsWith("deliverables/"));
   lines.push("", `OTHER FILES IN THE WORKING FOLDER: ${others.length ? "" : "(none)"}`);
   for (const name of others.slice(0, 40)) lines.push(`  ${name}  ${count(fs.statSync(path.join(workDir(kit), name)).size)} bytes`);
@@ -338,20 +349,107 @@ const LOOKUPS_SHAPE = `"lookups":[{"engine":"<a Craft program>","search":"<a few
 function planAsk(kit: ProgramKit, criteria: Criterion[]): string {
   const attached = kit.inputsDir && fs.existsSync(kit.inputsDir) ? fs.readdirSync(kit.inputsDir).filter((name) => !name.startsWith(".")) : [];
   const folders = `Your working folder is empty. DELIVERABLES is its "deliverables" folder. ${attached.length ? `INPUTS holds the attached files: ${attached.join(", ")}.` : "The task has no attached files."}`;
-  return `${checksText(criteria)}\n\nThis is turn 1 of ${kit.turnsAllowed}. ${folders}\n\nFirst, your plan. Decide which files you will deliver and how you will make each one: which packages, helpers or Craft programs, in what order, and what the program will check. Think it through now; the program that follows should only have to carry it out.\nReply with JSON only:\n{"deliverables":[{"filename":"<the file's name>","how":"<how you will make it and check it>"}],${LOOKUPS_SHAPE}}\n"lookups" is only for Craft commands you mean to use; leave it out otherwise. Do not write the program in this reply.`;
+  return `${checksText(criteria)}\n\nThis is turn 1 of ${kit.turnsAllowed}. ${folders}\n\nFirst, your plan. Decide which files you will deliver and how you will make each one: which packages, helpers or Craft programs, in what order, and what the program will check. Think it through now; the reply that follows should only have to carry it out.\nReply with JSON only:\n{"deliverables":[{"filename":"<the file's name>","how":"<how you will make it and check it>"}],${LOOKUPS_SHAPE}}\n"lookups" is only for Craft commands you mean to use; leave it out otherwise. Do not send the work in this reply.`;
 }
 
 function inspectAsk(kit: ProgramKit, turn: number, criteria: Criterion[]): string {
   const last = turn === kit.turnsAllowed ? " This is the last turn: what is in DELIVERABLES when it ends is what is judged." : "";
-  return `${checksText(criteria)}\n\nThis is turn ${turn} of ${kit.turnsAllowed}.${last} Above are the files you have delivered, as they look when opened. Hold each against your checks.\nReply with JSON only:\n{"assessment":{"criteria":[{"id":"c1","met":true,"note":"<what you saw>"}],"all_met":true},"status":"FINAL"|"REVISE",${LOOKUPS_SHAPE}}\n"assessment" has one item per check, judged from the files as shown. "FINAL": the files stay exactly as they are and the task ends. "REVISE": you will next write one program that changes them; say in the notes what it must change. "lookups" is only for Craft commands that program will use. Do not write the program in this reply.`;
+  return `${checksText(criteria)}\n\nThis is turn ${turn} of ${kit.turnsAllowed}.${last} Above are the files you have delivered, as they look when opened. Hold each against your checks.\nReply with JSON only:\n{"assessment":{"criteria":[{"id":"c1","met":true,"note":"<what you saw>"}],"all_met":true},"status":"FINAL"|"REVISE",${LOOKUPS_SHAPE}}\n"assessment" has one item per check, judged from the files as shown. "FINAL": the files stay exactly as they are and the task ends. "REVISE": you will next send one reply that changes them; say in the notes what it must change. A file block replaces a whole file, so to change a page you send the page again in full. "lookups" is only for Craft commands your program will use. Do not send the work in this reply.`;
 }
 
-const PROGRAM_ASK = "Now write the program. Reply with the program's text only: no JSON, no markdown fence, nothing before or after it. It is run as it is.";
-const CONTINUE_PROGRAM = "Your previous message stopped early, in the middle of the program. Continue it from its exact last character. Output only the missing rest: do not repeat what you already wrote, do not start the program again, and do not add a fence or a comment about continuing.";
+const PROGRAM_ASK = "Now do the work. Reply with your files and your program in the block format, and nothing outside the blocks: no JSON, no markdown fence.";
+const CONTINUE_PROGRAM = "Your previous message stopped early. Continue it from its exact last character. Output only the missing rest: do not repeat what you already wrote, do not start a block again, and do not add a fence or a comment about continuing.";
 
-function fixAsk(result: string, empty: boolean): string {
-  const why = empty ? "The program left nothing in DELIVERABLES, so there is nothing to deliver." : "The program did not run to its end.";
-  return `${result}\n\n${why} You may send one corrected program. It is the last one this turn. The working folder is as the first program left it. Reply with the whole corrected program's text only.`;
+function fixAsk(result: string, why: string): string {
+  return `${result}\n\n${why} You may send one corrected reply. It is the last one this turn. The working folder is as your first reply left it, so send only what must change: a file block replaces that whole file. Reply in the block format only.`;
+}
+
+/* ---- the reply: files as themselves, and one program ---- */
+
+export interface Delivery {
+  /** Text files to write, each with a path inside the working folder and its content exactly as sent. */
+  files: { path: string; content: string }[];
+  /** The program to run after the files are written, or null when the reply has none. */
+  program: string | null;
+}
+
+const FILE_START = /^={3,}\s*FILE:\s*(.+?)\s*={3,}\s*$/i;
+const FILE_END = /^={3,}\s*END FILE\s*={3,}\s*$/i;
+const PROGRAM_START = /^={3,}\s*PROGRAM\s*={3,}\s*$/i;
+const PROGRAM_END = /^={3,}\s*END PROGRAM\s*={3,}\s*$/i;
+
+/**
+ * Read a reply into its blocks. What stands between a block's two marker lines is taken character
+ * for character. A reply with no marker line at all is one program, as a whole.
+ */
+export function parseDelivery(reply: string): Delivery {
+  const lines = reply.split("\n");
+  if (!lines.some((line) => FILE_START.test(line.trimEnd()) || PROGRAM_START.test(line.trimEnd()))) return { files: [], program: programOf(reply) || null };
+  const files: Delivery["files"] = [];
+  let program: string | null = null;
+  let open: { kind: "file"; path: string; body: string[] } | { kind: "program"; body: string[] } | null = null;
+  const close = () => {
+    if (!open) return;
+    // Every line of the block is a line of the file, line break included, so the file ends with the line break its last line had.
+    if (open.kind === "file") files.push({ path: open.path, content: open.body.length ? `${open.body.join("\n")}\n` : "" });
+    else program = [program, open.body.join("\n")].filter((part) => part !== null).join("\n");
+    open = null;
+  };
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    if (open?.kind === "program") {
+      if (PROGRAM_END.test(line)) close();
+      else open.body.push(raw);
+      continue;
+    }
+    const file = line.match(FILE_START);
+    if (file) {
+      // A block that was not closed ends where the next one starts.
+      close();
+      open = { kind: "file", path: file[1]!.replace(/^["'`]|["'`]$/g, ""), body: [] };
+    } else if (PROGRAM_START.test(line)) {
+      close();
+      open = { kind: "program", body: [] };
+    } else if (open && FILE_END.test(line)) close();
+    else if (open) open.body.push(raw);
+  }
+  close();
+  return { files, program: program !== null && (program as string).trim() ? (program as string).trim() : null };
+}
+
+/** Write a reply's files into the working folder. Returns what was written, or the reason nothing was. */
+function writeFiles(kit: ProgramKit, files: Delivery["files"]): { wrote: { path: string; bytes: number }[]; problem: string | null } {
+  const root = workDir(kit);
+  const targets = files.map((file) => ({ file, abs: path.resolve(root, file.path.replace(/^DELIVERABLES[\\/]/, "deliverables/")) }));
+  const outside = targets.find((target) => !inside(target.abs, root) || target.abs === path.resolve(root) || path.basename(target.abs).startsWith(".") || inside(target.abs, path.join(root, ".programs")));
+  if (outside) return { wrote: [], problem: `A file block names "${outside.file.path}", which is not a file inside your working folder. Paths are relative to the working folder, such as deliverables/page.html. No file was written and the program was not run.` };
+  const wrote: { path: string; bytes: number }[] = [];
+  for (const { file, abs } of targets) {
+    fs.mkdirSync(path.dirname(abs), { recursive: true });
+    fs.writeFileSync(abs, file.content);
+    wrote.push({ path: path.relative(root, abs).replace(/\\/g, "/"), bytes: Buffer.byteLength(file.content) });
+  }
+  return { wrote, problem: null };
+}
+
+/** Open each delivered page in the platform's browser and report what a person opening it would hit. */
+async function pageProblems(kit: ProgramKit, records: BuiltRecord[]): Promise<{ problems: string[]; unchecked: string[] }> {
+  const problems: string[] = [];
+  const unchecked: string[] = [];
+  for (const record of records) {
+    if (record.kind !== "html") continue;
+    const page = (await kit.view(record)).page;
+    if (!page) continue;
+    // A request that got no answer at all is this machine's network, not the page: the page is then not held to its errors.
+    const unanswered = page.requests.filter((request) => request.status === null && request.outcome !== "blocked");
+    if (unanswered.length) {
+      unchecked.push(`${record.filename} was not checked for errors: ${unanswered.length} request(s) from it got no answer on this machine (${unanswered[0]!.url}).`);
+      continue;
+    }
+    if (page.failure) problems.push(`${record.filename} could not be opened in the browser: ${page.failure}`);
+    for (const error of page.consoleErrors) problems.push(`${record.filename}, console error: ${error}`);
+  }
+  return { problems, unchecked };
 }
 
 /** A cut-off program and its continuation. A continuation that starts the program again replaces it when it is longer. */
@@ -504,42 +602,65 @@ export async function programTurn(kit: ProgramKit, turn: number, base: Part[], c
     const reply = await kit.callText({
       turn,
       stem,
-      label: `Turn ${turn}: ${fixing ? "correcting its program" : "writing its program"}`,
+      label: `Turn ${turn}: ${fixing ? "correcting its work" : "writing its files and program"}`,
       system: programSystem(),
       turns: alternate(conversation),
       continueText: CONTINUE_PROGRAM,
       stitch: stitchProgram,
     });
-    const program = programOf(reply);
-    writeFileAtomic(path.join(dir, `${stem}.js`), program);
-    kit.setStep(`Turn ${turn}: running ${fixing ? "the corrected program" : "the program"}`);
+    const delivery = parseDelivery(reply);
+    if (delivery.program) writeFileAtomic(path.join(dir, `${stem}.js`), delivery.program);
+    kit.setStep(`Turn ${turn}: ${fixing ? "running the corrected reply" : "writing its files and running its program"}`);
     const before = hashes(kit);
-    const ran = await runStep(kit, turn, programs.length + 1, program);
+    const written = writeFiles(kit, delivery.files);
+    const nothing = !delivery.files.length && !delivery.program;
+    const ran: ProgramResult =
+      written.problem || nothing
+        ? { exitCode: 1, timedOut: false, stdout: "", stderr: written.problem ?? "The reply held no file block and no program.", seconds: 0 }
+        : delivery.program
+          ? await runStep(kit, turn, programs.length + 1, delivery.program)
+          : { exitCode: 0, timedOut: false, stdout: "", stderr: "", seconds: 0 };
     const empty = hashes(kit).size === 0;
-    const failed = ran.exitCode !== 0 || ran.timedOut || empty;
-    const result = await resultText(kit, ran, before);
-    writeFileAtomic(path.join(dir, `${stem}.output.txt`), `exit ${ran.exitCode}${ran.timedOut ? " (timed out)" : ""}, ${ran.seconds} s\n\n--- stdout ---\n${ran.stdout}\n\n--- stderr ---\n${ran.stderr}\n`);
-    // The offer of a corrected program is made once: after the first program, not after the correction.
-    const told = failed && !fixing ? fixAsk(result, empty) : result;
-    const kept: ProgramFile = { program, result, told, exitCode: ran.exitCode, timedOut: ran.timedOut, seconds: ran.seconds, failed };
+    // A page a person cannot open cleanly is not a finished deliverable: the browser's own report decides.
+    let pages: string[] = [];
+    let unchecked: string[] = [];
+    if (!empty && ran.exitCode === 0 && !ran.timedOut) {
+      kit.setStep(`Turn ${turn}: opening the files`);
+      ({ problems: pages, unchecked } = await pageProblems(kit, await snapshot(kit, turn)));
+    }
+    const failed = ran.exitCode !== 0 || ran.timedOut || empty || pages.length > 0;
+    let result = await resultText(kit, ran, before, written.wrote, Boolean(delivery.program) && !written.problem);
+    if (unchecked.length) result += `\n\nPAGE CHECK:\n${unchecked.map((line) => `  - ${line}`).join("\n")}`;
+    if (pages.length) result += `\n\nPAGE CHECK (each delivered page was opened in the platform's browser, and its controls were used):\n${pages.map((line) => `  - ${line}`).join("\n")}`;
+    const why = ran.exitCode !== 0 || ran.timedOut
+      ? delivery.program && !written.problem ? "The program did not run to its end." : "The reply could not be used."
+      : empty
+        ? "Nothing is in DELIVERABLES, so there is nothing to deliver."
+        : "A delivered page reported errors when it was opened. A page a person opens must load and run without errors.";
+    writeFileAtomic(path.join(dir, `${stem}.output.txt`), `exit ${ran.exitCode}${ran.timedOut ? " (timed out)" : ""}, ${ran.seconds} s\n\n--- stdout ---\n${ran.stdout}\n\n--- stderr ---\n${ran.stderr}\n${pages.length ? `\n--- page check ---\n${pages.join("\n")}\n` : ""}`);
+    // The offer of a corrected reply is made once: after the first reply, not after the correction.
+    const told = failed && !fixing ? fixAsk(result, why) : result;
+    const kept: ProgramFile = { program: reply, wrote: written.wrote, ...(pages.length ? { pageProblems: pages } : {}), result, told, exitCode: ran.exitCode, timedOut: ran.timedOut, seconds: ran.seconds, failed };
     writeJson(path.join(dir, `${stem}.result.json`), kept);
     programs.push(kept);
-    conversation.push({ role: "assistant", parts: [text(program)] }, { role: "user", parts: [text(told)] });
+    conversation.push({ role: "assistant", parts: [text(reply)] }, { role: "user", parts: [text(told)] });
   }
 
   if (hashes(kit).size === 0) {
     kit.stop({
       kind: "no_files",
       turn,
-      message: `Turn ${turn}: the model's program and its one corrected program delivered no file. The DELIVERABLES folder is empty.`,
-      help: "Both programs and what they printed are in the turn folder (program.js, program.output.txt, program-fix.js, program-fix.output.txt). Retry runs the turn again from its start.",
+      message: `Turn ${turn}: the model's reply and its one corrected reply delivered no file. The DELIVERABLES folder is empty.`,
+      help: "Both replies and what happened are in the turn folder (program.reply.txt, program.output.txt, program-fix.reply.txt, program-fix.output.txt). Retry runs the turn again from its start.",
     });
   }
   const last = programs[programs.length - 1]!;
   const note = last.failed
-    ? "Both the program and its one corrected program stopped with an error. The files that were in DELIVERABLES at that point were taken as they were."
+    ? last.pageProblems?.length
+      ? "After the one corrected reply, a delivered page still reported errors when opened. The files were taken as they were."
+      : "Both the reply and its one corrected reply failed. The files that were in DELIVERABLES at that point were taken as they were."
     : programs.length === 2
-      ? "The first program failed; the corrected program ran to its end."
+      ? "The first reply failed; the corrected reply worked."
       : null;
   kit.setStep(`Turn ${turn}: opening the files`);
   await kit.recordTurn(turn, await snapshot(kit, turn));
