@@ -239,6 +239,65 @@ too high. The comparison in `docs/judge-comparison.md` was made on 26 November w
 earlier judge; `qwen/qwen4-max` has not been through that comparison yet. Scores made by
 the two judges are not comparable with each other.
 
+The judge can also be a Gemini, Anthropic or OpenAI model called directly, the way gdp's
+judge calls Gemini: set `BENCH_JUDGE_ROUTE` to `gemini`, `anthropic` or `openai`, the
+matching key (`GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`) and that API's own
+model id in `BENCH_JUDGE_MODEL`. On a direct route everything the judge is shown is
+uploaded to that API's file store once, before the first statement, and each statement's
+call carries only the addresses (`judge/uploads.json` lists them). On the Gemini route a
+delivered video or sound is also given to the judge as the file itself, so it sees the
+motion and hears the sound; Anthropic and OpenAI take no video, so there, and for every
+other type on every route, the judge keeps the view described below. These APIs report no
+cost, so the cost is worked out from `BENCH_JUDGE_PRICE_INPUT` and
+`BENCH_JUDGE_PRICE_OUTPUT` (US dollars per million tokens) and is 0 when they are empty.
+OpenAI is sent no temperature, because its reasoning models refuse one. This cannot be done
+through OpenRouter: its Gemini route takes no File API address, and its own Files API
+documents no way to name an uploaded file in a chat request. A judge from the same family
+as the tested model may favour it, so read such a score with that in mind.
+
+### A task that delivers nothing
+
+When a model's reply and its one corrected reply leave no file, and no earlier turn
+delivered one, the task is over and is scored 0. No judge is asked: every statement is
+answered No with that reason, `final.json` says `no_delivery`, and `no-delivery.json`
+holds what happened. It is a result and counts in the totals like any other score. A stop
+that is the platform's doing (a font nobody can get, a generator that is down, a judge
+with no credit) still stops the run and can be retried.
+
+### Colour profiles for a program
+
+`colorProfile("cmyk")` or `colorProfile("srgb")` gives a program an ICC profile file in its
+working folder (`src/modality3/profiles.ts`): the one attached to the task when there is
+one, otherwise the platform's own, which is the profile built into sharp, read out of
+sharp itself so that it is the same file on every machine. The program's instructions
+also say which operating system it runs on.
+
+### Fonts for a program
+
+A program gets a font with `font(family, { weight, italic })` (`src/modality3/fonts.ts`).
+The platform looks in three places, in this order, and uses the first that has the family:
+the fonts installed on this machine and the families it has fetched before; a font file
+attached to the task; the Google Fonts collection, from which the family is downloaded and
+kept. The file is copied into the program's working folder, cut to one fixed weight when
+the font is a variable one. When none of the three has the family the run stops with the
+kind `font_unavailable`, which names the font and is not counted as the model's failure or
+as a failed program. Because the machine's own fonts come first, a font installed on one
+machine and not on another is drawn from different files on the two.
+
+### Files sent by address
+
+A tested Gemini, Anthropic or OpenAI model is sent large files by address too
+(`src/providers/fileStore.ts`). One rule, taken from gdp, decides what is uploaded to the
+API's file store first: a video or a sound always, a PDF over 2 MB, any file over 12 MB,
+and then the largest of the rest until what stays inside the request is under 17 MB. A
+file is uploaded once per key and its address is kept in the cache folder; before an
+address is used again the API is asked whether the file is still there. Google deletes an
+uploaded file after 48 hours. Anthropic and OpenAI keep one until it is deleted, and this
+app deletes none, so clear them from the provider's console when a round of runs is over.
+A model reached through OpenRouter has no such file store and is sent its files inside the
+request, as before. The Anthropic and OpenAI uploads follow each API's documentation as
+read on 4 December 2026 and have not yet been run against the real APIs.
+
 `BENCH_JUDGE_MODEL`, `BENCH_JUDGE_PROVIDER` and `BENCH_JUDGE_REASONING` in `.env.local`
 change the judge. A run judged with anything but the locked model, provider and
 reasoning setting is marked "judge not locked" on every page and in its files. Runs made
@@ -293,7 +352,8 @@ the page cannot reach it.
 
 ### How a video and a PDF are shown
 
-Neither the tested model nor the judge can play a video, so a video is shown as
+A model whose API accepts video is sent the file itself, and so is the judge on its direct
+Gemini route. Otherwise a video cannot be played, and it is shown as
 pictures and measurements (`src/views/videoSheets.ts`):
 
 - **Frame sheets**: frames at even steps from the first frame to the last, a quarter of

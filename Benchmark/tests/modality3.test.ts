@@ -4,8 +4,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { applyChange, parseDelivery, programOf, stitchProgram } from "@/harness/programTurns";
-import { describeRun } from "@/harness/read";
-import { resumeRun, startRun, waitFor } from "@/harness/run";
+import { describeRun, listRuns } from "@/harness/read";
+import { exportRun } from "@/results/export";
+import { NO_DELIVERY_EVIDENCE, resumeRun, startRun, waitFor } from "@/harness/run";
 import { readRun, taskDir, type ErrorFile, type FinalFile } from "@/harness/store";
 import { runProgram, type HelperMessage } from "@/modality3/sandbox";
 import { DEFAULT_SETTINGS } from "@/providers";
@@ -184,19 +185,32 @@ describe("a Modality 3 run", () => {
   );
 
   it(
-    "stops and says so when the program and its correction deliver no file, and never calls that done",
+    "scores a task 0, with the reason, when the program and its correction deliver no file, and asks no judge",
     async () => {
       const id = await start("mock-program-empty", 2);
-      expect(readRun(id)!.status).toBe("stopped");
-      const error = readJson<ErrorFile>(at(id, "error.json"))!;
-      expect(error).toMatchObject({ source: "output", kind: "no_files", step: "turn", turn: 1 });
-      // Two programs ran, and only two.
+      // The task is over: one reply and one correction were given. It is a result, not a stopped run.
+      expect(readRun(id)!.status).toBe("done");
+      expect(fs.existsSync(at(id, "error.json"))).toBe(false);
+      // Two programs ran, and only two. Turn 2 did not run.
       expect(readLines<{ step: string }>(at(id, "calls.jsonl")).filter((row) => row.step === "program").length).toBe(2);
-      expect(fs.existsSync(at(id, "final.json"))).toBe(false);
-      expect(fs.existsSync(at(id, "score.json"))).toBe(false);
-      resumeRun(id, "retry");
-      await waitFor(id);
-      expect(readRun(id)!.status).toBe("stopped");
+      expect(fs.existsSync(at(id, "turn-2"))).toBe(false);
+      expect(readJson<FinalFile>(at(id, "final.json"))).toMatchObject({ turn: 1, endedBy: "no_delivery", turnsUsed: 1, files: [] });
+      const score = readJson<Record<string, any>>(at(id, "score.json"))!;
+      expect(score.score).toBe(0);
+      expect(score.provisional).toBe(false);
+      expect(score.notJudged).toMatch(/delivered no file/);
+      expect(score.judge).toMatchObject({ model: "not judged", mock: false });
+      expect(score.costUsd).toBe(0);
+      expect(score.usage.calls).toBe(0);
+      expect(score.passes.length).toBe(3);
+      expect(score.statements.length).toBeGreaterThan(0);
+      expect(score.statements.every((row: any) => row.answers.every((answer: boolean) => answer === false) && row.evidence[0] === NO_DELIVERY_EVIDENCE)).toBe(true);
+      // No judge folder: nothing was sent to a judge.
+      expect(fs.existsSync(at(id, "judge"))).toBe(false);
+      // The pages and the export read it as any finished task.
+      expect(describeRun(id)).toBeTruthy();
+      expect(listRuns().find((row) => row.id === id)?.tasks[0]).toMatchObject({ score: 0, endedBy: "no_delivery" });
+      expect(exportRun(id)).toBeTruthy();
     },
     LONG,
   );
@@ -357,6 +371,19 @@ fs.writeFileSync(out, cmds.join("\\n"));
     expect(await searchCraft("gridcraft", "")).toMatchObject({ total: 3, names: ["file.new", "cell.set", "cell.format"] });
     expect(await searchCraft("gridcraft", "cell set")).toMatchObject({ total: 1, commands: [{ id: "cell.set", params: "{ref:str,value:any (the cell's value)}" }] });
     await expect(searchCraft("nocraft", "x")).rejects.toThrow(/not a Craft program/);
+  });
+
+  it("answers a search of topic words with the closest commands and every command name, never with nothing", async () => {
+    // No command holds all of these words. Before, the answer was "No command matches" and the model had nothing to build with.
+    const closest = await searchCraft("gridcraft", "new sheet format bold currency");
+    expect(closest.commands!.map((command) => command.id).slice(0, 2).sort()).toEqual(["cell.format", "file.new"]);
+    expect(closest.names).toEqual(["file.new", "cell.set", "cell.format"]);
+    expect(closest.note).toMatch(/No command holds every word/);
+    // Words no command holds at all: the names still come back.
+    const none = await searchCraft("gridcraft", "bleed pdfx");
+    expect(none).toMatchObject({ total: 0, commands: [], names: ["file.new", "cell.set", "cell.format"] });
+    // Punctuation in a search does not hide a word.
+    expect((await searchCraft("gridcraft", "cell, set!")).commands!.map((command) => command.id)).toEqual(["cell.set"]);
   });
 
   it("runs a session's commands in order, and leaves the session as it was when one fails", async () => {

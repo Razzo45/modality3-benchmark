@@ -69,7 +69,7 @@ export interface Limits {
 
 export interface Wire {
   url: string;
-  headers(key: string): Record<string, string>;
+  headers(key: string, request: ModelRequest): Record<string, string>;
   body(request: ModelRequest, forRecord: boolean): Record<string, unknown>;
   limits: Limits | null;
   /** Read the body and headers of an answer that is not 2xx. */
@@ -255,7 +255,7 @@ export function createHttpClient(spec: ModelSpec, getKey: () => string, wire: Wi
       let response: Response;
       try {
         // Not fetch: fetch ends a call after 300 seconds of silence, whatever the time limit of the run. See longPost.ts.
-        response = await longPost(wire.url, { headers: { "content-type": "application/json", ...wire.headers(key) }, body, signal: timeout.signal });
+        response = await longPost(wire.url, { headers: { "content-type": "application/json", ...wire.headers(key, request) }, body, signal: timeout.signal });
       } catch (error) {
         const stopped = aborted();
         if (stopped) throw stopped;

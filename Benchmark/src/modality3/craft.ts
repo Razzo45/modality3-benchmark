@@ -163,18 +163,60 @@ export function craftCatalog(engine: string): Promise<CraftCommand[]> {
 /** The most commands returned with their parameter text. A wider search returns names only. */
 export const SEARCH_FULL = 40;
 
+/** The most commands returned in full when no command holds every word of the search. */
+export const SEARCH_CLOSEST = 12;
+
 /**
- * Commands of one program whose name or parameter text holds every word of the search.
- * No search: every command name. Up to 40 matches come back with their whole parameter text.
+ * Commands of one program that match a search.
+ *
+ * A command whose name or parameter text holds every word matches; up to 40 come back with their
+ * whole parameter text. When no command holds every word, the search does not come back empty:
+ * the commands that hold the most of the words come back, those with a word in their name first,
+ * together with every command name of the program, so the asker can see what there is. A search
+ * of several topic words ("new page bleed cmyk") is how a model asks before it knows the names,
+ * and an empty answer to it leaves the model nothing to build with (run 20261204-100546-3oqe).
+ * No search: every command name.
  */
 export async function searchCraft(engine: string, search: string): Promise<{ total: number; names?: string[]; commands?: { id: string; params: string }[]; note?: string }> {
   const all = await craftCatalog(engine);
-  const words = String(search || "").toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return { total: all.length, names: all.map((command) => command.id), note: "Names only. Search with one or more words to get parameter text." };
+  const words = [...new Set(String(search || "").toLowerCase().split(/[^a-z0-9.]+/).filter(Boolean))];
+  const names = all.map((command) => command.id);
+  if (!words.length) return { total: all.length, names, note: "Names only. Search with one or more words to get parameter text." };
   const byName = all.filter((command) => words.every((word) => command.id.toLowerCase().includes(word)));
   const found = byName.length ? byName : all.filter((command) => words.every((word) => `${command.id} ${command.params}`.toLowerCase().includes(word)));
   if (found.length > SEARCH_FULL) return { total: found.length, names: found.map((command) => command.id), note: `More than ${SEARCH_FULL} matches, so names only. Narrow the search to get parameter text.` };
-  return { total: found.length, commands: found.map((command) => ({ id: command.id, params: command.params })) };
+  // A match on every word that is a match by name, or by a short text, is the answer.
+  if (byName.length) return { total: found.length, commands: found.map((command) => ({ id: command.id, params: command.params })) };
+  // Otherwise rank every command by the words it holds: a word in the name counts for more than one in the long parameter text.
+  const scored = all
+    .map((command, index) => {
+      const id = command.id.toLowerCase();
+      const text = command.params.toLowerCase();
+      let inName = 0;
+      let inText = 0;
+      for (const word of words) {
+        if (id.includes(word)) inName += 1;
+        else if (text.includes(word)) inText += 1;
+      }
+      return { command, index, inName, held: inName + inText };
+    })
+    .filter((row) => row.held > 0)
+    .sort((a, b) => b.inName - a.inName || b.held - a.held || a.index - b.index);
+  if (!scored.length) return { total: 0, commands: [], names, note: `No ${LABELS[engine] || engine} command holds any of these words. Every command name of the program follows.` };
+  const give = (rows: CraftCommand[]) => rows.map((command) => ({ id: command.id, params: command.params }));
+  if (found.length) {
+    // Every word was found, but only in long parameter texts, which is often by chance. Those commands are given,
+    // and the commands with a word in their name are given beside them.
+    const beside = scored.filter((row) => row.inName > 0 && !found.includes(row.command)).slice(0, Math.max(0, SEARCH_CLOSEST - found.length));
+    return {
+      total: found.length + beside.length,
+      commands: give([...found, ...beside.map((row) => row.command)]),
+      names,
+      note: `${found.length} command(s) hold every word, in their parameter text.${beside.length ? ` After them come ${beside.length} with a word in their name.` : ""} Every command name of the program follows.`,
+    };
+  }
+  const best = scored.slice(0, SEARCH_CLOSEST);
+  return { total: scored.length, commands: give(best.map((row) => row.command)), names, note: `No command holds every word. The ${best.length} that hold the most are given, best first. Every command name of the program follows.` };
 }
 
 /* ---- running commands ---- */

@@ -9,10 +9,11 @@
  * request header. It is never written, logged or put in an error message.
  */
 import type { z } from "zod";
-import { judgeConfig, OPENROUTER_BASE_URL, openRouterKey } from "@/config";
+import { DIRECT_JUDGE, directJudgeKey, judgeConfig, OPENROUTER_BASE_URL, openRouterKey } from "@/config";
 import { limiterFor } from "@/providers/limiter";
 import { scrub } from "@/providers/secrets";
 import type { ViewPart } from "@/views/prepare";
+import { generateJsonDirect } from "./directJudge";
 import { mockJudgeReply } from "./mock";
 
 export type JudgeErrorKind =
@@ -83,6 +84,7 @@ export function judgeContent(parts: ViewPart[]): Content[] {
   for (const part of parts) {
     if (typeof part === "string") content.push({ type: "text", text: part });
     else if (part.kind === "text") content.push({ type: "text", text: `ATTACHED FILE TEXT: ${part.label}\n--- start of file ---\n${part.text}\n--- end of file ---` });
+    else if (part.kind === "file") content.push({ type: "text", text: `NOT ATTACHED: ${part.label}. This judge is reached through OpenRouter, which is not sent a file as itself.` });
     else {
       content.push({ type: "text", text: `ATTACHED: ${part.label}` });
       content.push({ type: "image_url", image_url: { url: `data:${part.mime};base64,${part.data}` } });
@@ -124,6 +126,13 @@ export async function generateJson<T>(input: GenerateJsonInput<T>): Promise<Gene
   if (config.mock) {
     const value = input.schema.parse(mockJudgeReply(input.jsonSchema.name, input.parts, input.seed ?? 0));
     return { value, usage: { promptTokens: 0, outputTokens: 0, totalTokens: 0 }, costUsd: 0, model: "mock-judge", provider: "mock", latencyMs: 0 };
+  }
+  if (config.route !== "openrouter") {
+    const directKey = directJudgeKey();
+    if (!directKey) throw new JudgeError("not_configured", `The judge has no key for its ${config.route} route. Put ${DIRECT_JUDGE[config.route].keyName} in .env.local.`);
+    // An OpenRouter model id (maker/model) is not a model id of the maker's own API.
+    if (model.includes("/")) throw new JudgeError("not_configured", `BENCH_JUDGE_ROUTE is ${config.route}, and the judge model is "${model}", which is an OpenRouter id. Put the model id as ${config.route}'s own API writes it in BENCH_JUDGE_MODEL.`);
+    return generateJsonDirect(input, config, directKey);
   }
   const key = openRouterKey();
   if (!key) throw new JudgeError("not_configured", "The judge has no OpenRouter key. Put OPENROUTER_API_KEY in .env.local.");

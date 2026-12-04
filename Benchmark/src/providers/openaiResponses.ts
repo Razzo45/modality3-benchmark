@@ -15,11 +15,17 @@
 import fs from "node:fs";
 import { createHttpClient, fileRef, mergeExtra, num, obj, pictureLeftOut, pictureRef, settingsOf, str, WireFailure, type Collected, type Wire } from "./http";
 import { openAiError, openAiKind } from "./openaiCompatible";
+import { stageByFileId } from "./fileUploads";
 import type { FilePart, ModelClient, ModelRequest, ModelSpec, StopReason } from "./types";
 
 const MB = 1024 * 1024;
 
-type InputPart = { type: "input_text"; text: string } | { type: "input_image"; image_url: string } | { type: "input_file"; filename: string; file_data: string };
+type InputPart =
+  | { type: "input_text"; text: string }
+  | { type: "input_image"; image_url: string }
+  | { type: "input_image"; file_id: string }
+  | { type: "input_file"; filename: string; file_data: string }
+  | { type: "input_file"; file_id: string };
 
 function fileData(part: FilePart, forRecord: boolean): string {
   if (forRecord) return fileRef(part);
@@ -43,8 +49,10 @@ export function buildResponsesBody(spec: ModelSpec, request: ModelRequest, forRe
         .filter((part) => part.type !== "text" || part.text)
         .map((part): InputPart => {
           if (part.type === "text") return { type: "input_text", text: part.text };
-          if (part.type === "file") return { type: "input_file", filename: part.filename, file_data: fileData(part, forRecord) };
+          // A file or picture uploaded to the Files API is named by its id.
+          if (part.type === "file") return part.uri ? { type: "input_file", file_id: part.uri } : { type: "input_file", filename: part.filename, file_data: fileData(part, forRecord) };
           if (!s.sendImages) return { type: "input_text", text: pictureLeftOut(part) };
+          if (part.uri) return { type: "input_image", file_id: part.uri };
           return { type: "input_image", image_url: forRecord ? pictureRef(part) : `data:${part.mime};base64,${part.data}` };
         }),
     });
@@ -151,7 +159,8 @@ function finish(into: Collected): ReturnType<Wire["finish"]> {
 }
 
 export function createOpenAiResponsesClient(spec: ModelSpec, getKey: () => string): ModelClient {
-  return createHttpClient(spec, getKey, {
+  const stage = (request: ModelRequest) => stageByFileId("openai", spec, request, getKey, () => true);
+  const http = createHttpClient(spec, getKey, {
     url: `${spec.baseUrl.replace(/\/+$/, "")}/responses`,
     headers: (key) => ({ authorization: `Bearer ${key}` }),
     body: (request, forRecord) => buildResponsesBody(spec, request, forRecord),
@@ -161,4 +170,5 @@ export function createOpenAiResponsesClient(spec: ModelSpec, getKey: () => strin
     take,
     finish,
   });
+  return { spec, describe: (request) => http.describe(request), call: async (request) => http.call(await stage(request)), stage };
 }

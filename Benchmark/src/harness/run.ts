@@ -16,8 +16,10 @@ import { continuationFollowUp, DELIVERABLE_CONTINUATIONS, stitchDeliverableText 
 import { composeTaskInstructions, sliceTurnText } from "@/compose/instructions";
 import { applyTaskBriefs, briefFollowUp, keepPlannedDeliverables, parseTaskPlan, planSystem, type PlannedDeliverable, type TaskPlan } from "@/compose/plan";
 import { APP_VERSION, codeRevision, currentPackVersion, JUDGE_PASSES, judgeConfig, scoringFingerprint } from "@/config";
-import { JudgeStopError, judgeTask } from "@/judge/judgeTask";
+import { JudgeStopError, judgeTask, type JudgeFile } from "@/judge/judgeTask";
+import { scoreTask } from "@/judge/score";
 import { createClient, dropKey, fitParts, heldKey, holdKey, lookupAccepted, MODEL_ERROR_HELP, ModelCallError, scrub, scrubError, type AcceptedFiles, type ModelClient, type ModelReply, type ModelRequest, type ModelSpec, type Part, type Turn } from "@/providers";
+import { FontUnavailableError } from "@/modality3/fonts";
 import { createMediaMaker, GeneratorError, mediaTotals, settleMediaCosts, type MediaMaker } from "@/generators/media";
 import { generatorSettings } from "@/generators/settings";
 import { costOf } from "@/results/price";
@@ -46,6 +48,20 @@ import {
 } from "./store";
 
 export const MAX_TURNS = 10;
+
+/** The model's reply and its one corrected reply delivered no file, and no earlier turn did either. The task ends here with a score of 0. */
+class NoDeliveryError extends Error {
+  constructor(
+    public readonly turn: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "NoDeliveryError";
+  }
+}
+
+/** The evidence written for every statement of a task that delivered nothing. */
+export const NO_DELIVERY_EVIDENCE = "No file was delivered, so there was nothing to judge. The answer is No.";
 
 /** A run stops here. Carries what the run page needs to explain it and offer the next step. */
 export class StopError extends Error {
@@ -344,6 +360,17 @@ function viewSummary(view: PreparedFile, pictures: { file: string; label: string
  * what was asked is a problem with the request, and the model is told like any other.
  */
 function generatorStop(ctx: Ctx, turn: number, error: unknown): never {
+  if (!ctx.signal.aborted && error instanceof FontUnavailableError) {
+    throw new StopError({
+      source: "platform",
+      kind: "font_unavailable",
+      message: `Turn ${turn}: ${error.message}`,
+      help: "This is not the model's fault and not a failed program. The font was looked for on this machine, among the task's attached files and in the Google Fonts collection. Install the font on this machine or attach its file to the task, check that the machine can reach raw.githubusercontent.com, and retry the step.",
+      step: "turn",
+      turn,
+      call: null,
+    });
+  }
   if (!ctx.signal.aborted && error instanceof GeneratorError && error.kind === "platform") {
     throw new StopError({
       source: "platform",
@@ -662,6 +689,8 @@ function programKit(ctx: Ctx): ProgramKit {
     builtAt: (turn) => builtAt(ctx, turn),
     generatorStop: (turn, error) => generatorStop(ctx, turn, error),
     stop: (info) => {
+      // Nothing delivered now, and nothing from an earlier turn to fall back on: that is the model's result, not a stopped run.
+      if (info.kind === "no_files" && !latestBuiltTurn(ctx, info.turn - 1)) throw new NoDeliveryError(info.turn, info.message);
       throw new StopError({ source: "output", kind: info.kind, message: info.message, help: info.help, step: "turn", turn: info.turn, call: null });
     },
   };
@@ -676,28 +705,82 @@ async function runTask(ctx: Ctx): Promise<void> {
     const base = taskParts(ctx.task.body, inputs);
     const criteria = await criteriaStep(ctx, base);
     const programs = ctx.run.generator === "modality3" ? programKit(ctx) : null;
-    if (programs) await programTurn(programs, 1, base, criteria);
-    else await turnOne(ctx, base);
-    ctx.state = { ...ctx.state, turnsDone: Math.max(ctx.state.turnsDone, 1) };
-    let endedBy: EndedBy = "turn_cap";
-    let used = 1;
-    for (let turn = 2; turn <= ctx.run.turns; turn += 1) {
-      const outcome = programs ? await programTurn(programs, turn, base, criteria) : await reviseTurn(ctx, turn, inputs, criteria);
-      used = turn;
-      ctx.state = { ...ctx.state, turnsDone: turn };
-      if (outcome.final) {
-        endedBy = "FINAL";
-        break;
+    try {
+      if (programs) await programTurn(programs, 1, base, criteria);
+      else await turnOne(ctx, base);
+      ctx.state = { ...ctx.state, turnsDone: Math.max(ctx.state.turnsDone, 1) };
+      let endedBy: EndedBy = "turn_cap";
+      let used = 1;
+      for (let turn = 2; turn <= ctx.run.turns; turn += 1) {
+        const outcome = programs ? await programTurn(programs, turn, base, criteria) : await reviseTurn(ctx, turn, inputs, criteria);
+        used = turn;
+        ctx.state = { ...ctx.state, turnsDone: turn };
+        if (outcome.final) {
+          endedBy = "FINAL";
+          break;
+        }
       }
+      const judged = latestBuiltTurn(ctx, used);
+      if (!judged) throw new Error("No turn produced files");
+      final = writeFinal(ctx, judged, endedBy, used);
+    } catch (error) {
+      if (!(error instanceof NoDeliveryError) || ctx.signal.aborted) throw error;
+      // One reply and one correction were given and neither delivered a file. The task is over, with nothing to judge.
+      final = { turn: error.turn, endedBy: "no_delivery", turnsUsed: error.turn, turnsAllowed: ctx.run.turns, files: [] };
+      writeJson(finalFile, final);
+      writeJson(path.join(ctx.dir, "no-delivery.json"), {
+        note: "The model delivered no file, so the task is scored 0 and no judge was asked. Both replies and what happened to them are in the turn folder.",
+        turn: error.turn,
+        message: error.message,
+      });
+      ctx.state = { ...ctx.state, turnsDone: Math.max(ctx.state.turnsDone, error.turn) };
     }
-    const judged = latestBuiltTurn(ctx, used);
-    if (!judged) throw new Error("No turn produced files");
-    final = writeFinal(ctx, judged, endedBy, used);
   }
   // The turns are over. The tested model is not called again, so its key is let go now.
   dropKey(ctx.run.id);
 
   const scoreFile = path.join(ctx.dir, "score.json");
+  if (!fs.existsSync(scoreFile) && final.endedBy === "no_delivery") {
+    // Every statement is No, in every pass, with the reason as its evidence. No judge is called and nothing is spent.
+    const config = judgeConfig();
+    const records = Array.from({ length: JUDGE_PASSES }, (_, index) => ({
+      pass: index + 1,
+      answers: Object.fromEntries(ctx.task.rubric.map((statement) => [statement.id, false])),
+      evidence: Object.fromEntries(ctx.task.rubric.map((statement) => [statement.id, NO_DELIVERY_EVIDENCE])),
+      errors: {},
+    }));
+    const zero: JudgeFile = {
+      ...scoreTask(ctx.task.rubric, records),
+      notJudged: readJson<{ message?: string }>(path.join(ctx.dir, "no-delivery.json"))?.message ?? "The model delivered no file.",
+      judge: {
+        mock: false,
+        model: "not judged",
+        locked: config.locked,
+        temperature: config.temperature,
+        reasoningEffort: config.reasoningEffort,
+        providerPinned: config.provider,
+        route: config.route,
+        providers: {},
+        passes: JUDGE_PASSES,
+        retriesPerStatement: 0,
+        statementsPerCall: 1,
+      },
+      inventoryUnavailable: false,
+      usage: { promptTokens: 0, outputTokens: 0, totalTokens: 0, calls: 0 },
+      costUsd: 0,
+      judgedAt: new Date().toISOString(),
+    };
+    writeJson(scoreFile, {
+      taskId: ctx.task.id,
+      taskTitle: ctx.task.title,
+      packVersion: ctx.task.packVersion,
+      rubricSha256: ctx.task.rubricSha256,
+      final: { turn: final.turn, endedBy: final.endedBy, turnsUsed: final.turnsUsed, turnsAllowed: final.turnsAllowed, files: [] },
+      tested: testedTotals(ctx),
+      media: mediaTotals(path.join(ctx.dir, "media")),
+      ...zero,
+    });
+  }
   if (!fs.existsSync(scoreFile)) {
     setStep(ctx, "Judging: opening the final files", { judgeProgress: null });
     try {
@@ -1027,7 +1110,7 @@ export function rejudgeRun(runId: string, mode: "missing" | "replace_mock" = "mi
   assertUnchanged(run);
   const judge = judgeConfig();
   if (mode === "replace_mock" && (!run.judge.mock || judge.mock)) {
-    throw new Error(run.judge.mock ? "The judge has no OpenRouter key yet. Put OPENROUTER_API_KEY in .env.local and restart the app." : "This run was not judged by the mock judge.");
+    throw new Error(run.judge.mock ? "The judge has no key yet. Put OPENROUTER_API_KEY (or, on a direct route, that route's key) in .env.local and restart the app." : "This run was not judged by the mock judge.");
   }
   let any = false;
   for (const taskId of run.taskIds) {

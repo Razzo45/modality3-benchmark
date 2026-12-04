@@ -351,7 +351,7 @@ function Score({ data, task, refresh }: { data: Loaded; task: TaskView; refresh:
   const { run } = data;
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
-  const ended = { FINAL: "The model said FINAL", turn_cap: "The turns ran out", last_good_after_error: "A later turn failed; the last good output was judged" }[score.final.endedBy] ?? score.final.endedBy;
+  const ended = { FINAL: "The model said FINAL", turn_cap: "The turns ran out", last_good_after_error: "A later turn failed; the last good output was judged", no_delivery: "The model delivered no file" }[score.final.endedBy] ?? score.final.endedBy;
 
   async function rejudge(mode: "missing" | "replace_mock") {
     setBusy(true);
@@ -377,6 +377,12 @@ function Score({ data, task, refresh }: { data: Loaded; task: TaskView; refresh:
           The judge was a mock: no model looked at the files, and every answer below is a fixed stand-in. It shows that the app works end to end, nothing more.
         </div>
       ) : null}
+      {score.final.endedBy === "no_delivery" ? (
+        <div className="notice warn">
+          <strong>Nothing was delivered, so the score is 0.</strong>
+          The model's reply and its one corrected reply left no file. No judge was asked: every statement below is answered No for that reason. Both replies and what happened to them are in the turn folder.
+        </div>
+      ) : null}
       <div className="score">
         <div>
           <div className="big">
@@ -388,6 +394,7 @@ function Score({ data, task, refresh }: { data: Loaded; task: TaskView; refresh:
             {!score.judge.mock && !score.judge.locked ? <span className="pill warn">judge not locked yet</span> : null}
             {score.provisional ? <span className="pill warn">provisional</span> : null}
             {score.final.endedBy === "last_good_after_error" ? <span className="pill warn">earlier output judged</span> : null}
+            {score.final.endedBy === "no_delivery" ? <span className="pill warn">nothing delivered</span> : null}
           </div>
         </div>
         <div className="facts">

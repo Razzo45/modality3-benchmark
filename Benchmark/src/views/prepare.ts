@@ -707,9 +707,10 @@ function limitText(bytes: number, send: AcceptedFiles): string {
  * inspection turn, where the same text already sits in the composition entry.
  * `delivered: true` marks a file the tested model made, as against one the task attached:
  * a delivered video is also shown by its first and last frame at full size.
- * `send` is set for the tested model only. The judge is never given it, and keeps this view.
+ * `send` is for the tested model. The judge keeps this view, except on a direct route to an
+ * API that takes video (`judgeSend`), where a delivered video or sound is attached as itself.
  */
-export async function prepareFile(file: SourceFile, role: string, audience: Audience = "judge", opts: { includeSource?: boolean; delivered?: boolean; send?: AcceptedFiles; budget?: SendBudget } = {}): Promise<PreparedFile> {
+export async function prepareFile(file: SourceFile, role: string, audience: Audience = "judge", opts: { includeSource?: boolean; delivered?: boolean; send?: AcceptedFiles; budget?: SendBudget; judgeSend?: boolean } = {}): Promise<PreparedFile> {
   const mime = mimeOf(file.name);
   if (file.site || mime === "text/html") return prepareHtml(file, role, audience, { includeSource: opts.includeSource ?? true });
 
@@ -719,7 +720,8 @@ export async function prepareFile(file: SourceFile, role: string, audience: Audi
   const base: Base = { id: file.id, name: file.name, sha256: digest, bytes: bytes.byteLength };
   if (bytes.byteLength === 0) return { ...base, delivery: "unsupported", parts: [`${label}\nNOT ATTACHED: the file is empty.`] };
   const facts = await describeFileFactsAsync({ name: file.name, mime, size: bytes.byteLength, bytes });
-  const send = audience === "model" ? opts.send : undefined;
+  // The judge is given `send` only on a direct route, and only for a video or a sound: the two things a converted view cannot show.
+  const send = audience === "model" || opts.judgeSend ? opts.send : undefined;
   const budget = send ? opts.budget : undefined;
   const done = (view: PreparedFile, note?: string): PreparedFile => {
     const out = note ? noted(view, note) : view;

@@ -6,7 +6,8 @@
 
 /** `cache` marks the end of the stable opening, so a provider that caches a prefix can reuse it. */
 export type TextPart = { type: "text"; text: string; cache?: boolean };
-export type ImagePart = { type: "image"; mime: string; /** base64 */ data: string; label: string; cache?: boolean };
+/** `uri` is set by an adapter that has uploaded the picture to its provider's file store (a Gemini URI, an Anthropic or OpenAI file id); the picture is then sent by that address. */
+export type ImagePart = { type: "image"; mime: string; /** base64 */ data: string; label: string; cache?: boolean; uri?: string };
 /**
  * A file sent as itself. `data` is the base64 of a file small enough to keep in memory;
  * `path` is the file on disk, which the adapter reads when `data` is absent; `uri` is a
@@ -64,6 +65,11 @@ export interface ModelRequest {
    * thinking settings (planThinking, buildThinking) the call is sent with.
    */
   phase?: "plan" | "build";
+  /**
+   * Upload every picture and file to the API's file store and send addresses only, where the API has
+   * a file store. Without it the shared rule decides (src/providers/fileStore.ts). The judge sets it.
+   */
+  uploadAll?: boolean;
   /** Shown on the run page and in the call log. */
   label: string;
   meta: CallMeta;
@@ -211,4 +217,6 @@ export interface ModelClient {
   call(request: ModelRequest): Promise<ModelReply>;
   /** The request body as it would be sent, with picture bytes replaced by a short reference. No headers, no key. */
   describe(request: ModelRequest): unknown;
+  /** Upload what the request's files call for and return the request naming them by address. Absent where the API has no file store. */
+  stage?(request: ModelRequest): Promise<ModelRequest>;
 }

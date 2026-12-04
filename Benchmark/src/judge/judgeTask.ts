@@ -8,9 +8,12 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { JUDGE_PASSES, JUDGE_RETRIES, judgeConfig } from "@/config";
+import { directJudgeKey, JUDGE_PASSES, JUDGE_RETRIES, judgeConfig } from "@/config";
+import { acceptedFor } from "@/providers/limits";
 import { readJson, writeJson } from "@/util";
 import { prepareFile, saveViewImages, type PreparedFile, type SourceFile } from "@/views/prepare";
+import { JudgeError, judgeErrorIsFatal } from "./client";
+import { DIRECT_API, stageJudgeParts } from "./directJudge";
 import { gradeStatements, inventoriesForObservations, INVENTORY_UNAVAILABLE, type GradeStatement } from "./autorater";
 import { scoreTask, type PassRecord, type TaskScore } from "./score";
 
@@ -34,6 +37,8 @@ export interface JudgeSettings {
   temperature: number;
   reasoningEffort: string | null;
   providerPinned: string | null;
+  /** How the judge was reached. Absent in files written before the direct Gemini route existed (those are openrouter). */
+  route?: "openrouter" | "gemini" | "anthropic" | "openai";
   providers: Record<string, number>;
   passes: number;
   retriesPerStatement: number;
@@ -41,6 +46,8 @@ export interface JudgeSettings {
 }
 
 export interface JudgeFile extends TaskScore {
+  /** Set when no judge was asked, with the reason: the model delivered no file, so every statement is No. */
+  notJudged?: string;
   judge: JudgeSettings;
   inventoryUnavailable: boolean;
   usage: { promptTokens: number; outputTokens: number; totalTokens: number; calls: number };
@@ -89,7 +96,11 @@ export async function judgeTask(input: JudgeTaskInput): Promise<JudgeFile> {
   fs.mkdirSync(input.judgeDir, { recursive: true });
 
   const outputs: PreparedFile[] = [];
-  for (const file of input.outputs) outputs.push(await prepareFile(file, "CONSIDERED OUTPUT", "judge", { delivered: true }));
+  // On a direct route whose API takes video and sound (Gemini's does), the judge is given a delivered video or sound as the file itself. Every other type keeps its view.
+  const direct = config.route !== "openrouter" && !config.mock;
+  const takes = config.route !== "openrouter" && direct ? acceptedFor(DIRECT_API[config.route]) : null;
+  const send = takes && (takes.video || takes.audio) ? { ...takes, image: false, pdf: false, office: false, source: "The judge's direct route: a delivered video or sound is attached as itself." } : undefined;
+  for (const file of input.outputs) outputs.push(await prepareFile(file, "CONSIDERED OUTPUT", "judge", { delivered: true, ...(send ? { send, judgeSend: true } : {}) }));
   const inputs: PreparedFile[] = [];
   for (const file of input.inputs) inputs.push(await prepareFile(file, "SUBMITTED INPUT", "judge"));
   const viewsDir = path.join(input.judgeDir, "views");
@@ -98,6 +109,21 @@ export async function judgeTask(input: JudgeTaskInput): Promise<JudgeFile> {
     outputs: outputs.map((file, index) => describeView(file, "CONSIDERED OUTPUT", saveViewImages(file, viewsDir, `output-${index + 1}`))),
     inputs: inputs.map((file, index) => describeView(file, "SUBMITTED INPUT", saveViewImages(file, viewsDir, `input-${index + 1}`))),
   });
+
+  // Uploaded once, here, before any statement is asked. Each statement's call then carries the addresses only.
+  if (direct) {
+    try {
+      const files = await stageJudgeParts([...outputs, ...inputs].flatMap((file) => file.parts), config, directJudgeKey(), input.signal);
+      writeJson(path.join(input.judgeDir, "uploads.json"), {
+        note: "What was uploaded to the judge's API for the judge, once. Every judge call names these addresses and carries no file bytes. Google deletes an uploaded file after 48 hours; Anthropic and OpenAI keep one until it is deleted.",
+        files,
+      });
+    } catch (error) {
+      if (input.signal?.aborted) throw error;
+      if (error instanceof JudgeError && judgeErrorIsFatal(error.kind)) throw new JudgeStopError(error.message);
+      throw error;
+    }
+  }
 
   const usage = { promptTokens: 0, outputTokens: 0, totalTokens: 0, calls: 0 };
   let costUsd = 0;
@@ -219,6 +245,7 @@ export async function judgeTask(input: JudgeTaskInput): Promise<JudgeFile> {
       temperature: config.temperature,
       reasoningEffort: config.reasoningEffort,
       providerPinned: config.provider,
+      route: config.route,
       providers,
       passes,
       retriesPerStatement: JUDGE_RETRIES,

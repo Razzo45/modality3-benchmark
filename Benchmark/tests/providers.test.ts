@@ -364,8 +364,9 @@ describe("Gemini adapter", () => {
     expect(error.message).toMatch(/no finishReason/);
   });
 
-  it("refuses a request over 20 MB before sending it", async () => {
-    const big: ModelRequest = { ...request(), turns: [{ role: "user", parts: [{ type: "image", mime: "image/jpeg", data: "A".repeat(21 * 1024 * 1024), label: "big.jpg" }] }] };
+  it("refuses a request whose own text is over 20 MB before sending it", async () => {
+    // A picture or a file this large is uploaded first (tests/gemini-files.test.ts). Text cannot be, so the limit still stops it.
+    const big: ModelRequest = { ...request(), turns: [{ role: "user", parts: [{ type: "text", text: "A".repeat(21 * 1024 * 1024) }] }] };
     const error = await failed(make("gemini").call(big));
     expect(error.kind).toBe("too_large");
     expect(error.message).toMatch(/Nothing was sent.*21 MB.*at most 20 MB/);

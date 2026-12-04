@@ -14,7 +14,7 @@ import path from "node:path";
 import { rootDir } from "@/config";
 
 /** Packages a program may require, beside Node's own modules. All are this platform's own dependencies. */
-export const PROGRAM_PACKAGES = ["sharp", "pptxgenjs", "pdf-lib", "jszip"];
+export const PROGRAM_PACKAGES = ["sharp", "pptxgenjs", "pdf-lib", "@pdf-lib/fontkit", "jszip"];
 
 /** How long one program may run. */
 export const PROGRAM_TIMEOUT_MS = 20 * 60_000;

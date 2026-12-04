@@ -58,7 +58,8 @@ export interface RunFile {
 }
 
 export type TaskStatus = "queued" | "running" | "stopped" | "done";
-export type EndedBy = "FINAL" | "turn_cap" | "last_good_after_error";
+/** no_delivery: the model's reply and its one corrected reply delivered no file in any turn. The task is scored 0 without a judge. */
+export type EndedBy = "FINAL" | "turn_cap" | "last_good_after_error" | "no_delivery";
 
 export interface TaskState {
   taskId: string;

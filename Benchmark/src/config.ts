@@ -98,17 +98,48 @@ export interface JudgeConfig {
   temperature: number;
   reasoningEffort: string | null;
   locked: boolean;
+  /** How the judge is reached: through OpenRouter, or a Gemini, Anthropic or OpenAI model called directly with files sent by address. */
+  route: "openrouter" | "gemini" | "anthropic" | "openai";
+  /** The API's base on a direct route. */
+  baseUrl: string;
+  /** US dollars per million tokens, for a direct route, where the API reports no cost. Null when not entered. */
+  priceInput: number | null;
+  priceOutput: number | null;
+}
+
+/** A direct route's key name in .env.local, and the address its API documents. */
+export const DIRECT_JUDGE: Record<"gemini" | "anthropic" | "openai", { keyName: string; baseUrl: string }> = {
+  gemini: { keyName: "GEMINI_API_KEY", baseUrl: "https://generativelanguage.googleapis.com/v1beta" },
+  anthropic: { keyName: "ANTHROPIC_API_KEY", baseUrl: "https://api.anthropic.com/v1" },
+  openai: { keyName: "OPENAI_API_KEY", baseUrl: "https://api.openai.com/v1" },
+};
+
+function judgeRoute(): JudgeConfig["route"] {
+  const word = process.env.BENCH_JUDGE_ROUTE?.trim().toLowerCase();
+  return word === "gemini" || word === "anthropic" || word === "openai" ? word : "openrouter";
+}
+
+/** The platform's key for the judge's direct route. Returned to the judge only; never logged or written. */
+export function directJudgeKey(): string {
+  loadEnvLocal();
+  const route = judgeRoute();
+  return route === "openrouter" ? "" : (process.env[DIRECT_JUDGE[route].keyName]?.trim() ?? "");
 }
 
 export function judgeConfig(): JudgeConfig {
   loadEnvLocal();
   const forced = /^(1|true|yes)$/i.test(process.env.BENCH_JUDGE_MOCK?.trim() ?? "");
-  const hasKey = Boolean(process.env.OPENROUTER_API_KEY?.trim());
+  const route = judgeRoute();
+  const hasKey = Boolean((route === "openrouter" ? process.env.OPENROUTER_API_KEY : process.env[DIRECT_JUDGE[route].keyName])?.trim());
+  const price = (name: string) => {
+    const n = Number(process.env[name]?.trim() || NaN);
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  };
   const concurrency = Math.floor(Number(process.env.BENCH_JUDGE_CONCURRENCY));
   const effort = process.env.BENCH_JUDGE_REASONING?.trim().toLowerCase();
   const model = process.env.BENCH_JUDGE_MODEL?.trim() || DEFAULT_JUDGE_MODEL;
   // The pinned provider belongs to the default model. Another model is routed by OpenRouter unless a provider is named for it.
-  const provider = process.env.BENCH_JUDGE_PROVIDER?.trim() || (model === DEFAULT_JUDGE_MODEL ? DEFAULT_JUDGE_PROVIDER : null);
+  const provider = route !== "openrouter" ? null : process.env.BENCH_JUDGE_PROVIDER?.trim() || (model === DEFAULT_JUDGE_MODEL ? DEFAULT_JUDGE_PROVIDER : null);
   const reasoningEffort = effort === "none" ? null : effort || JUDGE_REASONING;
   return {
     mock: forced || !hasKey,
@@ -117,7 +148,11 @@ export function judgeConfig(): JudgeConfig {
     concurrency: Number.isFinite(concurrency) && concurrency >= 1 ? Math.min(64, concurrency) : 8,
     temperature: JUDGE_TEMPERATURE,
     reasoningEffort,
-    locked: JUDGE_LOCKED && model === DEFAULT_JUDGE_MODEL && provider?.toLowerCase() === DEFAULT_JUDGE_PROVIDER && reasoningEffort === JUDGE_REASONING,
+    locked: route === "openrouter" && JUDGE_LOCKED && model === DEFAULT_JUDGE_MODEL && provider?.toLowerCase() === DEFAULT_JUDGE_PROVIDER && reasoningEffort === JUDGE_REASONING,
+    route,
+    baseUrl: process.env.BENCH_JUDGE_BASE_URL?.trim() || (route === "openrouter" ? OPENROUTER_BASE_URL : DIRECT_JUDGE[route].baseUrl),
+    priceInput: price("BENCH_JUDGE_PRICE_INPUT"),
+    priceOutput: price("BENCH_JUDGE_PRICE_OUTPUT"),
   };
 }
 

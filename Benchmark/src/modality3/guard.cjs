@@ -215,6 +215,8 @@ Object.assign(globalThis, {
   generateImage: (options, saveAs) => ask("media", { kind: "image", options: options || {}, saveAs: path.resolve(String(saveAs || "")) }),
   generateVideo: (options, saveAs) => ask("media", { kind: "video", options: options || {}, saveAs: path.resolve(String(saveAs || "")) }),
   generateSpeech: (options, saveAs) => ask("media", { kind: "speech", options: options || {}, saveAs: path.resolve(String(saveAs || "")) }),
+  colorProfile: (space) => ask("profile", { space: String(space || "") }),
+  font: (family, options) => ask("font", { family: String(family || ""), options: options || {} }),
   ffmpeg: (args) => ask("ffmpeg", { program: "ffmpeg", args }),
   ffprobe: (args) => ask("ffmpeg", { program: "ffprobe", args }),
 });

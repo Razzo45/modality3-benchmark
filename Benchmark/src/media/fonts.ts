@@ -369,7 +369,7 @@ const WEIGHT_NAMES: Record<number, string> = { 100: "Thin", 200: "ExtraLight", 3
  * One fixed weight of a font file, kept in the cache. A variable font is cut at that
  * weight (its other axes at their defaults) and named as that member of its family.
  */
-async function fixedWeight(file: FontFile, weight: number): Promise<string> {
+export async function fixedWeight(file: FontFile, weight: number): Promise<string> {
   const source = fs.readFileSync(file.abs);
   const axes = fontAxes(source);
   if (!axes.length) return file.abs;

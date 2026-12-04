@@ -15,33 +15,30 @@
  * because it keeps nothing on Google's side between calls, which is what a
  * benchmark that resends the whole conversation each time needs.
  *
- * Pictures and files travel inside the request, which Google limits to 20 MB.
- * Anything larger is uploaded with the File API first and sent as a file URI.
- * Uploaded files expire after 48 hours; a URI is reused until then.
+ * A video, a sound, a large PDF and any large file are uploaded with the File API first and
+ * sent as a file URI; the rule is in src/providers/fileStore.ts. Uploaded files expire after
+ * 48 hours; a URI is reused until then.
  */
-import fs from "node:fs";
-import { cacheDir } from "@/config";
-import { readJson, sha256, sleep, writeJson } from "@/util";
+import { sleep } from "@/util";
+import { attachmentsOf, fileBytes, nameOf, said, toUpload, uploadName, UploadError, uploadOnce, withRefs, type Attachment, type StoredFile } from "./fileStore";
 import type { ModelErrorKind } from "./errors";
 import { createHttpClient, fileRef, mergeExtra, num, obj, pictureLeftOut, pictureRef, settingsOf, str, TOO_LARGE, WireFailure, type ApiError, type Collected, type Wire } from "./http";
-import type { FilePart, ModelClient, ModelRequest, ModelSpec, Part, StopReason } from "./types";
+import type { FilePart, ImagePart, ModelClient, ModelRequest, ModelSpec, Part, StopReason } from "./types";
 
 const MB = 1024 * 1024;
 
 type WirePart = { text: string } | { inlineData: { mimeType: string; data: string } } | { fileData: { mimeType: string; fileUri: string } };
 
-/** Below this, a request stays inline. Above it, files go through the File API. Google documents 20 MB. */
-const INLINE_BYTES = 20 * 1024 * 1024;
+/** How long Google may take to make an uploaded file ready. A long video takes minutes. */
+const PROCESSING_WAIT_MS = 20 * 60_000;
+/** Google deletes an uploaded file after 48 hours. An address is used for 46. */
 const FILE_TTL_MS = 46 * 60 * 60 * 1000;
-
-function partBytes(part: FilePart): number {
-  return part.data ? part.data.length : Math.ceil((part.bytes * 4) / 3);
-}
 
 function geminiPart(part: Part, sendImages: boolean, forRecord: boolean): WirePart | null {
   if (part.type === "text") return part.text ? { text: part.text } : null;
   if (part.type === "image") {
     if (!sendImages) return { text: pictureLeftOut(part) };
+    if (part.uri) return { fileData: { mimeType: part.mime, fileUri: part.uri } };
     return { inlineData: { mimeType: part.mime, data: forRecord ? pictureRef(part) : part.data } };
   }
   if (part.uri) return { fileData: { mimeType: part.mime, fileUri: part.uri } };
@@ -192,35 +189,39 @@ function finish(into: Collected): ReturnType<Wire["finish"]> {
   };
 }
 
-interface StoredFile {
-  uri: string;
-  at: number;
+/** The file as Google describes it. An upload answers {"file": {...}}; asking about a file answers the file itself. */
+function fileOf(raw: string): Record<string, unknown> {
+  const body = obj(JSON.parse(raw));
+  return body.file && typeof body.file === "object" ? obj(body.file) : body;
 }
 
-function uriCache(): Record<string, StoredFile> {
-  return readJson<Record<string, StoredFile>>(cacheFile()) ?? {};
+/**
+ * Upload one file to Google's File API and return its address. An address from the last 46 hours
+ * is used again after Google confirms the file is still there. `baseUrl` is the API's base.
+ */
+export async function uploadGeminiFile(baseUrl: string, key: string, part: Attachment, signal?: AbortSignal): Promise<{ uri: string; mime: string }> {
+  const base = baseUrl.replace(/\/+$/, "");
+  const stored = await uploadOnce({
+    store: "gemini",
+    baseUrl: base,
+    key,
+    part,
+    ttlMs: FILE_TTL_MS,
+    signal,
+    alive: async (file) => {
+      if (!file.name) return null;
+      const got = await fetch(`${base}/${file.name}`, { headers: { "x-goog-api-key": key }, signal });
+      if (got.status === 403 || got.status === 404) return false;
+      if (!got.ok) return null;
+      const state = str(fileOf(await got.text()).state);
+      return !state || state === "ACTIVE";
+    },
+    upload: () => sendToGoogle(base, key, part, signal),
+  });
+  return { uri: stored.ref, mime: stored.mime ?? part.mime };
 }
 
-function cacheFile(): string {
-  return `${cacheDir()}/gemini-file-uris.json`;
-}
-
-function fileKey(part: FilePart): string {
-  if (part.data) return sha256(part.data).slice(0, 32);
-  const stat = fs.statSync(part.path!);
-  return sha256(`${part.path}:${stat.size}:${stat.mtimeMs}`).slice(0, 32);
-}
-
-function fileBytes(part: FilePart): Buffer {
-  return part.data ? Buffer.from(part.data, "base64") : fs.readFileSync(part.path!);
-}
-
-/** Upload one file and return its URI. Reuses a URI from the last 46 hours. */
-async function uploadFile(spec: ModelSpec, key: string, part: FilePart, signal?: AbortSignal): Promise<string> {
-  const keyOf = fileKey(part);
-  const cached = uriCache()[keyOf];
-  if (cached && Date.now() - cached.at < FILE_TTL_MS) return cached.uri;
-  const base = spec.baseUrl.replace(/\/+$/, "");
+async function sendToGoogle(base: string, key: string, part: Attachment, signal?: AbortSignal): Promise<{ ref: string; mime: string; name: string }> {
   const url = new URL(base);
   const bytes = fileBytes(part);
   const start = await fetch(`${url.origin}/upload${url.pathname}/files`, {
@@ -233,13 +234,13 @@ async function uploadFile(spec: ModelSpec, key: string, part: FilePart, signal?:
       "X-Goog-Upload-Header-Content-Type": part.mime,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ file: { display_name: part.filename.slice(0, 200) } }),
+    body: JSON.stringify({ file: { display_name: uploadName(nameOf(part), part.mime) } }),
     signal,
   });
   const session = start.headers.get("x-goog-upload-url");
   if (!start.ok || !session) {
-    const text = (await start.text().catch(() => "")).replace(/\s+/g, " ").trim().slice(0, 300);
-    throw new Error(`The Gemini File API did not start an upload (${start.status}${text ? `: ${text}` : ""}).`);
+    const text = said(await start.text().catch(() => ""));
+    throw new UploadError(`The Gemini File API did not start an upload (${start.status}${text ? `: ${text}` : ""}).`, start.status);
   }
   const put = await fetch(session, {
     method: "POST",
@@ -248,45 +249,43 @@ async function uploadFile(spec: ModelSpec, key: string, part: FilePart, signal?:
     signal,
   });
   const raw = await put.text();
-  if (!put.ok) throw new Error(`The Gemini File API refused the upload (${put.status}: ${raw.replace(/\s+/g, " ").trim().slice(0, 300)}).`);
-  let file = obj(obj(JSON.parse(raw)).file);
+  if (!put.ok) throw new UploadError(`The Gemini File API refused the upload (${put.status}: ${said(raw)}).`, put.status);
+  let file = fileOf(raw);
   const name = str(file.name);
-  if (!name) throw new Error(`The Gemini File API answered without a file name for ${part.filename}.`);
-  const deadline = Date.now() + 3 * 60_000;
+  if (!name) throw new UploadError(`The Gemini File API answered without a file name for ${nameOf(part)}.`);
+  // The address is given with the upload. Asking about the file afterwards may not repeat it.
+  let uri = str(file.uri);
+  const deadline = Date.now() + PROCESSING_WAIT_MS;
   while (str(file.state) === "PROCESSING" && Date.now() < deadline) {
-    await sleep(2000, signal);
+    await sleep(3000, signal);
     const got = await fetch(`${base}/${name}`, { headers: { "x-goog-api-key": key }, signal });
-    file = obj(obj(JSON.parse(await got.text())).file);
+    const text = await got.text();
+    if (!got.ok) throw new UploadError(`The Gemini File API could not say whether ${nameOf(part)} is ready (${got.status}: ${said(text)}).`, got.status);
+    file = fileOf(text);
+    uri = str(file.uri) ?? uri;
   }
-  const uri = str(file.uri);
-  if (!uri || str(file.state) === "FAILED") throw new Error(`The Gemini File API did not accept ${part.filename}${str(file.state) ? ` (${str(file.state)})` : ""}.`);
-  const all = uriCache();
-  all[keyOf] = { uri, at: Date.now() };
-  writeJson(cacheFile(), all);
-  return uri;
+  const state = str(file.state);
+  if (state === "PROCESSING") throw new UploadError(`The Gemini File API was still preparing ${nameOf(part)} after ${Math.round(PROCESSING_WAIT_MS / 60_000)} minutes.`);
+  if (!uri || state === "FAILED") {
+    const why = str(obj(file.error).message);
+    throw new UploadError(`The Gemini File API did not accept ${nameOf(part)}${state ? ` (state ${state})` : ""}${why ? `: ${why}` : ""}.`);
+  }
+  return { ref: uri, mime: str(file.mimeType) ?? part.mime, name };
 }
 
-/** Upload files until the inline request is under 20 MB. Small files stay inline. */
+/** Upload what the shared rule says to upload (src/providers/fileStore.ts). The rest stays inside the request. */
 async function stageFiles(spec: ModelSpec, request: ModelRequest, getKey: () => string): Promise<ModelRequest> {
-  const files = request.turns.flatMap((turn) => turn.parts.filter((part): part is FilePart => part.type === "file" && !part.uri));
-  const inline = files.reduce((sum, part) => sum + partBytes(part), 0);
-  if (inline <= INLINE_BYTES) return request;
+  // Pictures count too: a task's attached pictures, sent at their own size, can pass the limit by themselves.
+  const sendImages = settingsOf(spec, request).sendImages;
+  const chosen = toUpload(attachmentsOf(request, (part) => part.type === "file" || sendImages), request.uploadAll);
+  if (!chosen.length) return request;
   const key = getKey();
-  const uris = new Map<FilePart, string>();
-  const order = [...files].sort((a, b) => partBytes(b) - partBytes(a));
-  let left = inline;
-  for (const part of order) {
-    if (left <= INLINE_BYTES) break;
-    uris.set(part, await uploadFile(spec, key, part, request.signal));
-    left -= partBytes(part);
+  const refs = new Map<Attachment, StoredFile>();
+  for (const part of chosen) {
+    const up = await uploadGeminiFile(spec.baseUrl, key, part, request.signal);
+    refs.set(part, { ref: up.uri, mime: up.mime, at: 0 });
   }
-  return {
-    ...request,
-    turns: request.turns.map((turn) => ({
-      ...turn,
-      parts: turn.parts.map((part) => (part.type === "file" && uris.has(part) ? { ...part, uri: uris.get(part), data: undefined } : part)),
-    })),
-  };
+  return withRefs(request, refs, false);
 }
 
 export function createGeminiClient(spec: ModelSpec, getKey: () => string): ModelClient {
@@ -306,5 +305,6 @@ export function createGeminiClient(spec: ModelSpec, getKey: () => string): Model
     spec,
     describe: (request) => http.describe(request),
     call: async (request) => http.call(await stageFiles(spec, request, getKey)),
+    stage: (request) => stageFiles(spec, request, getKey),
   };
 }

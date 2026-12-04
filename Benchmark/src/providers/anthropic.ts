@@ -15,14 +15,15 @@
 import fs from "node:fs";
 import type { ModelErrorKind } from "./errors";
 import { createHttpClient, fileRef, mergeExtra, num, obj, pictureLeftOut, pictureRef, settingsOf, str, TOO_LARGE, WireFailure, type ApiError, type Collected, type Wire } from "./http";
+import { ANTHROPIC_FILES_BETA, stageByFileId } from "./fileUploads";
 import type { FilePart, ModelClient, ModelRequest, ModelSpec, StopReason } from "./types";
 
 const MB = 1024 * 1024;
 
 type Block =
   | { type: "text"; text: string }
-  | { type: "image"; source: { type: "base64"; media_type: string; data: string } }
-  | { type: "document"; source: { type: "base64"; media_type: "application/pdf"; data: string } };
+  | { type: "image"; source: { type: "base64"; media_type: string; data: string } | { type: "file"; file_id: string } }
+  | { type: "document"; source: { type: "base64"; media_type: "application/pdf"; data: string } | { type: "file"; file_id: string } };
 
 function marked<T extends Record<string, unknown>>(block: T, cache: boolean | undefined): T {
   return cache ? { ...block, cache_control: { type: "ephemeral" } } : block;
@@ -47,9 +48,11 @@ export function buildAnthropicBody(spec: ModelSpec, request: ModelRequest, forRe
       if (part.type === "text") {
         if (part.text) content.push(marked({ type: "text", text: part.text }, part.cache));
       } else if (part.type === "file" && part.mime === "application/pdf") {
-        content.push(marked({ type: "document", source: { type: "base64", media_type: "application/pdf", data: pdfData(part, forRecord) } }, part.cache));
+        // A PDF uploaded to the Files API is named by its id.
+        content.push(marked({ type: "document", source: part.uri ? { type: "file", file_id: part.uri } : { type: "base64", media_type: "application/pdf", data: pdfData(part, forRecord) } }, part.cache));
       } else if (part.type === "file") content.push(marked({ type: "text", text: `[file not sent as itself: ${part.label}]` }, part.cache));
       else if (!s.sendImages) content.push(marked({ type: "text", text: pictureLeftOut(part) }, part.cache));
+      else if (part.uri) content.push(marked({ type: "image", source: { type: "file", file_id: part.uri } }, part.cache));
       else content.push(marked({ type: "image", source: { type: "base64", media_type: part.mime, data: forRecord ? pictureRef(part) : part.data } }, part.cache));
     }
     messages.push({ role: "user", content });
@@ -189,9 +192,13 @@ function finish(into: Collected): ReturnType<Wire["finish"]> {
 
 export function createAnthropicClient(spec: ModelSpec, getKey: () => string): ModelClient {
   const s = settingsOf(spec);
-  return createHttpClient(spec, getKey, {
+  const named = (request: ModelRequest) => request.turns.some((turn) => turn.parts.some((part) => part.type !== "text" && part.uri));
+  // Pictures and PDFs are what the Messages API takes by file id.
+  const stage = (request: ModelRequest) => stageByFileId("anthropic", spec, request, getKey, (part) => part.type === "image" || (part.type === "file" && part.mime === "application/pdf"));
+  const http = createHttpClient(spec, getKey, {
     url: `${spec.baseUrl.replace(/\/+$/, "")}/messages`,
-    headers: (key) => ({ "x-api-key": key, "anthropic-version": s.anthropicVersion }),
+    // A request that names an uploaded file must carry the Files API's beta header.
+    headers: (key, request) => ({ "x-api-key": key, "anthropic-version": s.anthropicVersion, ...(named(request) ? { "anthropic-beta": ANTHROPIC_FILES_BETA } : {}) }),
     body: (request, forRecord) => buildAnthropicBody(spec, request, forRecord),
     limits: {
       requestBytes: 128 * MB,
@@ -207,4 +214,5 @@ export function createAnthropicClient(spec: ModelSpec, getKey: () => string): Mo
     take,
     finish,
   });
+  return { spec, describe: (request) => http.describe(request), call: async (request) => http.call(await stage(request)), stage };
 }

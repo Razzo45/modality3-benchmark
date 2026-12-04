@@ -25,6 +25,8 @@ import { z } from "zod";
 import { GeneratorError, type MediaMaker } from "@/generators/media";
 import { IMAGE_GENERATOR, SPEECH_GENERATOR, VIDEO_GENERATOR } from "@/generators/settings";
 import { findFfmpeg, findFfprobe } from "@/media/ffmpeg";
+import { FontUnavailableError, resolveFont } from "@/modality3/fonts";
+import { resolveProfile } from "@/modality3/profiles";
 import { craftCall, searchCraft, type CraftContext, type CraftSession } from "@/modality3/craft";
 import { MAX_LOOKUPS, programSystem } from "@/modality3/instructions";
 import { opensAs } from "@/modality3/opens";
@@ -279,6 +281,13 @@ async function runStep(kit: ProgramKit, turn: number, step: number, code: string
     if (message.type === "craft-commands") return searchCraft(String(message.engine), String(message.search ?? ""));
     if (message.type === "media") return mediaHelper(kit, message, turn, step);
     if (message.type === "ffmpeg") return ffmpegHelper(kit, message);
+    if (message.type === "profile") return resolveProfile(message.space, { workDir: workDir(kit), inputsDir: kit.inputsDir });
+    if (message.type === "font") {
+      // A font nobody can get is not the model's failure: it ends the program and stops the run with that reason.
+      return resolveFont(String(message.family ?? ""), (message.options ?? {}) as { weight?: unknown; italic?: unknown }, { workDir: workDir(kit), inputsDir: kit.inputsDir }).catch((error) => {
+        throw error instanceof FontUnavailableError ? new FatalHelperError(error) : error;
+      });
+    }
     throw new Error(`unknown helper "${message.type}"`);
   };
   try {
@@ -562,12 +571,21 @@ export function programOf(reply: string): string {
 async function lookupText(lookups: { engine: string; search: string }[] | undefined): Promise<string> {
   if (!lookups?.length) return "";
   const lines = ["CRAFT COMMANDS YOU ASKED FOR:"];
+  // A program's whole list of command names is given once, however many of its lookups call for it.
+  const listed = new Set<string>();
   for (const one of lookups.slice(0, MAX_LOOKUPS)) {
     lines.push("", `${one.engine}, "${one.search}":`);
     try {
       const found = await searchCraft(one.engine, one.search);
-      if (found.commands) lines.push(...(found.commands.length ? found.commands.map((command) => `  ${command.id} ${command.params}`) : ["  No command matches."]));
-      else lines.push(`  ${found.total} commands match. ${found.note ?? ""}`, `  ${(found.names ?? []).join(", ")}`);
+      if (found.commands) {
+        if (found.note) lines.push(`  ${found.note}`);
+        lines.push(...found.commands.map((command) => `  ${command.id} ${command.params}`));
+        if (found.names) {
+          if (listed.has(one.engine)) lines.push(`  (${one.engine}'s command names are listed above.)`);
+          else lines.push(`  Every ${one.engine} command: ${found.names.join(", ")}`);
+          listed.add(one.engine);
+        }
+      } else lines.push(`  ${found.total} commands match. ${found.note ?? ""}`, `  ${(found.names ?? []).join(", ")}`);
     } catch (error) {
       lines.push(`  Could not be looked up: ${error instanceof Error ? error.message : String(error)}`);
     }
