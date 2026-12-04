@@ -97,7 +97,7 @@ export interface PreparedFile {
   sha256: string;
   bytes: number;
   /** What the browser reported, for an HTML file. */
-  page?: { consoleErrors: string[]; requests: HtmlRequest[]; failure: string | null };
+  page?: { consoleErrors: string[]; consoleErrorsFull?: string[]; requests: HtmlRequest[]; failure: string | null };
 }
 
 export interface SourceFile {
@@ -181,6 +181,7 @@ async function cachedCapture(site: { dir: string; entry: string }): Promise<Html
     shots: { view: "desktop" | "mobile"; moment: 1 | 2; atMs: number; file: string }[];
     sweep?: { controls: HtmlControl[]; shots: { control: number; did: string; file: string }[]; notes: string[] } | null;
     consoleErrors: string[];
+    consoleErrorsFull?: string[];
     requests: HtmlRequest[];
     failure: string | null;
   }>(path.join(dir, "capture.json"));
@@ -191,6 +192,7 @@ async function cachedCapture(site: { dir: string; entry: string }): Promise<Html
         ? { controls: meta.sweep.controls, notes: meta.sweep.notes, shots: meta.sweep.shots.map((shot) => ({ control: shot.control, did: shot.did, mime: "image/jpeg" as const, bytes: new Uint8Array(fs.readFileSync(path.join(dir, shot.file))) })) }
         : null,
       consoleErrors: meta.consoleErrors,
+      ...(meta.consoleErrorsFull ? { consoleErrorsFull: meta.consoleErrorsFull } : {}),
       requests: meta.requests,
       failure: meta.failure,
     };
@@ -214,7 +216,7 @@ async function cachedCapture(site: { dir: string; entry: string }): Promise<Html
         }),
       }
     : null;
-  writeJson(path.join(dir, "capture.json"), { shots, sweep, consoleErrors: capture.consoleErrors, requests: capture.requests, failure: capture.failure });
+  writeJson(path.join(dir, "capture.json"), { shots, sweep, consoleErrors: capture.consoleErrors, consoleErrorsFull: capture.consoleErrorsFull, requests: capture.requests, failure: capture.failure });
   return capture;
 }
 
@@ -319,7 +321,7 @@ async function prepareHtml(file: SourceFile, role: string, audience: Audience, o
     }
   }
   parts.push(...shotParts);
-  return { ...base, delivery: archive ? "archive" : "native", parts, page: { consoleErrors: capture.consoleErrors, requests: capture.requests, failure: capture.failure } };
+  return { ...base, delivery: archive ? "archive" : "native", parts, page: { consoleErrors: capture.consoleErrors, ...(capture.consoleErrorsFull ? { consoleErrorsFull: capture.consoleErrorsFull } : {}), requests: capture.requests, failure: capture.failure } };
 }
 
 type Base = Pick<PreparedFile, "id" | "name" | "sha256" | "bytes">;

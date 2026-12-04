@@ -23,6 +23,8 @@
  *   mock-program-error the first program throws; the model is shown the error and its one corrected program works
  *   mock-program-empty neither the program nor its correction writes a file, so the run stops on turn 1 with nothing delivered
  *   mock-program-png   delivers a PNG drawn with sharp instead of a page, and says FINAL on turn 2
+ *   mock-both-errors   the first reply's program fails and its page throws; both are reported at once and one edit block corrects the page
+ *   mock-wrong-type    delivers an SVG drawing named .png; the model is told the bytes are not a PNG and its corrected reply makes a real one
  *   mock-page-error    the first page throws in the browser; the model is shown the console error and its corrected page loads cleanly
  */
 import { ModelCallError } from "./errors";
@@ -178,6 +180,11 @@ function programText(mode: string, turn: number, last: string): string {
   const fixing = /You may send one corrected reply/.test(last);
   const head = `const fs = require("fs");\nconst path = require("path");\nconst file = path.join(DELIVERABLES, "index.html");\n`;
   if (mode === "mock-program-empty") return `console.log("this program writes nothing");`;
+  if (mode === "mock-wrong-type") {
+    // A file named .png whose bytes are not a picture, then the real picture.
+    if (!fixing) return `=== FILE: deliverables/mark.png ===\n<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#00604D"/></svg>\n=== END FILE ===\n`;
+    return `=== PROGRAM ===\nconst sharp = require("sharp");\nconst fs = require("fs");\nconst file = DELIVERABLES + "/mark.png";\nconst svg = fs.readFileSync(file);\nawait sharp(svg).png().toFile(file + ".tmp.png");\nfs.renameSync(file + ".tmp.png", file);\n=== END PROGRAM ===\n`;
+  }
   if (mode === "mock-program-png") {
     return `const sharp = require("sharp");\nconst path = require("path");\nconst out = path.join(DELIVERABLES, "mark.png");\nconst svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#00604D"/><circle cx="320" cy="180" r="90" fill="#FF9E0B"/></svg>';\nawait sharp(Buffer.from(svg)).png().toFile(out);\nconst meta = await sharp(out).metadata();\nif (meta.width !== 640) throw new Error("wrong width");\nconsole.log("wrote", meta.width, "x", meta.height);`;
   }
@@ -186,11 +193,19 @@ function programText(mode: string, turn: number, last: string): string {
     // The page goes as itself, in a file block; the program only checks it.
     // The page of mock-page-error loads nothing from the network, so its check does not depend on this machine's connection.
     const plain = (script: string) => `<!DOCTYPE html>\n<html lang="en">\n<head><meta charset="utf-8"><title>Pomegranate</title></head>\n<body>\n<h1>Pomegranate</h1>\n<p id="out">${"A plain page that stands in for the fruit. ".repeat(30)}</p>\n<script>\n  const label = \`seed \${7}\`;\n  ${script}\n  document.getElementById("out").textContent += label;\n</script>\n</body>\n</html>\n`;
+    if (mode === "mock-both-errors") {
+      // The page throws in the browser and the program asks for a module it may not have. One report must hold both, and one edit must be enough.
+      const check = `${head}if (fs.statSync(file).size < 300) throw new Error("the page is too small");\nconsole.log("checked");`;
+      if (!fixing) return `=== FILE: deliverables/index.html ===\n${plain("notDefinedAnywhere();")}=== END FILE ===\n=== PROGRAM ===\nrequire("worker_threads");\n${check}\n=== END PROGRAM ===\n`;
+      return `=== EDIT: deliverables/index.html ===\n<<<<<<< FIND\n  notDefinedAnywhere();\n======= REPLACE\n>>>>>>> END\n=== END EDIT ===\n=== PROGRAM ===\n${check}\n=== END PROGRAM ===\n`;
+    }
     const page = mode === "mock-page-error" ? plain(fixing ? "" : "notDefinedAnywhere();") : PAGE;
     return `=== FILE: deliverables/index.html ===\n${page}=== END FILE ===\n=== PROGRAM ===\n${head}if (fs.statSync(file).size < 1000) throw new Error("the page is too small");\nconsole.log("checked", fs.statSync(file).size, "bytes");\n=== END PROGRAM ===\n`;
   }
   if (turn > 2) return `console.log("looked again, changed nothing");`;
-  return `${head}let page = fs.readFileSync(file, "utf8");\nconst swaps = ${JSON.stringify([["<title>Pomegranite cross-section</title>", "<title>Pomegranate cross-section</title>"], [FPS_OLD, FPS_NEW]])};\nfor (const [from, to] of swaps) { if (!page.includes(from)) throw new Error("not found: " + from.slice(0, 40)); page = page.replace(from, to); }\nfs.writeFileSync(file, page);\nconsole.log("patched");`;
+  // Turn 2 changes the page with an edit block: only the named lines change.
+  const change = (find: string, replace: string) => `<<<<<<< FIND\n${find}\n======= REPLACE\n${replace}\n>>>>>>> END\n`;
+  return `=== EDIT: deliverables/index.html ===\n${change("<title>Pomegranite cross-section</title>", "<title>Pomegranate cross-section</title>")}${change(FPS_OLD, FPS_NEW)}=== END EDIT ===\n=== PROGRAM ===\n${head}if (!fs.readFileSync(file, "utf8").includes("fps")) throw new Error("the counter is missing");\nconsole.log("patched");\n=== END PROGRAM ===\n`;
 }
 
 function lastUserText(request: ModelRequest): string {
@@ -235,6 +250,7 @@ export function createMockClient(spec: ModelSpec, getKey: () => string): ModelCl
       return { text: full, stop: "stop" };
     }
     if (step === "revise") {
+      if (mode === "mock-wrong-type") return { text: JSON.stringify({ assessment: assessment(6, 0), status: "FINAL", edits: [] }), stop: "stop" };
       if (mode === "mock-program-png") return { text: JSON.stringify({ assessment: assessment(6, 0), status: "FINAL", edits: [] }), stop: "stop" };
       if (mode.startsWith("mock-media")) {
         // Turn 2 changes one item, so that one is made again and the other two are reused.

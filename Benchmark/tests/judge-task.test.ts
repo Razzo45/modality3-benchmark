@@ -20,7 +20,7 @@ function textOf(body: Sent): string {
 }
 
 function ok(content: unknown): Response {
-  return new Response(JSON.stringify({ model: "qwen/qwen3.8-omni-flash", provider: "StubHost", choices: [{ message: { content: JSON.stringify(content) }, finish_reason: "stop" }], usage: { prompt_tokens: 1000, completion_tokens: 20, total_tokens: 1020, cost: 0.001 } }), {
+  return new Response(JSON.stringify({ model: "qwen/qwen4-max", provider: "StubHost", choices: [{ message: { content: JSON.stringify(content) }, finish_reason: "stop" }], usage: { prompt_tokens: 1000, completion_tokens: 20, total_tokens: 1020, cost: 0.001 } }), {
     status: 200,
     headers: { "content-type": "application/json" },
   });
@@ -43,7 +43,7 @@ beforeAll(() => {
   process.env.BENCH_CACHE_DIR = path.join(TMP, "cache");
   process.env.BENCH_JUDGE_MOCK = "0";
   process.env.OPENROUTER_API_KEY = JUDGE_KEY;
-  process.env.BENCH_JUDGE_MODEL = "qwen/qwen3.8-omni-flash";
+  process.env.BENCH_JUDGE_MODEL = "qwen/qwen4-max";
   process.env.BENCH_JUDGE_CONCURRENCY = "4";
   process.env.BENCH_JUDGE_REASONING = "low";
 
@@ -89,14 +89,14 @@ describe("judging a task", () => {
     for (const pass of [1, 2, 3]) expect(grading.filter((call) => call.pass === pass).map((call) => call.statement).sort()).toEqual(["s001", "s002", "s003", "s004"]);
     for (const call of grading) {
       expect(call.auth).toBe(`Bearer ${JUDGE_KEY}`);
-      expect(call.body).toMatchObject({ model: "qwen/qwen3.8-omni-flash", temperature: 0.2, max_tokens: 8192, reasoning: { effort: "low" }, provider: { order: ["alibaba"], allow_fallbacks: false }, response_format: { type: "json_schema", json_schema: { name: "verdicts" } } });
+      expect(call.body).toMatchObject({ model: "qwen/qwen4-max", temperature: 0.2, max_tokens: 8192, reasoning: { effort: "low" }, provider: { order: ["alibaba"], allow_fallbacks: false }, response_format: { type: "json_schema", json_schema: { name: "verdicts" } } });
       expect(new Set(textOf(call.body).match(/\[s\d{3}\]/g))).toEqual(new Set([`[${call.statement}]`]));
       expect(textOf(call.body)).toContain("STATEMENTS TO GRADE (1)");
     }
     expect(judged.score).toBe(75);
     expect(judged.spread).toBe(0);
     expect(judged.provisional).toBe(false);
-    expect(judged.judge).toMatchObject({ mock: false, model: "qwen/qwen3.8-omni-flash", locked: true, providerPinned: "alibaba", passes: 3, statementsPerCall: 1, retriesPerStatement: 5, providers: { StubHost: 13 } });
+    expect(judged.judge).toMatchObject({ mock: false, model: "qwen/qwen4-max", locked: true, providerPinned: "alibaba", passes: 3, statementsPerCall: 1, retriesPerStatement: 5, providers: { StubHost: 13 } });
     expect(judged.usage.calls).toBe(13);
     expect(judged.costUsd).toBeCloseTo(0.013, 6);
 
@@ -185,7 +185,7 @@ describe("judging a task", () => {
       expect(calls.every((call) => !("provider" in call.body))).toBe(true);
     } finally {
       vi.stubGlobal("fetch", original);
-      process.env.BENCH_JUDGE_MODEL = "qwen/qwen3.8-omni-flash";
+      process.env.BENCH_JUDGE_MODEL = "qwen/qwen4-max";
     }
   });
 });

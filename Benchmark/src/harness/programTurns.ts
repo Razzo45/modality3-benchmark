@@ -27,6 +27,7 @@ import { IMAGE_GENERATOR, SPEECH_GENERATOR, VIDEO_GENERATOR } from "@/generators
 import { findFfmpeg, findFfprobe } from "@/media/ffmpeg";
 import { craftCall, searchCraft, type CraftContext, type CraftSession } from "@/modality3/craft";
 import { MAX_LOOKUPS, programSystem } from "@/modality3/instructions";
+import { opensAs } from "@/modality3/opens";
 import { FatalHelperError, runProgram, type HelperMessage, type ProgramResult } from "@/modality3/sandbox";
 import type { Part, Turn } from "@/providers/types";
 import { extractJsonObject, readJson, sha256, writeFileAtomic, writeJson } from "@/util";
@@ -87,6 +88,8 @@ interface ProgramFile {
   program: string;
   /** The files the reply carried as themselves, as paths in the working folder. */
   wrote?: { path: string; bytes: number }[];
+  /** The files the reply changed with edit blocks. */
+  edited?: { path: string; changes: number }[];
   /** What the browser reported for a delivered page: console errors, or that it could not be opened. */
   pageProblems?: string[];
   result: string;
@@ -154,7 +157,7 @@ function tail(value: string, limit: number): string {
 }
 
 /** What the model is told after a program: what happened, and what is in its folders now. */
-async function resultText(kit: ProgramKit, ran: ProgramResult, before: Map<string, string>, wrote: { path: string; bytes: number }[], hadProgram: boolean): Promise<string> {
+async function resultText(kit: ProgramKit, ran: ProgramResult, before: Map<string, string>, wrote: { path: string; bytes: number }[], hadProgram: boolean, edited: { path: string; changes: number }[] = []): Promise<string> {
   const dir = deliverablesDir(kit);
   const after = hashes(kit);
   const status = ran.timedOut
@@ -163,6 +166,7 @@ async function resultText(kit: ProgramKit, ran: ProgramResult, before: Map<strin
       ? "0 (the program ran to its end)"
       : `${ran.exitCode ?? "none"} (the program stopped with an error)`;
   const lines = ["RESULT OF YOUR REPLY", "", "FILES WRITTEN FROM YOUR REPLY, as you sent them:", ...(wrote.length ? wrote.map((file) => `  ${file.path}  ${count(file.bytes)} bytes`) : ["  (none)"]), ""];
+  if (edited.length) lines.push("EDITS APPLIED:", ...edited.map((file) => `  ${file.path}  ${file.changes} change${file.changes === 1 ? "" : "s"}`), "");
   if (hadProgram) lines.push("PROGRAM", `Exit status: ${status}`, `Ran for ${ran.seconds} s`, "", "PRINTED (stdout):", tail(ran.stdout, 8000), "", "ERRORS (stderr):", tail(ran.stderr, 8000), "");
   else if (ran.exitCode !== 0) lines.push("PROBLEM:", tail(ran.stderr, 8000), "");
   else lines.push("PROGRAM: none in this reply.", "");
@@ -354,14 +358,14 @@ function planAsk(kit: ProgramKit, criteria: Criterion[]): string {
 
 function inspectAsk(kit: ProgramKit, turn: number, criteria: Criterion[]): string {
   const last = turn === kit.turnsAllowed ? " This is the last turn: what is in DELIVERABLES when it ends is what is judged." : "";
-  return `${checksText(criteria)}\n\nThis is turn ${turn} of ${kit.turnsAllowed}.${last} Above are the files you have delivered, as they look when opened. Hold each against your checks.\nReply with JSON only:\n{"assessment":{"criteria":[{"id":"c1","met":true,"note":"<what you saw>"}],"all_met":true},"status":"FINAL"|"REVISE",${LOOKUPS_SHAPE}}\n"assessment" has one item per check, judged from the files as shown. "FINAL": the files stay exactly as they are and the task ends. "REVISE": you will next send one reply that changes them; say in the notes what it must change. A file block replaces a whole file, so to change a page you send the page again in full. "lookups" is only for Craft commands your program will use. Do not send the work in this reply.`;
+  return `${checksText(criteria)}\n\nThis is turn ${turn} of ${kit.turnsAllowed}.${last} Above are the files you have delivered, as they look when opened. Hold each against your checks.\nReply with JSON only:\n{"assessment":{"criteria":[{"id":"c1","met":true,"note":"<what you saw>"}],"all_met":true},"status":"FINAL"|"REVISE",${LOOKUPS_SHAPE}}\n"assessment" has one item per check, judged from the files as shown. "FINAL": the files stay exactly as they are and the task ends. "REVISE": you will next send one reply that changes them; say in the notes what it must change. Change a file with an edit block, which touches only the lines you name and leaves everything else exactly as it is; send a whole file again only when most of it must change. "lookups" is only for Craft commands your program will use. Do not send the work in this reply.`;
 }
 
 const PROGRAM_ASK = "Now do the work. Reply with your files and your program in the block format, and nothing outside the blocks: no JSON, no markdown fence.";
 const CONTINUE_PROGRAM = "Your previous message stopped early. Continue it from its exact last character. Output only the missing rest: do not repeat what you already wrote, do not start a block again, and do not add a fence or a comment about continuing.";
 
 function fixAsk(result: string, why: string): string {
-  return `${result}\n\n${why} You may send one corrected reply. It is the last one this turn. The working folder is as your first reply left it, so send only what must change: a file block replaces that whole file. Reply in the block format only.`;
+  return `${result}\n\n${why} Your files are shown below as they open now. Look at them and at what was reported, and decide what has to change. You may send one corrected reply. It is the last one this turn. The working folder is as your first reply left it, so send only what must change: an edit block changes the lines that are wrong and leaves the rest of the file as it is. Reply in the block format only.`;
 }
 
 /* ---- the reply: files as themselves, and one program ---- */
@@ -369,12 +373,19 @@ function fixAsk(result: string, why: string): string {
 export interface Delivery {
   /** Text files to write, each with a path inside the working folder and its content exactly as sent. */
   files: { path: string; content: string }[];
-  /** The program to run after the files are written, or null when the reply has none. */
+  /** Changes to files that exist: each finds one stretch of a file's text and puts another in its place. */
+  edits: { path: string; changes: { find: string; replace: string }[] }[];
+  /** The program to run after the files are written and changed, or null when the reply has none. */
   program: string | null;
 }
 
 const FILE_START = /^={3,}\s*FILE:\s*(.+?)\s*={3,}\s*$/i;
 const FILE_END = /^={3,}\s*END FILE\s*={3,}\s*$/i;
+const EDIT_START = /^={3,}\s*EDIT:\s*(.+?)\s*={3,}\s*$/i;
+const EDIT_END = /^={3,}\s*END EDIT\s*={3,}\s*$/i;
+const FIND_LINE = /^<{5,}\s*FIND\s*$/i;
+const REPLACE_LINE = /^={5,}\s*REPLACE\s*$/i;
+const CHANGE_END = /^>{5,}\s*END\s*$/i;
 const PROGRAM_START = /^={3,}\s*PROGRAM\s*={3,}\s*$/i;
 const PROGRAM_END = /^={3,}\s*END PROGRAM\s*={3,}\s*$/i;
 
@@ -384,15 +395,35 @@ const PROGRAM_END = /^={3,}\s*END PROGRAM\s*={3,}\s*$/i;
  */
 export function parseDelivery(reply: string): Delivery {
   const lines = reply.split("\n");
-  if (!lines.some((line) => FILE_START.test(line.trimEnd()) || PROGRAM_START.test(line.trimEnd()))) return { files: [], program: programOf(reply) || null };
+  if (!lines.some((line) => FILE_START.test(line.trimEnd()) || PROGRAM_START.test(line.trimEnd()) || EDIT_START.test(line.trimEnd()))) return { files: [], edits: [], program: programOf(reply) || null };
   const files: Delivery["files"] = [];
+  const edits: Delivery["edits"] = [];
   let program: string | null = null;
-  let open: { kind: "file"; path: string; body: string[] } | { kind: "program"; body: string[] } | null = null;
+  type Open =
+    | { kind: "file"; path: string; body: string[] }
+    | { kind: "program"; body: string[] }
+    | { kind: "edit"; path: string; changes: { find: string; replace: string }[]; find: string[] | null; replace: string[] | null };
+  let open: Open | null = null;
+  const unquote = (name: string) => name.replace(/^["'`]|["'`]$/g, "");
+  // The text of a change is its lines without their carriage returns, so it matches a file whatever line break the reply used.
+  const body = (rows: string[]) => rows.map((row) => row.replace(/\r$/, "")).join("\n");
+  const closeChange = () => {
+    if (open?.kind !== "edit" || !open.find) return;
+    open.changes.push({ find: body(open.find), replace: body(open.replace ?? []) });
+    open.find = null;
+    open.replace = null;
+  };
   const close = () => {
     if (!open) return;
-    // Every line of the block is a line of the file, line break included, so the file ends with the line break its last line had.
-    if (open.kind === "file") files.push({ path: open.path, content: open.body.length ? `${open.body.join("\n")}\n` : "" });
-    else program = [program, open.body.join("\n")].filter((part) => part !== null).join("\n");
+    if (open.kind === "file") {
+      // Every line of the block is a line of the file, line break included, so the file ends with the line break its last line had.
+      files.push({ path: open.path, content: open.body.length ? `${open.body.join("\n")}\n` : "" });
+    } else if (open.kind === "program") {
+      program = [program, open.body.join("\n")].filter((part) => part !== null).join("\n");
+    } else {
+      closeChange();
+      edits.push({ path: open.path, changes: open.changes });
+    }
     open = null;
   };
   for (const raw of lines) {
@@ -402,11 +433,26 @@ export function parseDelivery(reply: string): Delivery {
       else open.body.push(raw);
       continue;
     }
+    if (open?.kind === "edit") {
+      if (EDIT_END.test(line)) close();
+      else if (FIND_LINE.test(line)) {
+        closeChange();
+        open.find = [];
+      } else if (open.find && !open.replace && REPLACE_LINE.test(line)) open.replace = [];
+      else if (open.find && CHANGE_END.test(line)) closeChange();
+      else if (open.replace) open.replace.push(raw);
+      else if (open.find) open.find.push(raw);
+      continue;
+    }
     const file = line.match(FILE_START);
+    const edit = line.match(EDIT_START);
     if (file) {
       // A block that was not closed ends where the next one starts.
       close();
-      open = { kind: "file", path: file[1]!.replace(/^["'`]|["'`]$/g, ""), body: [] };
+      open = { kind: "file", path: unquote(file[1]!), body: [] };
+    } else if (edit) {
+      close();
+      open = { kind: "edit", path: unquote(edit[1]!), changes: [], find: null, replace: null };
     } else if (PROGRAM_START.test(line)) {
       close();
       open = { kind: "program", body: [] };
@@ -414,30 +460,73 @@ export function parseDelivery(reply: string): Delivery {
     else if (open) open.body.push(raw);
   }
   close();
-  return { files, program: program !== null && (program as string).trim() ? (program as string).trim() : null };
+  return { files, edits, program: program !== null && (program as string).trim() ? (program as string).trim() : null };
+}
+
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Put one change into a text. The stretch to find must be in the text exactly once. Spaces at
+ * the ends of its lines and the kind of line break are not held against it; anything else is.
+ */
+export function applyChange(content: string, change: { find: string; replace: string }): { content: string } | { problem: string } {
+  const shown = change.find.split("\n").slice(0, 3).join("\n");
+  if (!change.find.trim()) return { problem: "a change has an empty FIND" };
+  const lines = change.find.replace(/^\n+|\n+$/g, "").split("\n");
+  const pattern = new RegExp(lines.map((line) => `${escapeRegExp(line.replace(/[ \t]+$/, ""))}[ \\t]*`).join("\\r?\\n"), "g");
+  const found = [...content.matchAll(pattern)];
+  if (!found.length) return { problem: `the FIND text is not in the file. It must match the file's lines exactly, character for character. It began:\n${shown}` };
+  if (found.length > 1) return { problem: `the FIND text occurs ${found.length} times in the file. Add lines before or after it so it occurs once. It began:\n${shown}` };
+  const at = found[0]!.index!;
+  const breaks = content.includes("\r\n") ? "\r\n" : "\n";
+  const replace = change.replace.replace(/^\n+|\n+$/g, "").split("\n").join(breaks);
+  return { content: content.slice(0, at) + replace + content.slice(at + found[0]![0].length) };
 }
 
 /** Write a reply's files into the working folder. Returns what was written, or the reason nothing was. */
-function writeFiles(kit: ProgramKit, files: Delivery["files"]): { wrote: { path: string; bytes: number }[]; problem: string | null } {
+function writeFiles(kit: ProgramKit, files: Delivery["files"], edits: Delivery["edits"]): { wrote: { path: string; bytes: number }[]; edited: { path: string; changes: number }[]; problem: string | null } {
   const root = workDir(kit);
+  const edited: { path: string; changes: number }[] = [];
   const targets = files.map((file) => ({ file, abs: path.resolve(root, file.path.replace(/^DELIVERABLES[\\/]/, "deliverables/")) }));
   const outside = targets.find((target) => !inside(target.abs, root) || target.abs === path.resolve(root) || path.basename(target.abs).startsWith(".") || inside(target.abs, path.join(root, ".programs")));
-  if (outside) return { wrote: [], problem: `A file block names "${outside.file.path}", which is not a file inside your working folder. Paths are relative to the working folder, such as deliverables/page.html. No file was written and the program was not run.` };
+  if (outside) return { wrote: [], edited, problem: `A file block names "${outside.file.path}", which is not a file inside your working folder. Paths are relative to the working folder, such as deliverables/page.html. No file was written and the program was not run.` };
   const wrote: { path: string; bytes: number }[] = [];
   for (const { file, abs } of targets) {
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, file.content);
     wrote.push({ path: path.relative(root, abs).replace(/\\/g, "/"), bytes: Buffer.byteLength(file.content) });
   }
-  return { wrote, problem: null };
+  // Edits come after the files, so a reply may send a file and change another. An edit block is all or nothing.
+  for (const edit of edits) {
+    const abs = path.resolve(root, edit.path.replace(/^DELIVERABLES[\\/]/, "deliverables/"));
+    const name = path.relative(root, abs).replace(/\\/g, "/");
+    if (!inside(abs, root) || !fs.existsSync(abs) || !fs.statSync(abs).isFile()) return { wrote, edited, problem: `An edit block names "${edit.path}", which is not a file in your working folder. Nothing in that block was applied and the program was not run.` };
+    if (!edit.changes.length) return { wrote, edited, problem: `The edit block for "${name}" holds no change. Each change is a FIND part and a REPLACE part.` };
+    let content = fs.readFileSync(abs, "utf8");
+    for (const [index, change] of edit.changes.entries()) {
+      const next = applyChange(content, change);
+      if ("problem" in next) return { wrote, edited, problem: `Change ${index + 1} of the edit block for "${name}" was not applied: ${next.problem}\nNothing in that block was applied and the program was not run.` };
+      content = next.content;
+    }
+    fs.writeFileSync(abs, content);
+    edited.push({ path: name, changes: edit.changes.length });
+  }
+  return { wrote, edited, problem: null };
 }
 
 /** Open each delivered page in the platform's browser and report what a person opening it would hit. */
-async function pageProblems(kit: ProgramKit, records: BuiltRecord[]): Promise<{ problems: string[]; unchecked: string[] }> {
+async function pageProblems(kit: ProgramKit, records: BuiltRecord[]): Promise<{ problems: string[]; unchecked: string[]; console: string[] }> {
   const problems: string[] = [];
   const unchecked: string[] = [];
+  // What the browser's console said, whole and once each, for the model to read as a person would in the browser's own tools.
+  const said: string[] = [];
   for (const record of records) {
-    if (record.kind !== "html") continue;
+    if (record.kind !== "html") {
+      // Any other file: does it open as what its name says it is?
+      const wrong = await opensAs(path.join(kit.dir, record.path), record.filename);
+      if (wrong) problems.push(wrong);
+      continue;
+    }
     const page = (await kit.view(record)).page;
     if (!page) continue;
     // A request that got no answer at all is this machine's network, not the page: the page is then not held to its errors.
@@ -448,8 +537,9 @@ async function pageProblems(kit: ProgramKit, records: BuiltRecord[]): Promise<{ 
     }
     if (page.failure) problems.push(`${record.filename} could not be opened in the browser: ${page.failure}`);
     for (const error of page.consoleErrors) problems.push(`${record.filename}, console error: ${error}`);
+    for (const message of page.consoleErrorsFull ?? page.consoleErrors) said.push(`${record.filename} ${message}`);
   }
-  return { problems, unchecked };
+  return { problems, unchecked, console: said };
 }
 
 /** A cut-off program and its continuation. A continuation that starts the program again replaces it when it is longer. */
@@ -612,11 +702,11 @@ export async function programTurn(kit: ProgramKit, turn: number, base: Part[], c
     if (delivery.program) writeFileAtomic(path.join(dir, `${stem}.js`), delivery.program);
     kit.setStep(`Turn ${turn}: ${fixing ? "running the corrected reply" : "writing its files and running its program"}`);
     const before = hashes(kit);
-    const written = writeFiles(kit, delivery.files);
-    const nothing = !delivery.files.length && !delivery.program;
+    const written = writeFiles(kit, delivery.files, delivery.edits);
+    const nothing = !delivery.files.length && !delivery.edits.length && !delivery.program;
     const ran: ProgramResult =
       written.problem || nothing
-        ? { exitCode: 1, timedOut: false, stdout: "", stderr: written.problem ?? "The reply held no file block and no program.", seconds: 0 }
+        ? { exitCode: 1, timedOut: false, stdout: "", stderr: written.problem ?? "The reply held no file block, no edit block and no program.", seconds: 0 }
         : delivery.program
           ? await runStep(kit, turn, programs.length + 1, delivery.program)
           : { exitCode: 0, timedOut: false, stdout: "", stderr: "", seconds: 0 };
@@ -624,26 +714,45 @@ export async function programTurn(kit: ProgramKit, turn: number, base: Part[], c
     // A page a person cannot open cleanly is not a finished deliverable: the browser's own report decides.
     let pages: string[] = [];
     let unchecked: string[] = [];
-    if (!empty && ran.exitCode === 0 && !ran.timedOut) {
+    let consoleText: string[] = [];
+    let records: BuiltRecord[] = [];
+    // The pages are opened whatever the program did, so one report holds everything that is wrong and the one correction can deal with all of it.
+    if (!empty) {
       kit.setStep(`Turn ${turn}: opening the files`);
-      ({ problems: pages, unchecked } = await pageProblems(kit, await snapshot(kit, turn)));
+      records = await snapshot(kit, turn);
+      ({ problems: pages, unchecked, console: consoleText } = await pageProblems(kit, records));
     }
     const failed = ran.exitCode !== 0 || ran.timedOut || empty || pages.length > 0;
-    let result = await resultText(kit, ran, before, written.wrote, Boolean(delivery.program) && !written.problem);
+    let result = await resultText(kit, ran, before, written.wrote, Boolean(delivery.program) && !written.problem, written.edited);
     if (unchecked.length) result += `\n\nPAGE CHECK:\n${unchecked.map((line) => `  - ${line}`).join("\n")}`;
-    if (pages.length) result += `\n\nPAGE CHECK (each delivered page was opened in the platform's browser, and its controls were used):\n${pages.map((line) => `  - ${line}`).join("\n")}`;
+    const notPages = pages.filter((line) => !/, console error: | could not be opened in the browser: /.test(line));
+    if (notPages.length) result += `\n\nFILES THAT DO NOT OPEN (each delivered file was opened as what its name says it is):\n${notPages.map((line) => `  - ${line}`).join("\n")}`;
+    if (consoleText.length) {
+      result += `\n\nTHE BROWSER'S CONSOLE (each delivered page was opened in the platform's browser and its controls were used; every different message is given once, whole, as the console printed it):\n\n${consoleText.join("\n\n")}`;
+    }
+    const pageWhy = [
+      notPages.length ? "A delivered file does not open as what its name says it is. A file a person is handed must open." : "",
+      pages.length > notPages.length ? "A delivered page reported errors in the browser's console when it was opened. A page a person opens must load and run without errors." : "",
+    ].filter(Boolean).join(" ");
     const why = ran.exitCode !== 0 || ran.timedOut
-      ? delivery.program && !written.problem ? "The program did not run to its end." : "The reply could not be used."
+      ? `${delivery.program && !written.problem ? "The program did not run to its end." : "The reply could not be used."}${pages.length ? ` ${pageWhy}` : ""}`
       : empty
         ? "Nothing is in DELIVERABLES, so there is nothing to deliver."
-        : "A delivered page reported errors when it was opened. A page a person opens must load and run without errors.";
+        : pageWhy;
     writeFileAtomic(path.join(dir, `${stem}.output.txt`), `exit ${ran.exitCode}${ran.timedOut ? " (timed out)" : ""}, ${ran.seconds} s\n\n--- stdout ---\n${ran.stdout}\n\n--- stderr ---\n${ran.stderr}\n${pages.length ? `\n--- page check ---\n${pages.join("\n")}\n` : ""}`);
     // The offer of a corrected reply is made once: after the first reply, not after the correction.
     const told = failed && !fixing ? fixAsk(result, why) : result;
-    const kept: ProgramFile = { program: reply, wrote: written.wrote, ...(pages.length ? { pageProblems: pages } : {}), result, told, exitCode: ran.exitCode, timedOut: ran.timedOut, seconds: ran.seconds, failed };
+    const kept: ProgramFile = { program: reply, wrote: written.wrote, ...(written.edited.length ? { edited: written.edited } : {}), ...(pages.length ? { pageProblems: pages } : {}), result, told, exitCode: ran.exitCode, timedOut: ran.timedOut, seconds: ran.seconds, failed };
     writeJson(path.join(dir, `${stem}.result.json`), kept);
     programs.push(kept);
-    conversation.push({ role: "assistant", parts: [text(reply)] }, { role: "user", parts: [text(told)] });
+    // A reply that failed is followed by the work itself: each delivered file as it opens, the way it is shown at the start of a turn.
+    // The model looks at that and decides what to change; the platform says what happened, not what to do about it.
+    const work: Part[] = [];
+    if (failed && !fixing && records.length) {
+      work.push(text("YOUR FILES AS THEY ARE NOW, opened by the platform:"));
+      for (const record of records) work.push(...viewToParts((await kit.view(record)).parts));
+    }
+    conversation.push({ role: "assistant", parts: [text(reply)] }, { role: "user", parts: [text(told), ...work] });
   }
 
   if (hashes(kit).size === 0) {
@@ -657,7 +766,7 @@ export async function programTurn(kit: ProgramKit, turn: number, base: Part[], c
   const last = programs[programs.length - 1]!;
   const note = last.failed
     ? last.pageProblems?.length
-      ? "After the one corrected reply, a delivered page still reported errors when opened. The files were taken as they were."
+      ? "After the one corrected reply, a delivered file still did not open cleanly. The files were taken as they were."
       : "Both the reply and its one corrected reply failed. The files that were in DELIVERABLES at that point were taken as they were."
     : programs.length === 2
       ? "The first reply failed; the corrected reply worked."

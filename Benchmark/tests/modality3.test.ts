@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { parseDelivery, programOf, stitchProgram } from "@/harness/programTurns";
+import { applyChange, parseDelivery, programOf, stitchProgram } from "@/harness/programTurns";
 import { describeRun } from "@/harness/read";
 import { resumeRun, startRun, waitFor } from "@/harness/run";
 import { readRun, taskDir, type ErrorFile, type FinalFile } from "@/harness/store";
@@ -50,6 +50,12 @@ console.log(meta.width, meta.height, typeof zlib.deflateSync, typeof JSZip, type
     expect(ran.stdout.trim()).toBe("8 4 function function function function");
   });
 
+  it("lets a program check JavaScript with the vm module", async () => {
+    const ran = await program(`const vm = require("vm"); new vm.Script("const a = 1;"); try { new vm.Script("const = ;"); } catch (error) { console.log(error.name); }`);
+    expect(ran.exitCode).toBe(0);
+    expect(ran.stdout.trim()).toBe("SyntaxError");
+  });
+
   it("returns the whole error of a program that fails, with its stack", async () => {
     const ran = await program(`const data = JSON.parse("{not json");`);
     expect(ran.exitCode).toBe(1);
@@ -60,6 +66,7 @@ console.log(meta.width, meta.height, typeof zlib.deflateSync, typeof JSZip, type
   it("refuses the network, other processes, other modules and writes outside the working folder, and says which", async () => {
     const tries: Record<string, string> = {
       "child_process": `require("child_process")`,
+      "worker_threads": `require("worker_threads")`,
       "https": `require("https")`,
       "is not available": `require("left-pad")`,
       "network": `await fetch("https://example.com")`,
@@ -113,6 +120,11 @@ describe("a Modality 3 run", () => {
       expect(one.map((file) => file.filename)).toEqual(["index.html"]);
       expect(two[0]!.sha256).not.toBe(one[0]!.sha256);
       expect(fs.readFileSync(at(id, "turn-2/out/index.html"), "utf8")).toContain("<title>Pomegranate cross-section</title>");
+      // Turn 2 was an edit block: two changes, and every other line of the page is the line turn 1 wrote.
+      expect(readJson<{ edited: { path: string; changes: number }[] }>(at(id, "turn-2/program.result.json"))!.edited).toEqual([{ path: "deliverables/index.html", changes: 2 }]);
+      const before = fs.readFileSync(at(id, "turn-1/out/index.html"), "utf8").split("\n");
+      const after = new Set(fs.readFileSync(at(id, "turn-2/out/index.html"), "utf8").split("\n"));
+      expect(before.filter((line) => !after.has(line)).length).toBeLessThanOrEqual(4);
       expect(fs.existsSync(at(id, "turn-3/built.json"))).toBe(false);
       expect(readJson<FinalFile>(at(id, "final.json"))).toMatchObject({ turn: 2, endedBy: "FINAL", turnsUsed: 3 });
       expect(fs.readdirSync(at(id, "turn-1/views")).length).toBeGreaterThan(0);
@@ -212,13 +224,57 @@ describe("a Modality 3 run", () => {
       expect(first.exitCode).toBe(0);
       expect(first.failed).toBe(true);
       expect(first.pageProblems.join(" ")).toMatch(/notDefinedAnywhere/);
-      expect(first.told).toContain("PAGE CHECK");
+      expect(first.told).toContain("THE BROWSER'S CONSOLE");
       expect(first.told).toContain("A page a person opens must load and run without errors.");
+      // The correction was asked for with the work itself in front of the model: the page as it opens, in pictures, and the console's message whole.
+      const asked = readJson<{ body: { turns: { role: string; parts: { type: string; text?: string; label?: string }[] }[] } }>(at(id, "turn-1/program-fix.request.json"))!.body.turns.at(-1)!;
+      expect(asked.parts.some((part) => part.type === "text" && part.text === "YOUR FILES AS THEY ARE NOW, opened by the platform:")).toBe(true);
+      expect(asked.parts.filter((part) => part.type === "image").length).toBeGreaterThanOrEqual(2);
+      expect(first.told).toMatch(/index\.html \[desktop, mobile\] Uncaught: ReferenceError: notDefinedAnywhere is not defined/);
+      expect(first.told.match(/notDefinedAnywhere is not defined/g)!.length).toBe(1);
       const fix = readJson<{ failed: boolean; pageProblems?: string[] }>(at(id, "turn-1/program-fix.result.json"))!;
       expect(fix.failed).toBe(false);
       expect(fix.pageProblems).toBeUndefined();
       // The page's own back-ticks and ${} arrived untouched: nothing was escaped on the way.
       expect(fs.readFileSync(at(id, "turn-1/out/index.html"), "utf8")).toContain("const label = `seed ${7}`;");
+    },
+    LONG,
+  );
+
+  it(
+    "reports a failed program and a broken page together, so the one correction can deal with both",
+    async () => {
+      const id = await start("mock-both-errors", 1);
+      expect(readRun(id)!.status).toBe("done");
+      const first = readJson<{ failed: boolean; exitCode: number; told: string; pageProblems: string[] }>(at(id, "turn-1/program.result.json"))!;
+      expect(first.exitCode).toBe(1);
+      // The program's failure did not hide the page's: the page was still opened and its error is in the same message.
+      expect(first.told).toContain('require("worker_threads") is not available');
+      expect(first.told).toContain("THE BROWSER'S CONSOLE");
+      expect(first.pageProblems.join(" ")).toMatch(/notDefinedAnywhere/);
+      const fix = readJson<{ failed: boolean; edited: { path: string; changes: number }[]; wrote: unknown[] }>(at(id, "turn-1/program-fix.result.json"))!;
+      // The correction was an edit of one line, not the page sent again.
+      expect(fix).toMatchObject({ failed: false, edited: [{ path: "deliverables/index.html", changes: 1 }], wrote: [] });
+      expect(fs.readFileSync(at(id, "turn-1/out/index.html"), "utf8")).not.toContain("notDefinedAnywhere");
+      expect(readJson<{ note: string }>(at(id, "turn-1/outcome.json"))!.note).toBe("The first reply failed; the corrected reply worked.");
+    },
+    LONG,
+  );
+
+  it(
+    "does not take a file whose bytes are not what its name says, and lets the model correct it once",
+    async () => {
+      const id = await start("mock-wrong-type", 2);
+      expect(readRun(id)!.status).toBe("done");
+      const first = readJson<{ failed: boolean; exitCode: number; told: string }>(at(id, "turn-1/program.result.json"))!;
+      // No program failed and a file was there. It simply was not a PNG.
+      expect(first).toMatchObject({ failed: true, exitCode: 0 });
+      expect(first.told).toContain("FILES THAT DO NOT OPEN");
+      expect(first.told).toMatch(/mark\.png is named as a PNG picture, but its bytes are an SVG drawing/);
+      expect(first.told).toContain("A file a person is handed must open.");
+      expect(readJson<{ failed: boolean }>(at(id, "turn-1/program-fix.result.json"))!.failed).toBe(false);
+      expect(readJson<{ files: { filename: string; kind: string }[] }>(at(id, "turn-1/built.json"))!.files).toMatchObject([{ filename: "mark.png", kind: "image" }]);
+      expect(fs.readFileSync(at(id, "turn-1/out/mark.png")).subarray(1, 4).toString()).toBe("PNG");
     },
     LONG,
   );
@@ -234,8 +290,30 @@ describe("a Modality 3 run", () => {
     // A block left open ends where the next starts, or at the end of the reply.
     expect(parseDelivery("=== FILE: a.txt ===\none\n=== FILE: b.txt ===\ntwo").files).toEqual([{ path: "a.txt", content: "one\n" }, { path: "b.txt", content: "two\n" }]);
     // A reply with no marker at all is one program.
-    expect(parseDelivery("console.log(1);")).toEqual({ files: [], program: "console.log(1);" });
+    expect(parseDelivery("console.log(1);")).toEqual({ files: [], edits: [], program: "console.log(1);" });
     expect(parseDelivery("=== FILE: a.txt ===\nx\n=== END FILE ===").program).toBeNull();
+  });
+
+  it("reads an edit block and changes only the lines it names", () => {
+    const reply = "=== EDIT: deliverables/a.html ===\n<<<<<<< FIND\n  const speed = 1;\n======= REPLACE\n  const speed = 0.25;\n  const label = `x ${speed}`;\n>>>>>>> END\n<<<<<<< FIND\n<p>old</p>\n======= REPLACE\n>>>>>>> END\n=== END EDIT ===\n";
+    const read = parseDelivery(reply);
+    expect(read.edits).toEqual([{ path: "deliverables/a.html", changes: [{ find: "  const speed = 1;", replace: "  const speed = 0.25;\n  const label = `x ${speed}`;" }, { find: "<p>old</p>", replace: "" }] }]);
+    const page = "<script>\n  const speed = 1;\n  run(speed);\n</script>\n<p>old</p>\n<p>kept</p>\n";
+    let text = page;
+    for (const change of read.edits[0]!.changes) text = (applyChange(text, change) as { content: string }).content;
+    expect(text).toBe("<script>\n  const speed = 0.25;\n  const label = `x ${speed}`;\n  run(speed);\n</script>\n\n<p>kept</p>\n");
+  });
+
+  it("refuses a change whose lines are not in the file exactly once, and forgives only line ends", () => {
+    const page = "a = 1;\nb = 2;\na = 1;\nc = 3;  \n";
+    expect(applyChange(page, { find: "z = 9;", replace: "" })).toMatchObject({ problem: expect.stringMatching(/is not in the file/) });
+    expect(applyChange(page, { find: "a = 1;", replace: "" })).toMatchObject({ problem: expect.stringMatching(/occurs 2 times/) });
+    expect(applyChange(page, { find: "b = 2;\na = 1;", replace: "b = 3;" })).toEqual({ content: "a = 1;\nb = 3;\nc = 3;  \n" });
+    // Spaces at a line's end and Windows line breaks in the file do not stop a match; the file keeps its own line breaks.
+    expect(applyChange(page, { find: "c = 3;", replace: "c = 4;" })).toEqual({ content: "a = 1;\nb = 2;\na = 1;\nc = 4;\n" });
+    expect(applyChange("x = 1;\r\ny = 2;\r\n", { find: "x = 1;\ny = 2;", replace: "x = 5;\ny = 6;" })).toEqual({ content: "x = 5;\r\ny = 6;\r\n" });
+    // A different indent is a different line.
+    expect(applyChange("  a();\n", { find: "a();", replace: "b();" })).toEqual({ content: "  b();\n" });
   });
 
   it("takes a fence off a program and joins a continuation that overlaps or starts again", () => {

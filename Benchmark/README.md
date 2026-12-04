@@ -232,10 +232,12 @@ and a larger one in tiles that are joined (36,000 x 30,000 pixels took 130 secon
 
 ## The judge
 
-The judge is `qwen/qwen3.8-omni-flash` through OpenRouter, served by Alibaba only (the
-provider is pinned, with no fallback), at temperature 0.2 and low reasoning effort. It was
-locked on 26 November 2026 after the comparison in `docs/judge-comparison.md`, where it
-and two other candidates judged the same three outputs as gdp's current judge.
+The judge is `qwen/qwen4-max` through OpenRouter, served by Alibaba only (the provider is
+pinned, with no fallback), at temperature 0.2 and low reasoning effort. It replaced
+`qwen/qwen3.8-omni-flash` on 3 December 2026, because that judge scored a poor-looking page
+too high. The comparison in `docs/judge-comparison.md` was made on 26 November with the
+earlier judge; `qwen/qwen4-max` has not been through that comparison yet. Scores made by
+the two judges are not comparable with each other.
 
 `BENCH_JUDGE_MODEL`, `BENCH_JUDGE_PROVIDER` and `BENCH_JUDGE_REASONING` in `.env.local`
 change the judge. A run judged with anything but the locked model, provider and
@@ -386,7 +388,8 @@ checks, turns, call log, retry, views and judge; only the way a file comes to ex
   a plan (JSON) and then one reply with the work; a later turn is an inspection of the
   delivered files (JSON, FINAL or REVISE) and then one reply. A reply fails when its program
   stops with an error, when nothing is delivered, or when a delivered page reports a console
-  error or cannot be opened in the platform's browser. A failed reply is shown to the model
+  error or cannot be opened in the platform's browser. The pages are opened whether or not the
+  program ran to its end, so the one report holds everything that is wrong. A failed reply is shown to the model
   once and may be corrected once, which is the allowance the composition loop gives a reply
   that cannot be built. A reply cut off at the output limit is continued; that is the same
   reply, not another chance.
@@ -395,7 +398,10 @@ The work is not sent as JSON and a text file is not sent inside a program. A liv
 why: a page inside a program has to be quoted, the model's first program broke on its own
 quote marks, and it then wrote the whole page as two thousand quoted strings. A file block
 (`=== FILE: deliverables/index.html ===` ... `=== END FILE ===`) carries the file with nothing
-escaped. A page is not held to its console errors when a request from it got no answer at all
+escaped. An edit block (`=== EDIT: path ===` with `<<<<<<< FIND`, `======= REPLACE`, `>>>>>>> END`
+parts) changes named lines of a file that exists and leaves every other byte as it was. That
+is how a revision or a correction is meant to be made: a live run that had to send its page
+again in full to fix one shader line came back different in 310 places. A page is not held to its console errors when a request from it got no answer at all
 on this machine, since that is the network and not the page.
 
 What a program has (`src/modality3/instructions.ts` is the text every model is given):

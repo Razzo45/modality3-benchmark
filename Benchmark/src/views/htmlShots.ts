@@ -67,8 +67,14 @@ export interface HtmlCapture {
   shots: HtmlShot[];
   /** The control sweep of the desktop view. Null on a capture made before the sweep existed. */
   sweep: HtmlSweep | null;
-  /** Console errors and uncaught page errors, with the viewport they came from. */
+  /** Console errors and uncaught page errors, with the viewport they came from. Each is cut short, for a view that many calls carry. */
   consoleErrors: string[];
+  /**
+   * The same messages whole, as the browser's console gave them, each listed once with the views it
+   * came up in. For showing a model what its page reported, where a cut-off message hides the line
+   * that is wrong. Absent on a capture made before this was kept.
+   */
+  consoleErrorsFull?: string[];
   /** Requests the page made on its first (desktop) load, other than its own file. */
   requests: HtmlRequest[];
   /** Why there are no screenshots, when there are none. */
@@ -87,6 +93,9 @@ const MAX_LISTED = 60;
 export const SWEEP_SETTLE_MS = 1_500;
 /** Most photographs one sweep takes. A limit on what is shown, not on the page. */
 export const MAX_SWEEP_SHOTS = 16;
+/** The most of one console message that is kept whole, and of all of a page's messages together. A shader error carries the whole shader. */
+export const FULL_MESSAGE_CHARS = 120_000;
+export const FULL_CONSOLE_CHARS = 300_000;
 const SWEEP_STEP_TIMEOUT_MS = 15_000;
 
 /**
@@ -317,6 +326,20 @@ export async function captureHtml(input: { dir: string; entry: string }): Promis
     const requests = new Map<string, HtmlRequest>();
     let failure: string | null = null;
     let sweep: HtmlSweep | null = null;
+    // Each different message once, whole, with the views it came up in.
+    const wholeMessages = new Map<string, { views: Set<string>; text: string }>();
+    let wholeChars = 0;
+    const whole = (view: string, message: string) => {
+      const known = wholeMessages.get(message);
+      if (known) {
+        known.views.add(view);
+        return;
+      }
+      if (wholeChars >= FULL_CONSOLE_CHARS) return;
+      const text = message.length > FULL_MESSAGE_CHARS ? `${message.slice(0, FULL_MESSAGE_CHARS)}\n[the browser's message goes on for ${message.length - FULL_MESSAGE_CHARS} more characters]` : message;
+      wholeChars += text.length;
+      wholeMessages.set(message, { views: new Set([view]), text });
+    };
 
     const shoot = async (view: HtmlShot["view"]): Promise<HtmlShot[]> => {
       const size = view === "desktop" ? DESKTOP : MOBILE;
@@ -335,9 +358,11 @@ export async function captureHtml(input: { dir: string; entry: string }): Promis
         });
         const page = await context.newPage();
         page.on("console", (message) => {
+          if (message.type() === "error") whole(view, message.text());
           if (message.type() === "error" && consoleErrors.length < MAX_LISTED) consoleErrors.push(`[${view}] ${clip(message.text(), 400)}`);
         });
         page.on("pageerror", (error) => {
+          whole(view, `Uncaught: ${error.stack && error.stack.includes(error.message) ? error.stack : error.message}`);
           if (consoleErrors.length < MAX_LISTED) consoleErrors.push(`[${view}] Uncaught: ${clip(error.message, 400)}`);
         });
         page.on("response", (response) => note(response.url(), { status: response.status(), outcome: response.status() < 400 ? "ok" : "failed" }));
@@ -373,7 +398,8 @@ export async function captureHtml(input: { dir: string; entry: string }): Promis
 
     const shots: HtmlShot[] = [];
     for (const view of ["desktop", "mobile"] as const) shots.push(...(await shoot(view)));
-    return { shots, sweep, consoleErrors, requests: [...requests.values()], failure: shots.length ? null : (failure ?? "The page could not be photographed.") };
+    const consoleErrorsFull = [...wholeMessages.values()].map((row) => `[${[...row.views].join(", ")}] ${row.text}`);
+    return { shots, sweep, consoleErrors, consoleErrorsFull, requests: [...requests.values()], failure: shots.length ? null : (failure ?? "The page could not be photographed.") };
   } finally {
     await browser?.close().catch(() => undefined);
     active -= 1;

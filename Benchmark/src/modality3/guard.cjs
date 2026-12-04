@@ -32,7 +32,7 @@ const READ_ROOTS = [WORK, INPUTS, path.join(ROOT, "node_modules"), ...String(pro
   .filter(Boolean)
   .map((root) => path.resolve(root));
 
-const BUILTINS = ["fs", "fs/promises", "path", "os", "zlib", "crypto", "util", "buffer", "stream", "stream/promises", "events", "url", "string_decoder", "assert", "querystring", "timers", "timers/promises"];
+const BUILTINS = ["fs", "fs/promises", "path", "os", "zlib", "crypto", "util", "buffer", "stream", "stream/promises", "events", "url", "string_decoder", "assert", "querystring", "timers", "timers/promises", "vm", "perf_hooks", "readline", "punycode", "module", "constants", "tty", "diagnostics_channel"];
 const PACKAGES = String(process.env.M3_PACKAGES || "").split(",").filter(Boolean);
 
 function inside(file, root) {
