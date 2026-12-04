@@ -5,6 +5,7 @@
 import type { Composition, CompositionDeliverable } from "@/compose/composition";
 import { formatReference } from "@/compose/instructions";
 import type { Part } from "@/providers/types";
+import { TASK_CONDITIONS } from "./conditions";
 import type { PreparedFile, ViewPart } from "@/views/prepare";
 
 /** A text field longer than this is shown on its own, under the entry, so it can be read and quoted exactly. */
@@ -41,7 +42,9 @@ export interface Criterion {
 }
 
 export function criteriaSystem(): string {
-  return `Read the task message and the attached files.
+  return `${TASK_CONDITIONS}
+
+Read the task message and the attached files.
 Before you start the work, write the checks you will hold your finished work to. Each check is one concrete thing that can be seen or measured in the files you will deliver.
 Reply with JSON only:
 {"criteria":[{"id":"c1","check":"<one check>"}]}

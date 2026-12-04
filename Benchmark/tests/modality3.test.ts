@@ -9,7 +9,7 @@ import { exportRun } from "@/results/export";
 import { NO_DELIVERY_EVIDENCE, resumeRun, startRun, waitFor } from "@/harness/run";
 import { readRun, taskDir, type ErrorFile, type FinalFile } from "@/harness/store";
 import { runProgram, type HelperMessage } from "@/modality3/sandbox";
-import { DEFAULT_SETTINGS } from "@/providers";
+import { DEFAULT_SETTINGS, heldKey } from "@/providers";
 import { readJson, readLines } from "@/util";
 
 const TASK = "5ac1f874-threejs-website";
@@ -398,4 +398,39 @@ fs.writeFileSync(out, cmds.join("\\n"));
     expect(fs.readFileSync(out, "utf8")).toBe('file.new={"sheets":1}\ncell.set={"ref":"A1","value":4}');
     expect(session.commands.length).toBe(2);
   });
+});
+
+describe("a run of several tasks", () => {
+  it(
+    "keeps the tested model's key until the turns of every task are over, then lets it go",
+    async () => {
+      const SECOND = "4a2443c0-slides";
+      const run = startRun({ model: { api: "mock", baseUrl: "", modelId: "mock", settings: DEFAULT_SETTINGS }, key: "the-key", turns: 1, taskIds: [TASK, SECOND], generator: "modality3" });
+      const firstDone = () => fs.existsSync(path.join(taskDir(run.id, TASK), "final.json"));
+      const secondDone = () => fs.existsSync(path.join(taskDir(run.id, SECOND), "final.json"));
+      // Watch the key while the first task is finished and the second is not.
+      let heldBetween: string | null = null;
+      const watch = setInterval(() => {
+        if (firstDone() && !secondDone() && heldBetween === null) heldBetween = heldKey(run.id);
+      }, 5);
+      await waitFor(run.id);
+      clearInterval(watch);
+      expect(readRun(run.id)!.status).toBe("done");
+      expect(heldBetween).toBe("the-key");
+      expect(secondDone()).toBe(true);
+      expect(heldKey(run.id)).toBe("");
+      // The key is in no file of the run.
+      const files: string[] = [];
+      const walk = (dir: string) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const abs = path.join(dir, entry.name);
+          if (entry.isDirectory()) walk(abs);
+          else if (/\.(json|jsonl|txt|js|cjs)$/.test(entry.name)) files.push(abs);
+        }
+      };
+      walk(path.dirname(taskDir(run.id, TASK)));
+      expect(files.filter((file) => fs.readFileSync(file, "utf8").includes("the-key"))).toEqual([]);
+    },
+    LONG,
+  );
 });

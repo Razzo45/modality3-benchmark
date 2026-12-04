@@ -710,6 +710,30 @@ function limitText(bytes: number, send: AcceptedFiles): string {
  * `send` is for the tested model. The judge keeps this view, except on a direct route to an
  * API that takes video (`judgeSend`), where a delivered video or sound is attached as itself.
  */
+/** How many squares of `size` pixels a picture of this size covers, counted the way OpenAI documents: each side rounded up. */
+export const patchCount = (width: number, height: number, size: number) => Math.ceil(width / size) * Math.ceil(height / size);
+
+/**
+ * A picture scaled down to the largest size that stays within an API's count of squares, or null
+ * when it is within it already. The shape is kept. A picture with transparency stays a PNG, so
+ * what is transparent in the file is still transparent in what the model is shown.
+ */
+async function fitPatches(bytes: Uint8Array, width: number, height: number, alpha: boolean, limit: { size: number; max: number }): Promise<{ bytes: Uint8Array; mime: string; width: number; height: number } | null> {
+  if (patchCount(width, height, limit.size) <= limit.max) return null;
+  let scale = Math.sqrt(limit.max / patchCount(width, height, limit.size));
+  let w = Math.floor(width * scale);
+  let h = Math.floor(height * scale);
+  // Rounding each side up to whole squares can still pass the limit by a row or a column.
+  while (patchCount(w, h, limit.size) > limit.max) {
+    scale *= 0.995;
+    w = Math.floor(width * scale);
+    h = Math.floor(height * scale);
+  }
+  const resized = sharp(bytes).rotate().resize({ width: w, height: h, fit: "inside", withoutEnlargement: true });
+  const out = await (alpha ? resized.png() : resized.jpeg({ quality: 92 })).toBuffer({ resolveWithObject: true });
+  return { bytes: new Uint8Array(out.data), mime: alpha ? "image/png" : "image/jpeg", width: out.info.width, height: out.info.height };
+}
+
 export async function prepareFile(file: SourceFile, role: string, audience: Audience = "judge", opts: { includeSource?: boolean; delivered?: boolean; send?: AcceptedFiles; budget?: SendBudget; judgeSend?: boolean } = {}): Promise<PreparedFile> {
   const mime = mimeOf(file.name);
   if (file.site || mime === "text/html") return prepareHtml(file, role, audience, { includeSource: opts.includeSource ?? true });
@@ -756,6 +780,17 @@ export async function prepareFile(file: SourceFile, role: string, audience: Audi
         const scaled = await sharp(bytes).rotate().resize({ width: limit, height: limit, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 90 }).toBuffer({ resolveWithObject: true });
         const why = send.manyImages && limit === send.manyImages.side ? ` once a request holds more than ${send.manyImages.over} pictures` : "";
         return done({ ...base, delivery: "native", parts: [`${label}\n${facts}\nThe picture is ${meta?.width} x ${meta?.height} px. This API takes at most ${limit} px on the longer side${why}, so it was sent at ${scaled.info.width} x ${scaled.info.height} px.`, inline(new Uint8Array(scaled.data), "image/jpeg", label)] });
+      }
+      const fitted = send.imagePatches && meta?.width && meta.height ? await fitPatches(bytes, meta.width, meta.height, Boolean(meta.hasAlpha), send.imagePatches) : null;
+      if (fitted) {
+        return done({
+          ...base,
+          delivery: "native",
+          parts: [
+            `${label}\n${facts}\nThe picture is ${meta!.width} x ${meta!.height} px. This API refuses a picture that covers more than ${send.imagePatches!.max.toLocaleString("en-US")} squares of ${send.imagePatches!.size} px, so it was sent at ${fitted.width} x ${fitted.height} px, the largest size it takes. FILE FACTS give the size of the file itself.`,
+            inline(fitted.bytes, fitted.mime, label),
+          ],
+        });
       }
       return done({ ...base, delivery: "native", parts: [`${label}\n${facts}\nThe picture is attached as itself, at its own size.`, inline(bytes, mime, label)] });
     }

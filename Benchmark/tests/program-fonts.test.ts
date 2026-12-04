@@ -6,6 +6,8 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { familyOfFont, FontUnavailableError, resolveFont, weightOf } from "@/modality3/fonts";
+import { TASK_CONDITIONS } from "@/harness/conditions";
+import { criteriaSystem } from "@/harness/prompts";
 import { programSystem } from "@/modality3/instructions";
 import { profileFacts, resolveProfile } from "@/modality3/profiles";
 import { FatalHelperError, runProgram, type HelperMessage } from "@/modality3/sandbox";
@@ -165,5 +167,14 @@ console.log(got.from, got.weight, fs.statSync(DELIVERABLES + "/a.pdf").size > 10
     expect(text).toContain(`The machine runs ${os}.`);
     expect(text).toContain("colorProfile(space)");
     expect(text).toContain("font(family, { weight, italic })");
+  });
+
+  it("tells every model the same conditions: it is the one doing the work, and there is nobody to ask", () => {
+    for (const text of [programSystem(), criteriaSystem()]) {
+      expect(text).toContain(TASK_CONDITIONS);
+      expect(text).toContain("that is you");
+      expect(text).toContain("No one reads a question or answers one");
+      expect(text).toContain("Only the files you deliver are judged.");
+    }
   });
 });

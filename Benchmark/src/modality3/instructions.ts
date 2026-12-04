@@ -3,6 +3,7 @@
  * The text names no model and holds no rubric statement.
  */
 import { IMAGE_GENERATOR, SPEECH_GENERATOR, VIDEO_GENERATOR } from "@/generators/settings";
+import { TASK_CONDITIONS } from "@/harness/conditions";
 import { CRAFT_ENGINES } from "./craft";
 import { PROGRAM_PACKAGES } from "./sandbox";
 
@@ -14,6 +15,8 @@ const OS_NAME = process.platform === "win32" ? "Windows" : process.platform === 
 
 export function programSystem(): string {
   return `You do a task by sending files and, where a file needs code to make, a Node.js program. The platform writes your files to disk exactly as you send them and runs your program on its own machine. What ends up in the deliverables folder is your work.
+
+${TASK_CONDITIONS}
 
 HOW A TASK GOES
 1. You have already written your checks. They are locked.

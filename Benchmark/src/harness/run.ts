@@ -736,8 +736,9 @@ async function runTask(ctx: Ctx): Promise<void> {
       ctx.state = { ...ctx.state, turnsDone: Math.max(ctx.state.turnsDone, error.turn) };
     }
   }
-  // The turns are over. The tested model is not called again, so its key is let go now.
-  dropKey(ctx.run.id);
+  // The tested model's key is let go as soon as no task of the run will call it again: when the turns of every task
+  // are over, not when this one's are. Letting it go after the first task left the second with no key.
+  if (ctx.run.taskIds.every((taskId) => fs.existsSync(path.join(taskDir(ctx.run.id, taskId), "final.json")))) dropKey(ctx.run.id);
 
   const scoreFile = path.join(ctx.dir, "score.json");
   if (!fs.existsSync(scoreFile) && final.endedBy === "no_delivery") {

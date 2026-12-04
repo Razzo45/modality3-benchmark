@@ -45,6 +45,11 @@ export interface AcceptedFiles {
   imageSide: number | null;
   /** A tighter side once a request holds more than `over` pictures. */
   manyImages: { over: number; side: number } | null;
+  /**
+   * The most squares of `size` pixels one picture may cover, where the API counts a picture that way and
+   * refuses a larger one instead of scaling it. Absent where the API publishes no such limit.
+   */
+  imagePatches?: { size: number; max: number };
   /** Where the answer came from, saved with the run. */
   source: string;
 }
@@ -78,6 +83,8 @@ export function acceptedFor(api: ApiKind): AcceptedFiles | null {
     return {
       image: true, pdf: true, video: false, audio: false, office: true, officeTextOnly: true,
       requestBytes: 50 * MB, maxFileBytes: 50 * MB, maxImages: null, imageSide: null, manyImages: null,
+      // OpenAI's images guide, read 4 Dec 2026: a picture is counted in 32 px squares, and one that needs more than 30,000 of them is refused, not scaled. First met in run 20261204-143208-312t.
+      imagePatches: { size: 32, max: 30_000 },
       source: "OpenAI's Responses documentation, read 26 Nov 2026: images, and PDF, Word, PowerPoint and Excel as files. Each file, and all the files in one request, must be under 50 MB. A PDF is read as its text and its page pictures; any other file is read as text only, so its pictures are not shown.",
     };
   }
